@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102A43">
+<meta name="description" content="Share the Bright Minds Tutorials WhatsApp invitation with friends and submit your referral proof.">
+<title>Referral Portal | Bright Minds Tutorials</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js?v=20261121-1"></script>
+<style>
+:root{--navy:#102A43;--navy2:#173F5F;--teal:#00B8A9;--teal2:#00998E;--bg:#F4F7FA;--white:#fff;--ink:#243B53;--muted:#718096;--border:#E1E8EF;--shadow:0 14px 38px rgba(16,42,67,.08);--red:#B42318;--green:#087F5B}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--navy);font-family:"DM Sans",sans-serif}button,input{font:inherit}button,a{cursor:pointer}a{text-decoration:none;color:inherit}.hidden{display:none!important}
+header{height:76px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 1160px)/2));position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:12px;font:800 19px Manrope,sans-serif;letter-spacing:.2px}.mark{width:39px;height:39px;border-radius:11px;background:var(--navy);color:#fff;display:grid;place-items:center;position:relative;font-size:22px}.mark:after{content:"";position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--teal)}.brand span{color:var(--teal)}.head-actions{display:flex;align-items:center;gap:12px}.quiet-link{font-size:13px;color:var(--muted);font-weight:700}.btn{border:0;border-radius:9px;padding:12px 17px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.18s}.btn-primary{background:var(--teal);color:white}.btn-primary:hover{background:var(--teal2);transform:translateY(-1px)}.btn-light{background:#EDF3F7;color:var(--navy)}.btn-dark{background:var(--navy);color:#fff}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+main{max-width:1160px;margin:auto;padding:42px 22px 70px}.hero{background:linear-gradient(125deg,var(--navy),var(--navy2));border-radius:18px;padding:38px 42px;color:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow)}.hero:after,.hero:before{content:"";position:absolute;border:1px solid rgba(255,255,255,.1);border-radius:50%;pointer-events:none}.hero:after{width:360px;height:360px;right:-100px;top:-190px}.hero:before{width:240px;height:240px;right:-40px;top:-130px}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:#57DED2;text-transform:uppercase;margin-bottom:13px}.hero h1{font:800 clamp(28px,4vw,42px)/1.15 Manrope,sans-serif;letter-spacing:-1.3px;margin:0 0 12px;max-width:650px}.hero p{margin:0;color:#D5E1EA;line-height:1.75;font-size:14px;max-width:650px}.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:22px;margin-top:23px;align-items:start}.card{background:#fff;border:1px solid var(--border);border-radius:15px;padding:25px;box-shadow:0 6px 20px rgba(16,42,67,.035)}.card h2{font:800 19px Manrope,sans-serif;margin:0 0 7px;color:var(--navy)}.sub{font-size:13px;line-height:1.65;color:var(--muted);margin:0 0 19px}.steps{display:grid;gap:13px}.step{display:flex;gap:13px;align-items:flex-start;padding:13px;background:#F8FAFC;border:1px solid #EDF2F7;border-radius:11px}.step-num{width:29px;height:29px;border-radius:9px;background:#DDF8F5;color:#008F83;display:grid;place-items:center;font-weight:800;font-size:12px;flex:0 0 auto}.step strong{display:block;font-size:13px;margin:1px 0 4px}.step p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.invite{background:#F0FBF9;border:1px solid #CDEFEA;border-radius:12px;padding:17px;margin-top:18px}.invite-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}.invite strong{font-size:13px}.invite p{font-size:12px;color:#52736F;line-height:1.55;margin:0 0 13px}.invite-actions{display:flex;gap:9px;flex-wrap:wrap}.invite-actions .btn{flex:1}
+.field{margin-bottom:15px}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:7px;color:var(--ink)}.field input,.field textarea{width:100%;border:1px solid #D9E2EC;border-radius:9px;padding:12px 13px;background:#FCFDFE;color:var(--ink);font-size:13px;outline:none}.field input:focus,.field textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,184,169,.11)}.muted{font-size:11px;color:var(--muted);line-height:1.55;margin-top:7px}.auth-tabs{display:flex;background:#F1F5F8;border-radius:9px;padding:4px;margin-bottom:20px}.auth-tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:7px;font-size:12px;font-weight:800;color:var(--muted)}.auth-tabs button.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(16,42,67,.08)}
+.message{display:none;padding:12px 14px;border-radius:9px;font-size:12px;line-height:1.55;margin:0 0 15px}.message.show{display:block}.message.error{background:#FFF0F0;color:var(--red);border:1px solid #FAD1D1}.message.success{background:#E9F8F1;color:var(--green);border:1px solid #C6EAD9}.message.info{background:#EAF5FB;color:#245B78;border:1px solid #CBE2EF}
+.account-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border)}.account-bar strong{font-size:13px}.account-bar small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.upload-box{border:1.5px dashed #B9CBD8;border-radius:12px;padding:22px;text-align:center;background:#FAFCFD;cursor:pointer;transition:.18s}.upload-box:hover{border-color:var(--teal);background:#F4FCFA}.upload-box .upload-icon{width:43px;height:43px;margin:0 auto 10px;border-radius:12px;background:#DDF8F5;color:#008F83;display:grid;place-items:center;font-size:21px}.upload-box strong{font-size:13px}.upload-box p{font-size:11px;color:var(--muted);margin:6px 0 0}.preview{width:100%;max-height:260px;object-fit:contain;border-radius:10px;margin-top:13px;background:#F3F6F8}.status-list{display:grid;gap:11px}.submission{border:1px solid var(--border);border-radius:11px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}.submission strong{font-size:12px}.submission small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.pill{border-radius:30px;padding:6px 9px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}.pending{background:#FFF5DB;color:#916100}.approved{background:#E5F7EF;color:#087F5B}.rejected{background:#FFF0F0;color:#B42318}.admin-section{margin-top:22px}.admin-row{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;border-top:1px solid var(--border);padding:15px 0}.admin-row:first-of-type{border-top:0}.admin-meta{font-size:12px;line-height:1.6}.admin-meta small{display:block;color:var(--muted);font-size:11px}.admin-actions{display:flex;gap:7px;flex-wrap:wrap}.admin-actions .btn{padding:9px 11px;font-size:11px}.empty{padding:20px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed var(--border);border-radius:10px}.footer{text-align:center;padding:28px 16px;color:#829AB1;font-size:11px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.hero{padding:30px 25px}main{padding-top:25px}.card{padding:21px}}
+@media(max-width:480px){header{height:66px;padding:0 15px}.brand{font-size:15px}.mark{width:34px;height:34px}.head-actions .quiet-link{display:none}main{padding:18px 13px 45px}.hero{border-radius:13px;padding:27px 21px}.card{padding:18px}.submission{align-items:flex-start}.admin-row{grid-template-columns:1fr}.admin-actions .btn{flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="./index.html"><span class="mark">B</span><span>BRIGHT <span>MINDS</span></span></a>
+  <div class="head-actions"><a class="quiet-link" href="./index.html">Back to homepage</a><button class="btn btn-light hidden" id="signOutBtn">Sign out</button></div>
+</header>
+<main>
+  <section class="hero">
+    <div class="eyebrow">Bright Minds community</div>
+    <h1>Share the opportunity.<br>Grow the community.</h1>
+    <p>Invite your friends to join the Bright Minds Tutorials WhatsApp community, then submit a screenshot showing that you shared the invitation. Our team will review your proof.</p>
+  </section>
+
+  <section class="layout">
+    <div>
+      <article class="card">
+        <h2>How it works</h2>
+        <p class="sub">A few simple steps to complete your referral submission.</p>
+        <div class="steps">
+          <div class="step"><span class="step-num">1</span><div><strong>Get the official invitation</strong><p>Use the WhatsApp group invitation below. Please share the official link, not a forwarded screenshot of the link.</p></div></div>
+          <div class="step"><span class="step-num">2</span><div><strong>Share it with your friends</strong><p>Send the invitation to friends who may benefit from Bright Minds Tutorials.</p></div></div>
+          <div class="step"><span class="step-num">3</span><div><strong>Take a screenshot</strong><p>Capture clear evidence that you shared the invitation. Hide private conversations and phone numbers where possible.</p></div></div>
+          <div class="step"><span class="step-num">4</span><div><strong>Upload your proof</strong><p>Sign in, upload your image, and follow the review status in your account.</p></div></div>
+        </div>
+        <div class="invite">
+          <div class="invite-top"><strong>Official WhatsApp group invitation</strong><span style="font-size:18px">↗</span></div>
+          <p id="inviteDescription">Sign in to access the official invitation link.</p>
+          <div class="invite-actions">
+            <a class="btn btn-primary hidden" id="joinGroupBtn" target="_blank" rel="noopener noreferrer">Open WhatsApp group</a>
+            <button class="btn btn-light hidden" id="copyLinkBtn" type="button">Copy invitation link</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card admin-section hidden" id="adminPanel">
+        <h2>Referral administration</h2>
+        <p class="sub">Manage the official invitation and review student submissions. Administrator verification is required.</p>
+        <div class="message" id="adminMessage" role="status" aria-live="polite"></div>
+        <form id="settingsForm">
+          <div class="field"><label for="groupUrl">WhatsApp group invitation URL</label><input id="groupUrl" type="url" placeholder="https://chat.whatsapp.com/..." required></div>
+          <button class="btn btn-primary" type="submit" id="saveSettingsBtn">Save invitation link</button>
+        </form>
+        <div style="height:1px;background:var(--border);margin:22px 0"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><strong style="font-size:13px">Student submissions</strong><button class="btn btn-light" type="button" id="refreshAdminBtn">Refresh</button></div>
+        <div id="adminSubmissions" class="status-list"><div class="empty">Loading submissions…</div></div>
+      </article>
+    </div>
+
+    <div>
+      <article class="card" id="authCard">
+        <h2>Your referral account</h2>
+        <p class="sub">Create an account or sign in to share the invitation and submit your proof.</p>
+        <div class="message" id="authMessage" role="status" aria-live="polite"></div>
+        <div class="auth-tabs"><button type="button" class="active" id="loginTab">Sign in</button><button type="button" id="signupTab">Create account</button></div>
+        <form id="authForm">
+          <div class="field hidden" id="nameField"><label for="fullName">Full name</label><input id="fullName" type="text" autocomplete="name" placeholder="Enter your full name"></div>
+          <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+          <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></div>
+          <button class="btn btn-primary" style="width:100%;padding:14px" type="submit" id="authSubmit">Sign in</button>
+        </form>
+        <p class="muted">Use the same Bright Minds account you use for the learning platform.</p>
+      </article>
+
+      <article class="card hidden" id="studentCard">
+        <div class="account-bar"><div><strong id="studentName">Welcome</strong><small id="studentEmail"></small></div><span class="pill approved">Signed in</span></div>
+        <h2>Submit sharing proof</h2>
+        <p class="sub">Upload one clear screenshot or photo (JPG, PNG or WEBP, maximum 5 MB).</p>
+        <div class="message" id="uploadMessage" role="status" aria-live="polite"></div>
+        <form id="proofForm">
+          <label class="upload-box" for="proofFile"><span class="upload-icon">⇧</span><strong id="fileLabel">Choose a screenshot or photo</strong><p>Tap to browse your device</p></label>
+          <input id="proofFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" required>
+          <img id="proofPreview" class="preview hidden" alt="Selected proof preview">
+          <p class="muted">For your privacy, crop or cover phone numbers, unrelated messages and other personal information before uploading.</p>
+          <button class="btn btn-primary" type="submit" id="uploadBtn" style="width:100%;margin-top:16px;padding:14px">Submit proof for review</button>
+        </form>
+        <div style="height:1px;background:var(--border);margin:23px 0"></div>
+        <h2 style="font-size:16px;margin-bottom:13px">Your submissions</h2>
+        <div id="mySubmissions" class="status-list"><div class="empty">Your submissions will appear here.</div></div>
+      </article>
+      <article class="card hidden" id="adminMfaCard">
+        <h2>Administrator verification required</h2>
+        <p class="sub">For security, referral administration uses the same two-step verification as the Bright Minds administrator dashboard. Complete verification there, then return and refresh this page.</p>
+        <a class="btn btn-primary" href="./dashboard.html">Open administrator dashboard</a>
+      </article>
+    </div>
+  </section>
+</main>
+<div class="footer">© <span id="year"></span> Bright Minds Tutorials · Learn. Understand. Excel.</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const BUCKET = "referral-proofs";
+let client = null, user = null, profile = null, groupUrl = "", authMode = "login", selectedFile = null;
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function message(id,text,type="info"){const el=$(id);el.textContent=text;el.className="message show "+type;}
+function clearMessage(id){$(id).textContent="";$(id).className="message";}
+function setAuthMode(mode){authMode=mode;const signup=mode==="signup";$("loginTab").classList.toggle("active",!signup);$("signupTab").classList.toggle("active",signup);$("nameField").classList.toggle("hidden",!signup);$("fullName").required=signup;$("password").autocomplete=signup?"new-password":"current-password";$("authSubmit").textContent=signup?"Create account":"Sign in";}
+function statusPill(status){return '<span class="pill '+esc(status)+'">'+esc(status)+'</span>';}
+function formatDate(value){return new Date(value).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});}
+function getExt(file){return ({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp" })[file.type]||"jpg";}
+async function init(){
+  $("year").textContent=new Date().getFullYear();
+  if(!window.supabase?.createClient||!window.BRIGHT_MINDS_CONFIG?.SUPABASE_URL||!window.BRIGHT_MINDS_CONFIG?.SUPABASE_KEY){message("authMessage","The Bright Minds connection could not be loaded. Please refresh the page.","error");return;}
+  client=window.supabase.createClient(window.BRIGHT_MINDS_CONFIG.SUPABASE_URL,window.BRIGHT_MINDS_CONFIG.SUPABASE_KEY);
+  $("loginTab").addEventListener("click",()=>setAuthMode("login"));
+  $("signupTab").addEventListener("click",()=>setAuthMode("signup"));
+  $("authForm").addEventListener("submit",handleAuth);
+  $("proofFile").addEventListener("change",handleFile);
+  $("proofForm").addEventListener("submit",submitProof);
+  $("signOutBtn").addEventListener("click",async()=>{await client.auth.signOut();location.reload();});
+  $("copyLinkBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(groupUrl);message("uploadMessage","Invitation link copied. Share it with your friends.","success");}catch{message("uploadMessage","Copy is unavailable in this browser. Open the WhatsApp group and copy the invitation there.","error");}});
+  $("settingsForm").addEventListener("submit",saveSettings);
+  $("refreshAdminBtn").addEventListener("click",loadAdminSubmissions);
+  const {data:{session},error}=await client.auth.getSession();
+  if(error){message("authMessage",error.message,"error");return;}
+  if(session) await enterApp(session.user);
+  else showSignedOut();
+}
+function showSignedOut(){
+  $("authCard").classList.remove("hidden");$("studentCard").classList.add("hidden");$("adminPanel").classList.add("hidden");$("adminMfaCard").classList.add("hidden");$("signOutBtn").classList.add("hidden");
+  $("inviteDescription").textContent="Sign in to access the official invitation link.";
+}
+async function handleAuth(event){
+  event.preventDefault();clearMessage("authMessage");const email=$("email").value.trim();const password=$("password").value;
+  $("authSubmit").disabled=true;
+  try{
+    if(authMode==="signup"){
+      const fullName=$("fullName").value.trim();if(!fullName){throw new Error("Please enter your full name.");}
+      const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:location.href.split("?")[0]}});
+      if(error)throw error;
+      if(data.session){await enterApp(data.user);}
+      else{message("authMessage","Account created. Check your email and confirm your address, then return here to sign in.","success");$("authForm").reset();setAuthMode("login");}
+    }else{
+      const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;await enterApp(data.user);
+    }
+  }catch(error){message("authMessage",error.message||"Something went wrong. Please try again.","error");}
+  finally{$("authSubmit").disabled=false;}
+}
+async function enterApp(authUser){
+  user=authUser;
+  const {data:profileData,error:profileError}=await client.from("profiles").select("full_name,role").eq("id",user.id).single();
+  if(profileError||!profileData){message("authMessage","Your Bright Minds profile could not be loaded. If you have just registered, confirm your email and sign in again.","error");return;}
+  profile=profileData;$("authCard").classList.add("hidden");$("signOutBtn").classList.remove("hidden");$("studentCard").classList.remove("hidden");
+  $("studentName").textContent=profile.full_name||"Bright Minds student";$("studentEmail").textContent=user.email||"";
+  await loadSettings();await loadMySubmissions();
+  if(profile.role==="admin"){
+    const {data:aal,error}=await client.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(!error&&aal?.currentLevel==="aal2"){
+      $("adminPanel").classList.remove("hidden");await loadAdminSubmissions();
+    }else{$("adminMfaCard").classList.remove("hidden");}
+  }
+}
+async function loadSettings(){
+  const {data,error}=await client.from("referral_settings").select("whatsapp_group_url").eq("id",true).maybeSingle();
+  if(error){$("inviteDescription").textContent="The invitation link is temporarily unavailable.";return;}
+  groupUrl=data?.whatsapp_group_url||"";
+  if(groupUrl){
+    $("inviteDescription").textContent="Share this official invitation with friends who may benefit from our tutorials.";
+    $("joinGroupBtn").href=groupUrl;$("joinGroupBtn").classList.remove("hidden");$("copyLinkBtn").classList.remove("hidden");
+  }else{
+    $("inviteDescription").textContent=profile?.role==="admin"?"Add the official WhatsApp invitation below to make it available to students.":"The official WhatsApp invitation has not been published yet. Please check again later.";
+  }
+  if(profile?.role==="admin")$("groupUrl").value=groupUrl;
+}
+function handleFile(event){
+  const file=event.target.files?.[0];selectedFile=file||null;$("proofPreview").classList.add("hidden");
+  if(!file){$("fileLabel").textContent="Choose a screenshot or photo";return;}
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){selectedFile=null;event.target.value="";message("uploadMessage","Please choose a JPG, PNG or WEBP image.","error");return;}
+  if(file.size>5*1024*1024){selectedFile=null;event.target.value="";message("uploadMessage","Your image is larger than 5 MB. Please choose a smaller image.","error");return;}
+  $("fileLabel").textContent=file.name;
+  $("proofPreview").src=URL.createObjectURL(file);$("proofPreview").classList.remove("hidden");clearMessage("uploadMessage");
+}
+async function submitProof(event){
+  event.preventDefault();clearMessage("uploadMessage");if(!selectedFile){message("uploadMessage","Choose an image before submitting.","error");return;}
+  $("uploadBtn").disabled=true;$("uploadBtn").textContent="Uploading proof…";
+  const path=user.id+"/"+crypto.randomUUID()+"."+getExt(selectedFile);
+  try{
+    const {error:uploadError}=await client.storage.from(BUCKET).upload(path,selectedFile,{contentType:selectedFile.type,upsert:false});
+    if(uploadError)throw uploadError;
+    const {error:insertError}=await client.from("referral_submissions").insert({student_id:user.id,proof_path:path});
+    if(insertError){await client.storage.from(BUCKET).remove([path]);throw insertError;}
+    message("uploadMessage","Your proof has been submitted successfully. You can track its review status below.","success");
+    $("proofForm").reset();selectedFile=null;$("fileLabel").textContent="Choose a screenshot or photo";$("proofPreview").classList.add("hidden");await loadMySubmissions();
+  }catch(error){message("uploadMessage",error.message||"Your proof could not be submitted. Please try again.","error");}
+  finally{$("uploadBtn").disabled=false;$("uploadBtn").textContent="Submit proof for review";}
+}
+async function loadMySubmissions(){
+  const {data,error}=await client.from("referral_submissions").select("id,status,review_note,created_at,proof_path").eq("student_id",user.id).order("created_at",{ascending:false});
+  if(error){$("mySubmissions").innerHTML='<div class="empty">Could not load your submissions.</div>';return;}
+  if(!data?.length){$("mySubmissions").innerHTML='<div class="empty">You have not submitted any proof yet.</div>';return;}
+  $("mySubmissions").innerHTML=data.map(row=>'<div class="submission"><div><strong>Referral proof</strong><small>'+esc(formatDate(row.created_at))+(row.review_note?' · '+esc(row.review_note):"")+'</small></div>'+statusPill(row.status)+'</div>').join("");
+}
+async function saveSettings(event){
+  event.preventDefault();clearMessage("adminMessage");const url=$("groupUrl").value.trim();
+  if(!/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+/i.test(url)){message("adminMessage","Enter a valid WhatsApp group invitation URL (https://chat.whatsapp.com/…).","error");return;}
+  $("saveSettingsBtn").disabled=true;
+  try{
+    const {error}=await client.from("referral_settings").update({whatsapp_group_url:url,updated_by:user.id,updated_at:new Date().toISOString()}).eq("id",true);
+    if(error)throw error;groupUrl=url;await loadSettings();message("adminMessage","The official invitation link has been saved.","success");
+  }catch(error){message("adminMessage",error.message||"The link could not be saved.","error");}
+  finally{$("saveSettingsBtn").disabled=false;}
+}
+async function loadAdminSubmissions(){
+  const container=$("adminSubmissions");container.innerHTML='<div class="empty">Loading submissions…</div>';
+  const {data,error}=await client.from("referral_submissions").select("id,student_id,proof_path,status,created_at,review_note,profiles!referral_submissions_student_id_fkey(full_name)").order("created_at",{ascending:false}).limit(100);
+  if(error){container.innerHTML='<div class="empty">Could not load submissions: '+esc(error.message)+'</div>';return;}
+  if(!data?.length){container.innerHTML='<div class="empty">No referral submissions yet.</div>';return;}
+  const blocks=await Promise.all(data.map(async row=>{
+    const {data:file}=await client.storage.from(BUCKET).createSignedUrl(row.proof_path,300);
+    const preview=file?.signedUrl?'<a href="'+esc(file.signedUrl)+'" target="_blank" rel="noopener noreferrer" class="btn btn-light">View proof</a>':"";
+    const controls=row.status==="pending"?'<button class="btn btn-primary" data-review="approved" data-id="'+esc(row.id)+'">Approve</button><button class="btn btn-light" data-review="rejected" data-id="'+esc(row.id)+'">Reject</button>':statusPill(row.status);
+    return '<div class="admin-row"><div class="admin-meta"><strong>'+esc(row.profiles?.full_name||"Bright Minds student")+'</strong><small>'+esc(row.student_id)+' · '+esc(formatDate(row.created_at))+'</small>'+(row.review_note?'<small>Note: '+esc(row.review_note)+'</small>':"")+'</div><div class="admin-actions">'+preview+controls+'</div></div>';
+  }));
+  container.innerHTML=blocks.join("");
+  container.querySelectorAll("[data-review]").forEach(button=>button.addEventListener("click",()=>reviewSubmission(button.dataset.id,button.dataset.review)));
+}
+async function reviewSubmission(id,status){
+  let note="";if(status==="rejected"){note=prompt("Optional reason for rejecting this proof:")??"";if(note===null)return;}
+  const {error}=await client.from("referral_submissions").update({status,review_note:note||null,reviewer_id:user.id,reviewed_at:new Date().toISOString()}).eq("id",id);
+  if(error){message("adminMessage",error.message,"error");return;}message("adminMessage","Submission marked "+status+".","success");await loadAdminSubmissions();
+}
+init();
+</script>
+</body>
+</html>
