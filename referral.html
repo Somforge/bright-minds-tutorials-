@@ -204,7 +204,7 @@ async function submitProof(event){
     const {error:uploadError}=await client.storage.from(BUCKET).upload(path,selectedFile,{contentType:selectedFile.type,upsert:false});
     if(uploadError)throw uploadError;
     const {error:insertError}=await client.from("referral_submissions").insert({student_id:user.id,proof_path:path});
-    if(insertError){await client.storage.from(BUCKET).remove([path]);throw insertError;}
+    if(insertError){throw insertError;}
     message("uploadMessage","Your proof has been submitted successfully. You can track its review status below.","success");
     $("proofForm").reset();selectedFile=null;$("fileLabel").textContent="Choose a screenshot or photo";$("proofPreview").classList.add("hidden");await loadMySubmissions();
   }catch(error){message("uploadMessage",error.message||"Your proof could not be submitted. Please try again.","error");}
@@ -241,7 +241,7 @@ async function loadAdminSubmissions(){
   container.querySelectorAll("[data-review]").forEach(button=>button.addEventListener("click",()=>reviewSubmission(button.dataset.id,button.dataset.review)));
 }
 async function reviewSubmission(id,status){
-  let note="";if(status==="rejected"){note=prompt("Optional reason for rejecting this proof:")??"";if(note===null)return;}
+  let note="";if(status==="rejected"){const entered=prompt("Optional reason for rejecting this proof:");if(entered===null)return;note=entered;}
   const {error}=await client.from("referral_submissions").update({status,review_note:note||null,reviewer_id:user.id,reviewed_at:new Date().toISOString()}).eq("id",id);
   if(error){message("adminMessage",error.message,"error");return;}message("adminMessage","Submission marked "+status+".","success");await loadAdminSubmissions();
 }
