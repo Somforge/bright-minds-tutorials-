@@ -45,11 +45,11 @@ main{max-width:1160px;margin:auto;padding:42px 22px 70px}.hero{background:linear
           <div class="step"><span class="step-num">1</span><div><strong>Get the official invitation</strong><p>Use the WhatsApp group invitation below. Please share the official link, not a forwarded screenshot of the link.</p></div></div>
           <div class="step"><span class="step-num">2</span><div><strong>Share it with your friends</strong><p>Send the invitation to friends who may benefit from Bright Minds Tutorials.</p></div></div>
           <div class="step"><span class="step-num">3</span><div><strong>Take a screenshot</strong><p>Capture clear evidence that you shared the invitation. Hide private conversations and phone numbers where possible.</p></div></div>
-          <div class="step"><span class="step-num">4</span><div><strong>Upload your proof</strong><p>Sign in, upload your image, and follow the review status in your account.</p></div></div>
+          <div class="step"><span class="step-num">4</span><div><strong>Enter your name and upload your proof</strong><p>No account or sign-in is needed. Submit your name and screenshot for review.</p></div></div>
         </div>
         <div class="invite">
           <div class="invite-top"><strong>Official WhatsApp group invitation</strong><span style="font-size:18px">↗</span></div>
-          <p id="inviteDescription">Sign in to access the official invitation link.</p>
+          <p id="inviteDescription">Use this official invitation to join the Bright Minds WhatsApp group and share it with your friends.</p>
           <div class="invite-actions">
             <a class="btn btn-primary hidden" id="joinGroupBtn" target="_blank" rel="noopener noreferrer">Open WhatsApp group</a>
             <button class="btn btn-light hidden" id="copyLinkBtn" type="button">Copy invitation link</button>
@@ -72,35 +72,32 @@ main{max-width:1160px;margin:auto;padding:42px 22px 70px}.hero{background:linear
     </div>
 
     <div>
-      <article class="card" id="authCard">
-        <h2>Your referral account</h2>
-        <p class="sub">Create an account or sign in to share the invitation and submit your proof.</p>
+      <article class="card hidden" id="authCard">
+        <h2>Administrator access</h2>
+        <p class="sub">This sign-in is only for Bright Minds administrators reviewing referral submissions.</p>
         <div class="message" id="authMessage" role="status" aria-live="polite"></div>
-        <div class="auth-tabs"><button type="button" class="active" id="loginTab">Sign in</button><button type="button" id="signupTab">Create account</button></div>
         <form id="authForm">
-          <div class="field hidden" id="nameField"><label for="fullName">Full name</label><input id="fullName" type="text" autocomplete="name" placeholder="Enter your full name"></div>
-          <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
-          <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></div>
-          <button class="btn btn-primary" style="width:100%;padding:14px" type="submit" id="authSubmit">Sign in</button>
+          <div class="field"><label for="email">Administrator email</label><input id="email" type="email" autocomplete="username" placeholder="Administrator email" required></div>
+          <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your password" required></div>
+          <button class="btn btn-primary" style="width:100%;padding:14px" type="submit" id="authSubmit">Sign in as administrator</button>
         </form>
-        <p class="muted">Use the same Bright Minds account you use for the learning platform.</p>
       </article>
 
-      <article class="card hidden" id="studentCard">
-        <div class="account-bar"><div><strong id="studentName">Welcome</strong><small id="studentEmail"></small></div><span class="pill approved">Signed in</span></div>
-        <h2>Submit sharing proof</h2>
-        <p class="sub">Upload one clear screenshot or photo (JPG, PNG or WEBP, maximum 5 MB).</p>
+      <article class="card" id="studentCard">
+        <h2>Submit your sharing proof</h2>
+        <p class="sub">Enter your name and upload a screenshot or photo showing that you shared the Bright Minds invitation. No account or sign-in is required.</p>
         <div class="message" id="uploadMessage" role="status" aria-live="polite"></div>
         <form id="proofForm">
-          <label class="upload-box" for="proofFile"><span class="upload-icon">⇧</span><strong id="fileLabel">Choose a screenshot or photo</strong><p>Tap to browse your device</p></label>
-          <input id="proofFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" required>
+          <div class="field"><label for="studentFullName">Your full name</label><input id="studentFullName" type="text" autocomplete="name" maxlength="80" placeholder="Enter your full name" required></div>
+          <div class="field">
+            <label class="upload-box" for="proofFile"><span class="upload-icon">⇧</span><strong id="fileLabel">Choose a screenshot or photo</strong><p>Tap to browse your device</p></label>
+            <input id="proofFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" required>
+          </div>
           <img id="proofPreview" class="preview hidden" alt="Selected proof preview">
-          <p class="muted">For your privacy, crop or cover phone numbers, unrelated messages and other personal information before uploading.</p>
+          <p class="muted">Upload one clear image (JPG, PNG or WEBP, maximum 5 MB). Please cover phone numbers and unrelated private messages before uploading.</p>
           <button class="btn btn-primary" type="submit" id="uploadBtn" style="width:100%;margin-top:16px;padding:14px">Submit proof for review</button>
         </form>
-        <div style="height:1px;background:var(--border);margin:23px 0"></div>
-        <h2 style="font-size:16px;margin-bottom:13px">Your submissions</h2>
-        <div id="mySubmissions" class="status-list"><div class="empty">Your submissions will appear here.</div></div>
+        <p class="muted" style="margin-top:14px">Your submission will be sent to the Bright Minds Tutorials team for review.</p>
       </article>
       <article class="card hidden" id="adminMfaCard">
         <h2>Administrator verification required</h2>
@@ -116,7 +113,7 @@ main{max-width:1160px;margin:auto;padding:42px 22px 70px}.hero{background:linear
 "use strict";
 const $ = id => document.getElementById(id);
 const BUCKET = "referral-proofs";
-let client = null, user = null, profile = null, groupUrl = "", authMode = "login", selectedFile = null;
+let client = null, user = null, profile = null, groupUrl = "", selectedFile = null;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function message(id,text,type="info"){const el=$(id);el.textContent=text;el.className="message show "+type;}
 function clearMessage(id){$(id).textContent="";$(id).className="message";}
@@ -128,63 +125,57 @@ async function init(){
   $("year").textContent=new Date().getFullYear();
   if(!window.supabase?.createClient||!window.BRIGHT_MINDS_CONFIG?.SUPABASE_URL||!window.BRIGHT_MINDS_CONFIG?.SUPABASE_KEY){message("authMessage","The Bright Minds connection could not be loaded. Please refresh the page.","error");return;}
   client=window.supabase.createClient(window.BRIGHT_MINDS_CONFIG.SUPABASE_URL,window.BRIGHT_MINDS_CONFIG.SUPABASE_KEY);
-  $("loginTab").addEventListener("click",()=>setAuthMode("login"));
-  $("signupTab").addEventListener("click",()=>setAuthMode("signup"));
   $("authForm").addEventListener("submit",handleAuth);
   $("proofFile").addEventListener("change",handleFile);
   $("proofForm").addEventListener("submit",submitProof);
-  $("signOutBtn").addEventListener("click",async()=>{await client.auth.signOut();location.reload();});
+  $("signOutBtn").addEventListener("click",async()=>{await client.auth.signOut();location.href=location.pathname;});
   $("copyLinkBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(groupUrl);message("uploadMessage","Invitation link copied. Share it with your friends.","success");}catch{message("uploadMessage","Copy is unavailable in this browser. Open the WhatsApp group and copy the invitation there.","error");}});
   $("settingsForm").addEventListener("submit",saveSettings);
   $("refreshAdminBtn").addEventListener("click",loadAdminSubmissions);
+  if(new URLSearchParams(location.search).get("admin")==="1") $("authCard").classList.remove("hidden");
   const {data:{session},error}=await client.auth.getSession();
-  if(error){message("authMessage",error.message,"error");return;}
+  if(error){if(!$("authCard").classList.contains("hidden"))message("authMessage",error.message,"error");return;}
+  await loadSettings();
   if(session) await enterApp(session.user);
-  else showSignedOut();
 }
 function showSignedOut(){
-  $("authCard").classList.remove("hidden");$("studentCard").classList.add("hidden");$("adminPanel").classList.add("hidden");$("adminMfaCard").classList.add("hidden");$("signOutBtn").classList.add("hidden");
-  $("inviteDescription").textContent="Sign in to access the official invitation link.";
+  $("authCard").classList.toggle("hidden",new URLSearchParams(location.search).get("admin")!=="1");
+  $("studentCard").classList.remove("hidden");$("adminPanel").classList.add("hidden");$("adminMfaCard").classList.add("hidden");$("signOutBtn").classList.add("hidden");
 }
 async function handleAuth(event){
   event.preventDefault();clearMessage("authMessage");const email=$("email").value.trim();const password=$("password").value;
   $("authSubmit").disabled=true;
   try{
-    if(authMode==="signup"){
-      const fullName=$("fullName").value.trim();if(!fullName){throw new Error("Please enter your full name.");}
-      const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:location.href.split("?")[0]}});
-      if(error)throw error;
-      if(data.session){await enterApp(data.user);}
-      else{message("authMessage","Account created. Check your email and confirm your address, then return here to sign in.","success");$("authForm").reset();setAuthMode("login");}
-    }else{
-      const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;await enterApp(data.user);
-    }
-  }catch(error){message("authMessage",error.message||"Something went wrong. Please try again.","error");}
+    const {data,error}=await client.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    await enterApp(data.user);
+  }catch(error){message("authMessage",error.message||"Administrator sign-in failed.","error");}
   finally{$("authSubmit").disabled=false;}
 }
 async function enterApp(authUser){
   user=authUser;
   const {data:profileData,error:profileError}=await client.from("profiles").select("full_name,role").eq("id",user.id).single();
-  if(profileError||!profileData){message("authMessage","Your Bright Minds profile could not be loaded. If you have just registered, confirm your email and sign in again.","error");return;}
-  profile=profileData;$("authCard").classList.add("hidden");$("signOutBtn").classList.remove("hidden");$("studentCard").classList.remove("hidden");
-  $("studentName").textContent=profile.full_name||"Bright Minds student";$("studentEmail").textContent=user.email||"";
-  await loadSettings();await loadMySubmissions();
-  if(profile.role==="admin"){
-    const {data:aal,error}=await client.auth.mfa.getAuthenticatorAssuranceLevel();
-    if(!error&&aal?.currentLevel==="aal2"){
-      $("adminPanel").classList.remove("hidden");await loadAdminSubmissions();
-    }else{$("adminMfaCard").classList.remove("hidden");}
+  if(profileError||!profileData||profileData.role!=="admin"){
+    user=null;profile=null;showSignedOut();
+    if(!$("authCard").classList.contains("hidden"))message("authMessage","This area is restricted to Bright Minds administrators.","error");
+    return;
   }
+  profile=profileData;$("authCard").classList.add("hidden");$("signOutBtn").classList.remove("hidden");
+  await loadSettings();
+  const {data:aal,error}=await client.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(!error&&aal?.currentLevel==="aal2"){
+    $("adminPanel").classList.remove("hidden");await loadAdminSubmissions();
+  }else{$("adminMfaCard").classList.remove("hidden");}
 }
 async function loadSettings(){
   const {data,error}=await client.from("referral_settings").select("whatsapp_group_url").eq("id",true).maybeSingle();
-  if(error){$("inviteDescription").textContent="The invitation link is temporarily unavailable.";return;}
+  if(error){$("inviteDescription").textContent="The invitation link is temporarily unavailable. Please try again later.";return;}
   groupUrl=data?.whatsapp_group_url||"";
   if(groupUrl){
-    $("inviteDescription").textContent="Share this official invitation with friends who may benefit from our tutorials.";
+    $("inviteDescription").textContent="Join the official Bright Minds WhatsApp group, then share this invitation with your friends.";
     $("joinGroupBtn").href=groupUrl;$("joinGroupBtn").classList.remove("hidden");$("copyLinkBtn").classList.remove("hidden");
   }else{
-    $("inviteDescription").textContent=profile?.role==="admin"?"Add the official WhatsApp invitation below to make it available to students.":"The official WhatsApp invitation has not been published yet. Please check again later.";
+    $("inviteDescription").textContent="The official WhatsApp invitation has not been published yet. Please check again later.";
   }
   if(profile?.role==="admin")$("groupUrl").value=groupUrl;
 }
@@ -197,16 +188,19 @@ function handleFile(event){
   $("proofPreview").src=URL.createObjectURL(file);$("proofPreview").classList.remove("hidden");clearMessage("uploadMessage");
 }
 async function submitProof(event){
-  event.preventDefault();clearMessage("uploadMessage");if(!selectedFile){message("uploadMessage","Choose an image before submitting.","error");return;}
+  event.preventDefault();clearMessage("uploadMessage");
+  const studentName=$("studentFullName").value.trim();
+  if(studentName.length<2||studentName.length>80){message("uploadMessage","Please enter your name (2–80 characters).","error");return;}
+  if(!selectedFile){message("uploadMessage","Choose an image before submitting.","error");return;}
   $("uploadBtn").disabled=true;$("uploadBtn").textContent="Uploading proof…";
-  const path=user.id+"/"+crypto.randomUUID()+"."+getExt(selectedFile);
+  const path="anonymous/"+crypto.randomUUID()+"."+getExt(selectedFile);
   try{
     const {error:uploadError}=await client.storage.from(BUCKET).upload(path,selectedFile,{contentType:selectedFile.type,upsert:false});
     if(uploadError)throw uploadError;
-    const {error:insertError}=await client.from("referral_submissions").insert({student_id:user.id,proof_path:path});
-    if(insertError){throw insertError;}
-    message("uploadMessage","Your proof has been submitted successfully. You can track its review status below.","success");
-    $("proofForm").reset();selectedFile=null;$("fileLabel").textContent="Choose a screenshot or photo";$("proofPreview").classList.add("hidden");await loadMySubmissions();
+    const {error:insertError}=await client.from("referral_submissions").insert({student_name:studentName,proof_path:path});
+    if(insertError)throw insertError;
+    message("uploadMessage","Thank you, "+studentName+". Your proof has been submitted successfully for administrator review.","success");
+    $("proofForm").reset();selectedFile=null;$("fileLabel").textContent="Choose a screenshot or photo";$("proofPreview").classList.add("hidden");
   }catch(error){message("uploadMessage",error.message||"Your proof could not be submitted. Please try again.","error");}
   finally{$("uploadBtn").disabled=false;$("uploadBtn").textContent="Submit proof for review";}
 }
@@ -235,7 +229,7 @@ async function loadAdminSubmissions(){
     const {data:file}=await client.storage.from(BUCKET).createSignedUrl(row.proof_path,300);
     const preview=file?.signedUrl?'<a href="'+esc(file.signedUrl)+'" target="_blank" rel="noopener noreferrer" class="btn btn-light">View proof</a>':"";
     const controls=row.status==="pending"?'<button class="btn btn-primary" data-review="approved" data-id="'+esc(row.id)+'">Approve</button><button class="btn btn-light" data-review="rejected" data-id="'+esc(row.id)+'">Reject</button>':statusPill(row.status);
-    return '<div class="admin-row"><div class="admin-meta"><strong>'+esc(row.profiles?.full_name||"Bright Minds student")+'</strong><small>'+esc(row.student_id)+' · '+esc(formatDate(row.created_at))+'</small>'+(row.review_note?'<small>Note: '+esc(row.review_note)+'</small>':"")+'</div><div class="admin-actions">'+preview+controls+'</div></div>';
+    return '<div class="admin-row"><div class="admin-meta"><strong>'+esc(row.student_name||row.profiles?.full_name||"Bright Minds student")+'</strong><small>'+esc(row.student_id)+' · '+esc(formatDate(row.created_at))+'</small>'+(row.review_note?'<small>Note: '+esc(row.review_note)+'</small>':"")+'</div><div class="admin-actions">'+preview+controls+'</div></div>';
   }));
   container.innerHTML=blocks.join("");
   container.querySelectorAll("[data-review]").forEach(button=>button.addEventListener("click",()=>reviewSubmission(button.dataset.id,button.dataset.review)));
