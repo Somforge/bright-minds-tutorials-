@@ -117,7 +117,6 @@ let client = null, user = null, profile = null, groupUrl = "", selectedFile = nu
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function message(id,text,type="info"){const el=$(id);el.textContent=text;el.className="message show "+type;}
 function clearMessage(id){$(id).textContent="";$(id).className="message";}
-function setAuthMode(mode){authMode=mode;const signup=mode==="signup";$("loginTab").classList.toggle("active",!signup);$("signupTab").classList.toggle("active",signup);$("nameField").classList.toggle("hidden",!signup);$("fullName").required=signup;$("password").autocomplete=signup?"new-password":"current-password";$("authSubmit").textContent=signup?"Create account":"Sign in";}
 function statusPill(status){return '<span class="pill '+esc(status)+'">'+esc(status)+'</span>';}
 function formatDate(value){return new Date(value).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});}
 function getExt(file){return ({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp" })[file.type]||"jpg";}
@@ -203,12 +202,6 @@ async function submitProof(event){
     $("proofForm").reset();selectedFile=null;$("fileLabel").textContent="Choose a screenshot or photo";$("proofPreview").classList.add("hidden");
   }catch(error){message("uploadMessage",error.message||"Your proof could not be submitted. Please try again.","error");}
   finally{$("uploadBtn").disabled=false;$("uploadBtn").textContent="Submit proof for review";}
-}
-async function loadMySubmissions(){
-  const {data,error}=await client.from("referral_submissions").select("id,status,review_note,created_at,proof_path").eq("student_id",user.id).order("created_at",{ascending:false});
-  if(error){$("mySubmissions").innerHTML='<div class="empty">Could not load your submissions.</div>';return;}
-  if(!data?.length){$("mySubmissions").innerHTML='<div class="empty">You have not submitted any proof yet.</div>';return;}
-  $("mySubmissions").innerHTML=data.map(row=>'<div class="submission"><div><strong>Referral proof</strong><small>'+esc(formatDate(row.created_at))+(row.review_note?' · '+esc(row.review_note):"")+'</small></div>'+statusPill(row.status)+'</div>').join("");
 }
 async function saveSettings(event){
   event.preventDefault();clearMessage("adminMessage");const url=$("groupUrl").value.trim();
