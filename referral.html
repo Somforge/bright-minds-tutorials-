@@ -33,7 +33,7 @@ main{max-width:1160px;margin:auto;padding:42px 22px 70px}.hero{background:linear
   <section class="hero">
     <div class="eyebrow">Bright Minds community</div>
     <h1>Share the opportunity.<br>Grow the community.</h1>
-    <p>Invite your friends to join the Bright Minds Tutorials WhatsApp community, then submit a screenshot showing that you shared the invitation. Our team will review your proof.</p>
+    <p>Join our free tuition programme for CS110, CH110, PH110, MA110 and BI110, starting Wednesday. Share the official WhatsApp invitation with friends who may benefit, then submit a screenshot of your share.</p>
   </section>
 
   <section class="layout">
@@ -49,9 +49,9 @@ main{max-width:1160px;margin:auto;padding:42px 22px 70px}.hero{background:linear
         </div>
         <div class="invite">
           <div class="invite-top"><strong>Official WhatsApp group invitation</strong><span style="font-size:18px">↗</span></div>
-          <p id="inviteDescription">Use this official invitation to join the Bright Minds WhatsApp group and share it with your friends.</p>
+          <p id="inviteDescription">Free tuition in CS110, CH110, PH110, MA110 and BI110 starts Wednesday. Join the WhatsApp group for class updates, learning materials and session announcements.</p>
           <div class="invite-actions">
-            <a class="btn btn-primary hidden" id="joinGroupBtn" target="_blank" rel="noopener noreferrer">Open WhatsApp group</a>
+            <a class="btn btn-primary hidden" id="joinGroupBtn" target="_blank" rel="noopener noreferrer">Join free tuition group</a>
             <button class="btn btn-light hidden" id="copyLinkBtn" type="button">Copy invitation link</button>
           </div>
         </div>
@@ -171,7 +171,7 @@ async function loadSettings(){
   if(error){$("inviteDescription").textContent="The invitation link is temporarily unavailable. Please try again later.";return;}
   groupUrl=data?.whatsapp_group_url||"";
   if(groupUrl){
-    $("inviteDescription").textContent="Join the official Bright Minds WhatsApp group, then share this invitation with your friends.";
+    $("inviteDescription").textContent="Free tuition in CS110, CH110, PH110, MA110 and BI110 starts Wednesday. Join the WhatsApp group for class updates, learning materials and session announcements.";
     $("joinGroupBtn").href=groupUrl;$("joinGroupBtn").classList.remove("hidden");$("copyLinkBtn").classList.remove("hidden");
   }else{
     $("inviteDescription").textContent="The official WhatsApp invitation has not been published yet. Please check again later.";
