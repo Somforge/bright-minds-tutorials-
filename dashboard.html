@@ -1923,14 +1923,15 @@
             '<fieldset style="border:0;padding:0;margin:0;display:grid;gap:12px"><legend style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:10px">Choose your courses (one month each)</legend>',
             courses.map(course => {
               const price = priceByCourse.get(course.id);
+              const isFree = course.is_free === true;
               const current = subscriptionFor(course.id);
               const pending = pendingCourseIds.has(course.id);
               const stateText = pending
                 ? "Payment awaiting review — another payment for this course is paused."
                 : current
-                  ? "Subscribed until " + new Date(current.end_date).toLocaleDateString() + ". Renewing adds time after this date."
-                  : "Available to subscribe";
-              return '<label style="display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid var(--border);border-radius:10px;color:var(--ink);' + (pending ? 'opacity:.68;background:#F4F7FA' : '') + '"><input type="checkbox" name="course_ids" value="' + escapeHTML(course.id) + '" style="width:18px;height:18px;margin:2px 0 0" data-course-choice data-price="' + Number(price.price) + '"' + (pending ? ' disabled' : '') + '> <span style="flex:1"><strong>' + escapeHTML(course.title) + '</strong><span class="muted" style="display:block;font-size:12px;margin-top:3px">' + stateText + '</span></span><strong style="white-space:nowrap">' + money(price.price) + ' / month</strong></label>';
+                  ? (current.end_date ? "Subscribed until " + new Date(current.end_date).toLocaleDateString() : "Enrolled · ongoing free access")
+                  : isFree ? "Free course · enrolment required" : "Available to subscribe";
+              return '<label style="display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid var(--border);border-radius:10px;color:var(--ink);' + (pending ? 'opacity:.68;background:#F4F7FA' : '') + '"><input type="checkbox" name="course_ids" value="' + escapeHTML(course.id) + '" style="width:18px;height:18px;margin:2px 0 0" data-course-choice data-free="' + isFree + '" data-price="' + Number(isFree ? 0 : price.price) + '"' + (pending || current ? ' disabled' : '') + '> <span style="flex:1"><strong>' + escapeHTML(course.title) + '</strong><span class="muted" style="display:block;font-size:12px;margin-top:3px">' + stateText + '</span></span><strong style="white-space:nowrap">' + (isFree ? "FREE" : money(price.price) + " / month") + '</strong></label>';
             }).join(""),
             '</fieldset>',
             '<div style="padding:15px;background:#E6FFFB;border-radius:10px"><div class="muted" style="font-size:12px">Selected courses</div><strong id="selectedCourseCount" style="font-size:18px">0 courses</strong><div class="muted" style="font-size:12px;margin-top:8px">Total to pay</div><strong id="paymentTotal" style="font-size:28px;color:var(--navy)">K0.00</strong><div class="muted" style="font-size:12px">Total is calculated using the current monthly price of each selected course.</div></div>',
