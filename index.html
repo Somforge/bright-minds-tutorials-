@@ -1452,12 +1452,10 @@ a {
 @media(max-width:560px){.first-year-pathway{padding:65px 7%}.pathway-grid{grid-template-columns:1fr}.pathway-step{padding:20px}}
 
 
+    /* Keep the original homepage styling; only active status gets a green indicator. */
     .status-pill:not(.off){display:inline-flex;align-items:center;gap:6px;background:#E8F7EE;color:#18794E}
     .status-pill:not(.off)::before{content:"";width:7px;height:7px;border-radius:50%;background:#22A06B;flex:0 0 7px}
-    .status-pill.off{background:#F0F4F8;color:#627D98}
-    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(0,184,169,.38);outline-offset:2px}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;}}
-    </style>
+</style>
 </head>
 
 <body>
