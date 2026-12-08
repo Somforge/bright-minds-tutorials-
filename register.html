@@ -442,7 +442,12 @@
             font-size: 25px;
         }
     }
-</style>
+
+    input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var(--turquoise);box-shadow:0 0 0 3px rgba(0,184,169,.12);outline:none}
+    button,a{transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease}
+    button:focus-visible,a:focus-visible{outline:3px solid rgba(0,184,169,.38);outline-offset:3px}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;}}
+    </style>
 
 </head><body><main class="page"><section class="brand-panel">
 
