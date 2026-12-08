@@ -1100,7 +1100,7 @@
           assessmentCountdownInterval = null;
         }
 
-        if (page.startsWith("manage-") && !isAdmin()) {
+        if ((page.startsWith("manage-") || page === "academic-settings") && !isAdmin()) {
           showAlert("You do not have permission to open that page.");
           return;
         }
