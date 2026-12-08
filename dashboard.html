@@ -653,6 +653,10 @@
           <span class="nav-icon">▤</span>Manage courses
         </button>
 
+        <button data-page="academic-settings">
+          <span class="nav-icon">⚙</span>Academic &amp; pricing settings
+        </button>
+
         <button data-page="manage-resources">
           <span class="nav-icon">⇧</span>Tutorial materials
         </button>
@@ -772,6 +776,7 @@
         announcements: "Announcements",
         profile: "My profile",
         "manage-courses": "Manage courses",
+        "academic-settings": "Academic & pricing settings",
         "manage-resources": "Tutorial materials",
         "manage-announcements": "Manage announcements",
         payments: "Payments"
@@ -1095,7 +1100,7 @@
           assessmentCountdownInterval = null;
         }
 
-        if (page.startsWith("manage-") && !isAdmin()) {
+        if ((page.startsWith("manage-") || page === "academic-settings") && !isAdmin()) {
           showAlert("You do not have permission to open that page.");
           return;
         }
@@ -1141,6 +1146,10 @@
 
           else if (page === "manage-courses") {
             await renderManageCourses();
+          }
+
+          else if (page === "academic-settings") {
+            await renderAcademicSettings();
           }
 
           else if (page === "manage-resources") {
@@ -1437,10 +1446,58 @@
 
       }
 
+
+      async function renderAcademicSettings() {
+        const [semesterResult, courseResult, pricingResult] = await Promise.all([
+          supabaseClient.from("academic_semesters").select("*").order("academic_year",{ascending:false}).order("semester_number"),
+          supabaseClient.from("courses").select("id,title,course_code").order("title"),
+          supabaseClient.from("course_pricing_options").select("id,course_id,course_count,plan_type,duration_months,installment_count,price,currency,is_available,courses(title,course_code)").order("created_at",{ascending:false})
+        ]);
+        if(semesterResult.error) throw semesterResult.error;
+        if(courseResult.error) throw courseResult.error;
+        if(pricingResult.error) throw pricingResult.error;
+        const semesters=semesterResult.data||[], courses=courseResult.data||[], pricing=pricingResult.data||[];
+        const courseOptions=courses.map(course=>'<option value="'+escapeHTML(course.id)+'">'+escapeHTML(course.title+' · '+(course.course_code||''))+'</option>').join("");
+        const semesterRows=semesters.length?semesters.map(item=>'<tr><td>'+item.academic_year+'</td><td>'+escapeHTML(item.label)+'</td><td>'+(item.starts_on||'—')+'</td><td>'+(item.ends_on||'—')+'</td><td><span class="pill">'+(item.is_active?'Active':'Inactive')+'</span></td><td><button class="btn secondary" type="button" data-semester-active="'+item.id+'" data-active="'+item.is_active+'">'+(item.is_active?'Deactivate':'Set active')+'</button></td></tr>').join(""):'<tr><td colspan="6">No semesters configured yet.</td></tr>';
+        const pricingRows=pricing.length?pricing.map(item=>'<tr><td>'+(item.courses?.title?escapeHTML(item.courses.title):'Bundle · '+item.course_count+' courses')+'</td><td>'+escapeHTML(item.plan_type.replaceAll('_',' '))+'</td><td>'+item.duration_months+' months'+(item.installment_count>1?' · '+item.installment_count+' instalments':'')+'</td><td>'+money(item.price)+' '+escapeHTML(item.currency)+'</td><td>'+(item.is_available?'Available':'Hidden')+'</td><td><button class="btn secondary" type="button" data-pricing-active="'+item.id+'" data-active="'+item.is_available+'">'+(item.is_available?'Hide':'Show')+'</button></td></tr>').join(""):'<tr><td colspan="6">No new pricing options configured.</td></tr>';
+        pageContent.innerHTML='<div class="welcome"><h1>Academic & pricing settings</h1><p>Configure the two-semester academic year and the pricing options that will be used by subscriptions.</p></div>'+
+          '<div class="card" style="margin-bottom:18px"><div class="section-head" style="margin-top:0"><h2>Academic semesters</h2></div><p class="muted" style="font-size:13px">Each academic year has Semester 1 and Semester 2. You can activate the current semester.</p>'+
+          '<form class="form" id="semesterForm"><label>Academic year<input name="academic_year" type="number" min="2000" max="2200" required value="'+new Date().getFullYear()+'"></label><label>Semester<select name="semester_number" required><option value="1">Semester 1</option><option value="2">Semester 2</option></select></label><label>Start date<input name="starts_on" type="date"></label><label>End date<input name="ends_on" type="date"></label><label style="display:flex;align-items:center;gap:8px"><input name="is_active" type="checkbox" style="width:auto;margin:0"> Make this the active semester</label><button class="btn" type="submit">Save semester</button></form>'+
+          '<div class="table-wrap" style="margin-top:18px"><table class="table"><thead><tr><th>Academic year</th><th>Semester</th><th>Starts</th><th>Ends</th><th>Status</th><th>Action</th></tr></thead><tbody>'+semesterRows+'</tbody></table></div></div>'+
+          '<div class="card"><div class="section-head" style="margin-top:0"><h2>Subscription pricing options</h2></div><p class="muted" style="font-size:13px">Set a price for an individual course or a bundle. Instalment plans support two or three payments.</p>'+
+          '<form class="form" id="pricingOptionForm"><label>Applies to<select name="scope" id="pricingScope"><option value="course">One course</option><option value="bundle">Course bundle</option></select></label><label id="pricingCourseWrap">Course<select name="course_id">'+courseOptions+'</select></label><label id="pricingBundleWrap" class="hidden">Number of courses in bundle<select name="course_count"><option value="2">2 courses</option><option value="3">3 courses</option><option value="4">4 courses</option><option value="5">5 courses</option></select></label><label>Payment plan<select name="plan_type"><option value="monthly">Monthly</option><option value="three_months">Three months</option><option value="semester">Full semester</option><option value="installment">Instalments</option></select></label><label>Subscription duration (months)<select name="duration_months"><option value="1">1 month</option><option value="3">3 months</option><option value="4">4 months</option><option value="6">6 months</option></select></label><label id="installmentWrap" class="hidden">Number of instalments<select name="installment_count"><option value="2">2 instalments</option><option value="3">3 instalments</option></select></label><label>Total plan price (ZMW)<input name="price" type="number" min="0" step="0.01" required></label><button class="btn" type="submit">Save pricing option</button></form>'+
+          '<div class="table-wrap" style="margin-top:18px"><table class="table"><thead><tr><th>Course / bundle</th><th>Plan</th><th>Duration</th><th>Price</th><th>Status</th><th>Action</th></tr></thead><tbody>'+pricingRows+'</tbody></table></div></div>';
+        const scope=document.getElementById("pricingScope"), courseWrap=document.getElementById("pricingCourseWrap"), bundleWrap=document.getElementById("pricingBundleWrap"), plan=document.querySelector('#pricingOptionForm [name="plan_type"]'), installmentWrap=document.getElementById("installmentWrap");
+        const updatePricingFields=()=>{const bundle=scope.value==="bundle";courseWrap.classList.toggle("hidden",bundle);bundleWrap.classList.toggle("hidden",!bundle);installmentWrap.classList.toggle("hidden",plan.value!=="installment");};
+        scope.addEventListener("change",updatePricingFields);plan.addEventListener("change",updatePricingFields);updatePricingFields();
+        document.getElementById("semesterForm").addEventListener("submit",async event=>{
+          event.preventDefault();const values=new FormData(event.currentTarget),year=Number(values.get("academic_year")),number=Number(values.get("semester_number")),start=values.get("starts_on")||null,end=values.get("ends_on")||null;
+          if(start&&end&&end<start){showAlert("The semester end date must be on or after its start date.");return;}
+          try{if(values.get("is_active")==="on"){const deactivate=await supabaseClient.from("academic_semesters").update({is_active:false}).eq("is_active",true);if(deactivate.error)throw deactivate.error;}
+            const saved=await supabaseClient.from("academic_semesters").upsert({academic_year:year,semester_number:number,starts_on:start,ends_on:end,is_active:values.get("is_active")==="on",updated_at:new Date().toISOString()},{onConflict:"academic_year,semester_number"});if(saved.error)throw saved.error;
+            showAlert("Semester settings saved.","success");await renderAcademicSettings();
+          }catch(error){showAlert(error.message||"Could not save semester settings.");}
+        });
+        document.getElementById("pricingOptionForm").addEventListener("submit",async event=>{
+          event.preventDefault();const values=new FormData(event.currentTarget),bundle=values.get("scope")==="bundle",type=values.get("plan_type"),duration=Number(values.get("duration_months")),installments=type==="installment"?Number(values.get("installment_count")):1,price=Number(values.get("price"));
+          if(!Number.isFinite(price)||price<0){showAlert("Enter a valid price.");return;}
+          if((type==="monthly"&&duration!==1)||(type==="three_months"&&duration!==3)||(type==="semester"&&duration!==4)){showAlert("Choose a duration that matches the selected payment plan.");return;}
+          try{const saved=await supabaseClient.from("course_pricing_options").insert({course_id:bundle?null:values.get("course_id"),course_count:bundle?Number(values.get("course_count")):null,plan_type:type,duration_months:duration,installment_count:installments,price,currency:"ZMW",is_available:true});if(saved.error)throw saved.error;showAlert("Pricing option saved. It is stored in the pricing settings; student checkout integration is still being completed.","success");await renderAcademicSettings();}
+          catch(error){showAlert(error.message||"Could not save this pricing option.");}
+        });
+        pageContent.querySelectorAll("[data-semester-active]").forEach(button=>button.addEventListener("click",async()=>{
+          const deactivate=await supabaseClient.from("academic_semesters").update({is_active:false}).eq("is_active",true);if(deactivate.error){showAlert(deactivate.error.message);return;}
+          const active=await supabaseClient.from("academic_semesters").update({is_active:true}).eq("id",button.dataset.semesterActive);if(active.error){showAlert(active.error.message);return;}await renderAcademicSettings();
+        }));
+        pageContent.querySelectorAll("[data-pricing-active]").forEach(button=>button.addEventListener("click",async()=>{
+          const updated=await supabaseClient.from("course_pricing_options").update({is_available:button.dataset.active!=="true",updated_at:new Date().toISOString()}).eq("id",button.dataset.pricingActive);if(updated.error){showAlert(updated.error.message);return;}await renderAcademicSettings();
+        }));
+      }
+
       async function renderManageCourses() {
         const { data, error } = await supabaseClient
           .from("courses")
-          .select("id,title,course_code,description,subject,is_published,created_at")
+          .select("id,title,course_code,description,subject,is_published,is_free,created_at")
           .order("created_at", { ascending: false });
         if (error) throw error;
 
@@ -1464,17 +1521,26 @@
                 : 'No active prices';
               return '<tr><td><strong>' + escapeHTML(course.title) + '</strong><div class="muted" style="font-weight:700">' + escapeHTML(course.course_code || "") + '</div><div class="muted">' + escapeHTML(course.description || "") + '</div></td>' +
                 '<td>' + escapeHTML(course.subject || "—") + '</td><td>' + priceSummary + '</td>' +
-                '<td><span class="pill" style="' + (course.is_published ? "" : "background:#F0F4F8;color:#627D98") + '">' + (course.is_published ? "Published" : "Draft") + '</span></td>' +
+                '<td><span class="pill" style="' + (course.is_published ? "" : "background:#F0F4F8;color:#627D98") + '">' + (course.is_published ? "Published" : "Draft") + '</span><div class="muted" style="font-size:11px;margin-top:5px">' + (course.is_free ? "Free enrolment" : "Paid subscription") + '</div></td>' +
                 '<td><div class="inline-actions"><button class="btn secondary" data-manage-prices="' + escapeHTML(course.id) + '" data-course-title="' + escapeHTML(course.title) + '">Set prices</button>' +
-                '<button class="btn secondary" data-toggle-course="' + escapeHTML(course.id) + '" data-published="' + course.is_published + '">' + (course.is_published ? "Unpublish" : "Publish") + '</button></div></td></tr>';
+                '<button class="btn secondary" data-toggle-course="' + escapeHTML(course.id) + '" data-published="' + course.is_published + '" data-free="' + course.is_free + '">' + (course.is_published ? "Unpublish" : "Publish") + '</button><button class="btn secondary" data-course-free="' + escapeHTML(course.id) + '" data-free="' + course.is_free + '">' + (course.is_free ? "Make paid" : "Make free") + '</button></div></td></tr>';
             }).join("") + '</tbody></table></div>' : '<div class="empty">No courses have been created yet.</div>') + '</div>';
 
         document.getElementById("addCourseBtn").addEventListener("click", showCourseForm);
         pageContent.querySelectorAll("[data-manage-prices]").forEach(button => {
           button.addEventListener("click", () => showPriceForm(button.dataset.managePrices, button.dataset.courseTitle));
         });
+        pageContent.querySelectorAll("[data-course-free]").forEach(button => {
+          button.addEventListener("click", async () => {
+            const nextFree = button.dataset.free !== "true";
+            const result = await supabaseClient.from("courses").update({ is_free: nextFree }).eq("id", button.dataset.courseFree);
+            if (result.error) { showAlert(result.error.message || "Could not update course pricing status."); return; }
+            showAlert(nextFree ? "Course is now free. Students will still need to enrol." : "Course is now paid.", "success");
+            await renderManageCourses();
+          });
+        });
         pageContent.querySelectorAll("[data-toggle-course]").forEach(button => {
-          button.addEventListener("click", () => toggleCourse(button.dataset.toggleCourse, button.dataset.published === "true"));
+          button.addEventListener("click", () => toggleCourse(button.dataset.toggleCourse, button.dataset.published === "true", button.dataset.free === "true"));
         });
       }
 
@@ -1617,9 +1683,9 @@
           });
       }
 
-      async function toggleCourse(id, currentlyPublished) {
+      async function toggleCourse(id, currentlyPublished, isFree = false) {
 
-        if (!currentlyPublished) {
+        if (!currentlyPublished && !isFree) {
           const prices = await supabaseClient.from("course_subscription_prices")
             .select("id", { count: "exact", head: true })
             .eq("course_id", id)
@@ -1794,8 +1860,7 @@
         const [coursesResult, pricesResult, subscriptionsResult, historyResult] = await Promise.all([
           supabaseClient
             .from("courses")
-            .select("id,title,course_code,description,subject")
-            .in("title", ["Mathematics", "Physics", "Chemistry", "Biology"])
+            .select("id,title,course_code,description,subject,is_free")
             .eq("is_published", true),
           supabaseClient
             .from("course_subscription_prices")
@@ -1827,10 +1892,10 @@
           .forEach(payment => (payment.payment_items || []).forEach(item => pendingCourseIds.add(item.course_id)));
         const now = Date.now();
         const courses = (coursesResult.data || [])
-          .filter(course => priceByCourse.has(course.id))
-          .sort((a, b) => allowedOrder.indexOf(a.title) - allowedOrder.indexOf(b.title));
+          .filter(course => course.is_free === true || priceByCourse.has(course.id))
+          .sort((a, b) => a.title.localeCompare(b.title));
         const subscriptionFor = courseId => subscriptions
-          .filter(item => item.course_id === courseId && item.end_date && new Date(item.end_date).getTime() >= now)
+          .filter(item => item.course_id === courseId && (!item.end_date || new Date(item.end_date).getTime() >= now))
           .sort((a, b) => new Date(b.end_date).getTime() - new Date(a.end_date).getTime())[0];
 
         pageContent.innerHTML = [
@@ -1858,19 +1923,20 @@
             '<fieldset style="border:0;padding:0;margin:0;display:grid;gap:12px"><legend style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:10px">Choose your courses (one month each)</legend>',
             courses.map(course => {
               const price = priceByCourse.get(course.id);
+              const isFree = course.is_free === true;
               const current = subscriptionFor(course.id);
               const pending = pendingCourseIds.has(course.id);
               const stateText = pending
                 ? "Payment awaiting review — another payment for this course is paused."
                 : current
-                  ? "Subscribed until " + new Date(current.end_date).toLocaleDateString() + ". Renewing adds time after this date."
-                  : "Available to subscribe";
-              return '<label style="display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid var(--border);border-radius:10px;color:var(--ink);' + (pending ? 'opacity:.68;background:#F4F7FA' : '') + '"><input type="checkbox" name="course_ids" value="' + escapeHTML(course.id) + '" style="width:18px;height:18px;margin:2px 0 0" data-course-choice data-price="' + Number(price.price) + '"' + (pending ? ' disabled' : '') + '> <span style="flex:1"><strong>' + escapeHTML(course.title) + '</strong><span class="muted" style="display:block;font-size:12px;margin-top:3px">' + stateText + '</span></span><strong style="white-space:nowrap">' + money(price.price) + ' / month</strong></label>';
+                  ? (current.end_date ? "Subscribed until " + new Date(current.end_date).toLocaleDateString() : "Enrolled · ongoing free access")
+                  : isFree ? "Free course · enrolment required" : "Available to subscribe";
+              return '<label style="display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid var(--border);border-radius:10px;color:var(--ink);' + (pending ? 'opacity:.68;background:#F4F7FA' : '') + '"><input type="checkbox" name="course_ids" value="' + escapeHTML(course.id) + '" style="width:18px;height:18px;margin:2px 0 0" data-course-choice data-free="' + isFree + '" data-price="' + Number(isFree ? 0 : price.price) + '"' + (pending || current ? ' disabled' : '') + '> <span style="flex:1"><strong>' + escapeHTML(course.title) + '</strong><span class="muted" style="display:block;font-size:12px;margin-top:3px">' + stateText + '</span></span><strong style="white-space:nowrap">' + (isFree ? "FREE" : money(price.price) + " / month") + '</strong></label>';
             }).join(""),
             '</fieldset>',
             '<div style="padding:15px;background:#E6FFFB;border-radius:10px"><div class="muted" style="font-size:12px">Selected courses</div><strong id="selectedCourseCount" style="font-size:18px">0 courses</strong><div class="muted" style="font-size:12px;margin-top:8px">Total to pay</div><strong id="paymentTotal" style="font-size:28px;color:var(--navy)">K0.00</strong><div class="muted" style="font-size:12px">Total is calculated using the current monthly price of each selected course.</div></div>',
-            '<label>Payment method<select name="payment_method" id="paymentMethod" required><option value="">Choose method</option><option value="mtn">MTN MoMo</option><option value="airtel">Airtel Money</option></select></label><div id="paymentDestination" class="muted" style="font-size:12px;margin-top:-6px">Choose a payment method to see the matching number and account name.</div>',
-            '<label>Transaction reference<input id="transactionReference" name="transaction_reference" required maxlength="160" autocomplete="off" placeholder="Enter the transaction/reference number"><span class="muted" style="display:block;font-size:11px;margin-top:5px;font-weight:400">Enter the reference exactly as shown in your MoMo confirmation message.</span></label>',
+            '<label>Payment method<select name="payment_method" id="paymentMethod"><option value="">Choose method</option><option value="mtn">MTN MoMo</option><option value="airtel">Airtel Money</option></select></label><div id="paymentDestination" class="muted" style="font-size:12px;margin-top:-6px">Choose a payment method to see the matching number and account name.</div>',
+            '<label>Transaction reference<input id="transactionReference" name="transaction_reference" maxlength="160" autocomplete="off" placeholder="Enter the transaction/reference number"><span class="muted" style="display:block;font-size:11px;margin-top:5px;font-weight:400">Enter the reference exactly as shown in your MoMo confirmation message.</span></label>',
             '<div class="muted" style="font-size:12px;padding:12px;background:#F4F7FA;border-radius:8px">After paying, send your screenshot or receipt through WhatsApp to either official Bright Minds number listed above. No file upload is needed here.</div>',
             '<button class="btn" type="submit" id="submitPaymentBtn" disabled>Submit payment for review</button>',
             '</form></div>'
@@ -1929,17 +1995,18 @@
           const transactionReference = document.getElementById("transactionReference");
           const updateTotal = () => {
             let selected = choices.filter(choice => choice.checked);
-            if (selected.length > 4) {
+            if (selected.length > 20) {
               const latestChoice = selected[selected.length - 1];
               latestChoice.checked = false;
               selected = choices.filter(choice => choice.checked);
-              showAlert("You can subscribe to a maximum of four courses in one payment.");
+              showAlert("You can select up to twenty courses in one payment.");
             }
             const count = selected.length;
             countLabel.textContent = count + (count === 1 ? " course" : " courses");
             const total = selected.reduce((sum, choice) => sum + Number(choice.dataset.price || 0), 0);
             totalLabel.textContent = money(total);
-            const ready = count >= 1 && count <= 4 && Boolean(paymentMethod.value) && Boolean(transactionReference.value.trim());
+            const needsPayment = selected.some(choice => choice.dataset.free !== "true");
+            const ready = count >= 1 && count <= 20 && (!needsPayment || (Boolean(paymentMethod.value) && Boolean(transactionReference.value.trim())));
             submitButton.disabled = !ready;
           };
           paymentMethod.addEventListener("change", () => {
@@ -1958,33 +2025,42 @@
             event.preventDefault();
             const values = new FormData(form);
             const selectedCourseIds = values.getAll("course_ids");
-            if (!selectedCourseIds.length || selectedCourseIds.length > 4) {
-              showAlert("Select between one and four courses.");
+            if (!selectedCourseIds.length || selectedCourseIds.length > 20) {
+              showAlert("Select between one and twenty courses.");
               return;
             }
-            if (!String(values.get("transaction_reference") || "").trim()) {
+            const freeCourseIds = choices.filter(choice => choice.checked && choice.dataset.free === "true").map(choice => choice.value);
+            const paidCourseIds = selectedCourseIds.filter(id => !freeCourseIds.includes(id));
+            if (paidCourseIds.length && !String(values.get("transaction_reference") || "").trim()) {
               showAlert("Enter the transaction reference from your payment confirmation.");
               return;
             }
-            if (!values.get("payment_method")) {
+            if (paidCourseIds.length && !values.get("payment_method")) {
               showAlert("Choose the mobile money method you used.");
               return;
             }
             submitButton.disabled = true;
-            submitButton.textContent = "Submitting payment…";
+            submitButton.textContent = "Submitting…";
             try {
-              const result = await supabaseClient.rpc("submit_manual_payment", {
-                p_course_ids: selectedCourseIds,
-                p_payment_method: values.get("payment_method"),
-                p_transaction_reference: values.get("transaction_reference"),
-                p_proof_path: null
-              });
-              if (result.error) throw result.error;
-
-              showAlert("Your payment details have been submitted. Please make sure you have sent your screenshot or receipt to either official Bright Minds WhatsApp number. Course access starts after verification.", "success");
+              for (const courseId of freeCourseIds) {
+                const enrolled = await supabaseClient.rpc("enrol_in_free_course", { p_course_id: courseId });
+                if (enrolled.error) throw enrolled.error;
+              }
+              if (paidCourseIds.length) {
+                const result = await supabaseClient.rpc("submit_manual_payment", {
+                  p_course_ids: paidCourseIds,
+                  p_payment_method: values.get("payment_method"),
+                  p_transaction_reference: values.get("transaction_reference"),
+                  p_proof_path: null
+                });
+                if (result.error) throw result.error;
+              }
+              showAlert(paidCourseIds.length
+                ? "Your paid course payment details have been submitted. Any selected free courses have also been enrolled. Please send your receipt through WhatsApp."
+                : "Your free course enrolment is complete.", "success");
               await renderStudentPayments();
             } catch (error) {
-              showAlert(error.message || "Your payment could not be submitted.");
+              showAlert(error.message || "Your request could not be submitted.");
               submitButton.disabled = false;
               submitButton.textContent = "Submit payment for review";
             }
@@ -2145,7 +2221,7 @@
           supabaseClient.from("courses").select("id,title,course_code").order("title"),
           supabaseClient.from("modules").select("id,course_id,title,position").order("position"),
           supabaseClient.from("course_resources")
-            .select("id,course_id,module_id,title,resource_type,description,academic_year,resource_path,original_file_name,mime_type,file_size_bytes,is_published,created_at,courses(title),modules(title)")
+            .select("id,course_id,module_id,title,resource_type,description,academic_year,resource_path,original_file_name,mime_type,file_size_bytes,is_published,is_free,created_at,courses(title),modules(title)")
             .order("created_at", { ascending: false })
             .range(0, 99)
         ]);
@@ -2180,7 +2256,7 @@
             '<td>' + escapeHTML(resource.courses?.title || "Course") + '<div class="muted">' + escapeHTML(resource.modules?.title || "General resource") + '</div></td>' +
             '<td><span class="pill" style="' + (resource.is_published ? '' : 'background:#F0F4F8;color:#627D98') + '">' + (resource.is_published ? 'Published' : 'Draft') + '</span>' + (!isPdf ? '<div class="muted" style="font-size:11px;margin-top:5px">PDF required for student access</div>' : '') + '</td>' +
             '<td><div class="inline-actions"><button class="btn secondary" type="button" data-resource-open="' + escapeHTML(resource.resource_path) + '">View file</button>' +
-              '<button class="btn secondary" type="button" data-resource-toggle="' + escapeHTML(resource.id) + '" data-published="' + resource.is_published + '" ' + (publishBlocked ? 'disabled title="Convert this file to PDF before publishing"' : '') + '>' + (resource.is_published ? 'Unpublish' : 'Publish') + '</button>' +
+              '<button class="btn secondary" type="button" data-resource-toggle="' + escapeHTML(resource.id) + '" data-published="' + resource.is_published + '" ' + (publishBlocked ? 'disabled title="Convert this file to PDF before publishing"' : '') + '>' + (resource.is_published ? 'Unpublish' : 'Publish') + '</button><button class="btn secondary" type="button" data-resource-free="' + escapeHTML(resource.id) + '" data-free="' + resource.is_free + '">' + (resource.is_free ? 'Make subscriber-only' : 'Make free to all students') + '</button>' +
               '<button class="btn danger" type="button" data-resource-delete="' + escapeHTML(resource.id) + '" data-path="' + escapeHTML(resource.resource_path) + '">Delete</button></div></td></tr>';
         };
         pageContent.innerHTML = [
@@ -2194,7 +2270,7 @@
           '<label>Year (optional, useful for past papers)<input name="academic_year" type="number" min="1900" max="2100" placeholder="e.g. 2024"></label>',
           '<label>Description (optional)<textarea name="description" rows="3" maxlength="1000" placeholder="Briefly describe what students will find in this file"></textarea></label>',
           '<label>Choose file (PDF, Word, PowerPoint, JPG or PNG; maximum 20 MB)<input name="resource_file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/jpeg,image/png" required></label>',
-          '<label style="display:flex;align-items:center;gap:9px"><input type="checkbox" name="publish_now" style="width:auto;margin:0"> Make available to subscribed students immediately</label>',
+          '<label style="display:flex;align-items:center;gap:9px"><input type="checkbox" name="publish_now" style="width:auto;margin:0"> Publish immediately</label><label style="display:flex;align-items:center;gap:9px"><input type="checkbox" name="is_free" style="width:auto;margin:0"> Free to all signed-in students, even without a course subscription</label>',
           '<div class="inline-actions"><button class="btn" type="submit" id="resourceUploadBtn">Upload tutorial material</button></div><progress id="resourceUploadProgress" class="upload-progress" max="100" value="0" hidden></progress><p id="resourceUploadStatus" class="muted" style="font-size:12px;margin:0" aria-live="polite"></p>',
           '<p class="muted" style="font-size:12px;margin:0">Only valid PDFs can be published for password-protected student downloads. Other supported formats can be saved as administrator-only drafts until a PDF version is available.</p>',
           '</form></div>',
@@ -2400,6 +2476,7 @@
               mime_type: file.type,
               file_size_bytes: file.size,
               is_published: values.get("publish_now") === "on",
+              is_free: values.get("is_free") === "on",
               uploaded_by: currentUser.id
             });
             if (insert.error) throw insert.error;
@@ -2419,6 +2496,15 @@
 
         pageContent.querySelectorAll("[data-resource-open]").forEach(button => {
           button.addEventListener("click", () => openCourseResource(button.dataset.resourceOpen));
+        });
+        pageContent.querySelectorAll("[data-resource-free]").forEach(button => {
+          button.addEventListener("click", async () => {
+            const nextFree = button.dataset.free !== "true";
+            const result = await supabaseClient.from("course_resources").update({ is_free: nextFree }).eq("id", button.dataset.resourceFree);
+            if (result.error) { showAlert(result.error.message || "Could not update material access."); return; }
+            showAlert(nextFree ? "Material is now free to all signed-in students." : "Material is now limited to subscribers.", "success");
+            await renderAdminResources();
+          });
         });
         pageContent.querySelectorAll("[data-resource-toggle]").forEach(button => {
           button.addEventListener("click", async () => {
