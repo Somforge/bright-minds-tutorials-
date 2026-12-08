@@ -1893,7 +1893,7 @@
         const now = Date.now();
         const courses = (coursesResult.data || [])
           .filter(course => course.is_free === true || priceByCourse.has(course.id))
-          .sort((a, b) => allowedOrder.indexOf(a.title) - allowedOrder.indexOf(b.title));
+          .sort((a, b) => a.title.localeCompare(b.title));
         const subscriptionFor = courseId => subscriptions
           .filter(item => item.course_id === courseId && (!item.end_date || new Date(item.end_date).getTime() >= now))
           .sort((a, b) => new Date(b.end_date).getTime() - new Date(a.end_date).getTime())[0];
