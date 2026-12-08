@@ -1860,8 +1860,7 @@
         const [coursesResult, pricesResult, subscriptionsResult, historyResult] = await Promise.all([
           supabaseClient
             .from("courses")
-            .select("id,title,course_code,description,subject")
-            .in("title", ["Mathematics", "Physics", "Chemistry", "Biology"])
+            .select("id,title,course_code,description,subject,is_free")
             .eq("is_published", true),
           supabaseClient
             .from("course_subscription_prices")
@@ -1893,7 +1892,7 @@
           .forEach(payment => (payment.payment_items || []).forEach(item => pendingCourseIds.add(item.course_id)));
         const now = Date.now();
         const courses = (coursesResult.data || [])
-          .filter(course => priceByCourse.has(course.id))
+          .filter(course => course.is_free === true || priceByCourse.has(course.id))
           .sort((a, b) => allowedOrder.indexOf(a.title) - allowedOrder.indexOf(b.title));
         const subscriptionFor = courseId => subscriptions
           .filter(item => item.course_id === courseId && item.end_date && new Date(item.end_date).getTime() >= now)
