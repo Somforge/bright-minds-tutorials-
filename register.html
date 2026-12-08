@@ -529,7 +529,7 @@
                     name="password"
                     class="password-input"
                     placeholder="Create a secure password"
-                    minlength="12"
+                    minlength="8"
                     maxlength="72"
                     autocomplete="new-password"
                     required
@@ -550,7 +550,7 @@
             </div>
 
             <p class="strength-text" id="strengthText">
-                Use at least 12 characters.
+                Use at least 8 characters.
             </p>
         </div>
 
@@ -565,7 +565,7 @@
                     name="confirmPassword"
                     class="password-input"
                     placeholder="Enter your password again"
-                    minlength="12"
+                    minlength="8"
                     maxlength="72"
                     autocomplete="new-password"
                     required
@@ -692,7 +692,7 @@
 
     // Passwords must meet the same standard used by account recovery and password changes.
 function isStrongBrightMindsPassword(password) {
-    return password.length >= 12 && password.length <= 72 &&
+    return password.length >= 8 && password.length <= 72 &&
         /[a-z]/.test(password) && /[A-Z]/.test(password) &&
         /[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password);
 }
@@ -703,7 +703,7 @@ function isStrongBrightMindsPassword(password) {
 
         let score = 0;
 
-        if (password.length >= 12) score++;
+        if (password.length >= 8) score++;
         if (/[a-z]/.test(password)) score++;
         if (/[A-Z]/.test(password)) score++;
         if (/[0-9]/.test(password)) score++;
@@ -713,7 +713,7 @@ function isStrongBrightMindsPassword(password) {
         const text = document.getElementById("strengthText");
 
         const levels = [
-            { width: "0%", label: "Use 12–72 characters with uppercase, lowercase, a number and a symbol." },
+            { width: "0%", label: "Use at least 8 characters with uppercase, lowercase, a number and a symbol." },
             { width: "20%", label: "Very weak" },
             { width: "40%", label: "Weak" },
             { width: "60%", label: "Fair" },
@@ -783,7 +783,7 @@ function isStrongBrightMindsPassword(password) {
 
         if (!isStrongBrightMindsPassword(password)) {
             showMessage(
-                "Use 12–72 characters, including uppercase and lowercase letters, a number and a symbol.",
+                "Use at least 8 characters, including uppercase and lowercase letters, a number and a symbol.",
                 "error"
             );
             passwordInput.focus();
