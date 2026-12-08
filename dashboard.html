@@ -2025,33 +2025,42 @@
             event.preventDefault();
             const values = new FormData(form);
             const selectedCourseIds = values.getAll("course_ids");
-            if (!selectedCourseIds.length || selectedCourseIds.length > 4) {
-              showAlert("Select between one and four courses.");
+            if (!selectedCourseIds.length || selectedCourseIds.length > 20) {
+              showAlert("Select between one and twenty courses.");
               return;
             }
-            if (!String(values.get("transaction_reference") || "").trim()) {
+            const freeCourseIds = choices.filter(choice => choice.checked && choice.dataset.free === "true").map(choice => choice.value);
+            const paidCourseIds = selectedCourseIds.filter(id => !freeCourseIds.includes(id));
+            if (paidCourseIds.length && !String(values.get("transaction_reference") || "").trim()) {
               showAlert("Enter the transaction reference from your payment confirmation.");
               return;
             }
-            if (!values.get("payment_method")) {
+            if (paidCourseIds.length && !values.get("payment_method")) {
               showAlert("Choose the mobile money method you used.");
               return;
             }
             submitButton.disabled = true;
-            submitButton.textContent = "Submitting payment…";
+            submitButton.textContent = "Submitting…";
             try {
-              const result = await supabaseClient.rpc("submit_manual_payment", {
-                p_course_ids: selectedCourseIds,
-                p_payment_method: values.get("payment_method"),
-                p_transaction_reference: values.get("transaction_reference"),
-                p_proof_path: null
-              });
-              if (result.error) throw result.error;
-
-              showAlert("Your payment details have been submitted. Please make sure you have sent your screenshot or receipt to either official Bright Minds WhatsApp number. Course access starts after verification.", "success");
+              for (const courseId of freeCourseIds) {
+                const enrolled = await supabaseClient.rpc("enrol_in_free_course", { p_course_id: courseId });
+                if (enrolled.error) throw enrolled.error;
+              }
+              if (paidCourseIds.length) {
+                const result = await supabaseClient.rpc("submit_manual_payment", {
+                  p_course_ids: paidCourseIds,
+                  p_payment_method: values.get("payment_method"),
+                  p_transaction_reference: values.get("transaction_reference"),
+                  p_proof_path: null
+                });
+                if (result.error) throw result.error;
+              }
+              showAlert(paidCourseIds.length
+                ? "Your paid course payment details have been submitted. Any selected free courses have also been enrolled. Please send your receipt through WhatsApp."
+                : "Your free course enrolment is complete.", "success");
               await renderStudentPayments();
             } catch (error) {
-              showAlert(error.message || "Your payment could not be submitted.");
+              showAlert(error.message || "Your request could not be submitted.");
               submitButton.disabled = false;
               submitButton.textContent = "Submit payment for review";
             }
