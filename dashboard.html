@@ -653,6 +653,10 @@
           <span class="nav-icon">▤</span>Manage courses
         </button>
 
+        <button data-page="academic-settings">
+          <span class="nav-icon">⚙</span>Academic &amp; pricing settings
+        </button>
+
         <button data-page="manage-resources">
           <span class="nav-icon">⇧</span>Tutorial materials
         </button>
@@ -772,6 +776,7 @@
         announcements: "Announcements",
         profile: "My profile",
         "manage-courses": "Manage courses",
+        "academic-settings": "Academic & pricing settings",
         "manage-resources": "Tutorial materials",
         "manage-announcements": "Manage announcements",
         payments: "Payments"
@@ -1143,6 +1148,10 @@
             await renderManageCourses();
           }
 
+          else if (page === "academic-settings") {
+            await renderAcademicSettings();
+          }
+
           else if (page === "manage-resources") {
             await renderAdminResources();
           }
@@ -1435,6 +1444,54 @@
           );
         });
 
+      }
+
+
+      async function renderAcademicSettings() {
+        const [semesterResult, courseResult, pricingResult] = await Promise.all([
+          supabaseClient.from("academic_semesters").select("*").order("academic_year",{ascending:false}).order("semester_number"),
+          supabaseClient.from("courses").select("id,title,course_code").order("title"),
+          supabaseClient.from("course_pricing_options").select("id,course_id,course_count,plan_type,duration_months,installment_count,price,currency,is_available,courses(title,course_code)").order("created_at",{ascending:false})
+        ]);
+        if(semesterResult.error) throw semesterResult.error;
+        if(courseResult.error) throw courseResult.error;
+        if(pricingResult.error) throw pricingResult.error;
+        const semesters=semesterResult.data||[], courses=courseResult.data||[], pricing=pricingResult.data||[];
+        const courseOptions=courses.map(course=>'<option value="'+escapeHTML(course.id)+'">'+escapeHTML(course.title+' · '+(course.course_code||''))+'</option>').join("");
+        const semesterRows=semesters.length?semesters.map(item=>'<tr><td>'+item.academic_year+'</td><td>'+escapeHTML(item.label)+'</td><td>'+(item.starts_on||'—')+'</td><td>'+(item.ends_on||'—')+'</td><td><span class="pill">'+(item.is_active?'Active':'Inactive')+'</span></td><td><button class="btn secondary" type="button" data-semester-active="'+item.id+'" data-active="'+item.is_active+'">'+(item.is_active?'Deactivate':'Set active')+'</button></td></tr>').join(""):'<tr><td colspan="6">No semesters configured yet.</td></tr>';
+        const pricingRows=pricing.length?pricing.map(item=>'<tr><td>'+(item.courses?.title?escapeHTML(item.courses.title):'Bundle · '+item.course_count+' courses')+'</td><td>'+escapeHTML(item.plan_type.replaceAll('_',' '))+'</td><td>'+item.duration_months+' months'+(item.installment_count>1?' · '+item.installment_count+' instalments':'')+'</td><td>'+money(item.price)+' '+escapeHTML(item.currency)+'</td><td>'+(item.is_available?'Available':'Hidden')+'</td><td><button class="btn secondary" type="button" data-pricing-active="'+item.id+'" data-active="'+item.is_available+'">'+(item.is_available?'Hide':'Show')+'</button></td></tr>').join(""):'<tr><td colspan="6">No new pricing options configured.</td></tr>';
+        pageContent.innerHTML='<div class="welcome"><h1>Academic & pricing settings</h1><p>Configure the two-semester academic year and the pricing options that will be used by subscriptions.</p></div>'+
+          '<div class="card" style="margin-bottom:18px"><div class="section-head" style="margin-top:0"><h2>Academic semesters</h2></div><p class="muted" style="font-size:13px">Each academic year has Semester 1 and Semester 2. You can activate the current semester.</p>'+
+          '<form class="form" id="semesterForm"><label>Academic year<input name="academic_year" type="number" min="2000" max="2200" required value="'+new Date().getFullYear()+'"></label><label>Semester<select name="semester_number" required><option value="1">Semester 1</option><option value="2">Semester 2</option></select></label><label>Start date<input name="starts_on" type="date"></label><label>End date<input name="ends_on" type="date"></label><label style="display:flex;align-items:center;gap:8px"><input name="is_active" type="checkbox" style="width:auto;margin:0"> Make this the active semester</label><button class="btn" type="submit">Save semester</button></form>'+
+          '<div class="table-wrap" style="margin-top:18px"><table class="table"><thead><tr><th>Academic year</th><th>Semester</th><th>Starts</th><th>Ends</th><th>Status</th><th>Action</th></tr></thead><tbody>'+semesterRows+'</tbody></table></div></div>'+
+          '<div class="card"><div class="section-head" style="margin-top:0"><h2>Subscription pricing options</h2></div><p class="muted" style="font-size:13px">Set a price for an individual course or a bundle. Instalment plans support two or three payments.</p>'+
+          '<form class="form" id="pricingOptionForm"><label>Applies to<select name="scope" id="pricingScope"><option value="course">One course</option><option value="bundle">Course bundle</option></select></label><label id="pricingCourseWrap">Course<select name="course_id">'+courseOptions+'</select></label><label id="pricingBundleWrap" class="hidden">Number of courses in bundle<select name="course_count"><option value="2">2 courses</option><option value="3">3 courses</option><option value="4">4 courses</option><option value="5">5 courses</option></select></label><label>Payment plan<select name="plan_type"><option value="monthly">Monthly</option><option value="three_months">Three months</option><option value="semester">Full semester</option><option value="installment">Instalments</option></select></label><label>Subscription duration (months)<select name="duration_months"><option value="1">1 month</option><option value="3">3 months</option><option value="4">4 months</option><option value="6">6 months</option></select></label><label id="installmentWrap" class="hidden">Number of instalments<select name="installment_count"><option value="2">2 instalments</option><option value="3">3 instalments</option></select></label><label>Total plan price (ZMW)<input name="price" type="number" min="0" step="0.01" required></label><button class="btn" type="submit">Save pricing option</button></form>'+
+          '<div class="table-wrap" style="margin-top:18px"><table class="table"><thead><tr><th>Course / bundle</th><th>Plan</th><th>Duration</th><th>Price</th><th>Status</th><th>Action</th></tr></thead><tbody>'+pricingRows+'</tbody></table></div></div>';
+        const scope=document.getElementById("pricingScope"), courseWrap=document.getElementById("pricingCourseWrap"), bundleWrap=document.getElementById("pricingBundleWrap"), plan=document.querySelector('#pricingOptionForm [name="plan_type"]'), installmentWrap=document.getElementById("installmentWrap");
+        const updatePricingFields=()=>{const bundle=scope.value==="bundle";courseWrap.classList.toggle("hidden",bundle);bundleWrap.classList.toggle("hidden",!bundle);installmentWrap.classList.toggle("hidden",plan.value!=="installment");};
+        scope.addEventListener("change",updatePricingFields);plan.addEventListener("change",updatePricingFields);updatePricingFields();
+        document.getElementById("semesterForm").addEventListener("submit",async event=>{
+          event.preventDefault();const values=new FormData(event.currentTarget),year=Number(values.get("academic_year")),number=Number(values.get("semester_number")),start=values.get("starts_on")||null,end=values.get("ends_on")||null;
+          if(start&&end&&end<start){showAlert("The semester end date must be on or after its start date.");return;}
+          try{if(values.get("is_active")==="on"){const deactivate=await supabaseClient.from("academic_semesters").update({is_active:false}).eq("is_active",true);if(deactivate.error)throw deactivate.error;}
+            const saved=await supabaseClient.from("academic_semesters").upsert({academic_year:year,semester_number:number,starts_on:start,ends_on:end,is_active:values.get("is_active")==="on",updated_at:new Date().toISOString()},{onConflict:"academic_year,semester_number"});if(saved.error)throw saved.error;
+            showAlert("Semester settings saved.","success");await renderAcademicSettings();
+          }catch(error){showAlert(error.message||"Could not save semester settings.");}
+        });
+        document.getElementById("pricingOptionForm").addEventListener("submit",async event=>{
+          event.preventDefault();const values=new FormData(event.currentTarget),bundle=values.get("scope")==="bundle",type=values.get("plan_type"),duration=Number(values.get("duration_months")),installments=type==="installment"?Number(values.get("installment_count")):1,price=Number(values.get("price"));
+          if(!Number.isFinite(price)||price<0){showAlert("Enter a valid price.");return;}
+          if((type==="monthly"&&duration!==1)||(type==="three_months"&&duration!==3)||(type==="semester"&&duration!==4)){showAlert("Choose a duration that matches the selected payment plan.");return;}
+          try{const saved=await supabaseClient.from("course_pricing_options").insert({course_id:bundle?null:values.get("course_id"),course_count:bundle?Number(values.get("course_count")):null,plan_type:type,duration_months:duration,installment_count:installments,price,currency:"ZMW",is_available:true});if(saved.error)throw saved.error;showAlert("Pricing option saved. It is stored in the pricing settings; student checkout integration is still being completed.","success");await renderAcademicSettings();}
+          catch(error){showAlert(error.message||"Could not save this pricing option.");}
+        });
+        pageContent.querySelectorAll("[data-semester-active]").forEach(button=>button.addEventListener("click",async()=>{
+          const deactivate=await supabaseClient.from("academic_semesters").update({is_active:false}).eq("is_active",true);if(deactivate.error){showAlert(deactivate.error.message);return;}
+          const active=await supabaseClient.from("academic_semesters").update({is_active:true}).eq("id",button.dataset.semesterActive);if(active.error){showAlert(active.error.message);return;}await renderAcademicSettings();
+        }));
+        pageContent.querySelectorAll("[data-pricing-active]").forEach(button=>button.addEventListener("click",async()=>{
+          const updated=await supabaseClient.from("course_pricing_options").update({is_available:button.dataset.active!=="true",updated_at:new Date().toISOString()}).eq("id",button.dataset.pricingActive);if(updated.error){showAlert(updated.error.message);return;}await renderAcademicSettings();
+        }));
       }
 
       async function renderManageCourses() {
