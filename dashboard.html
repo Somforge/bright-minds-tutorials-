@@ -2211,7 +2211,7 @@
           supabaseClient.from("courses").select("id,title,course_code").order("title"),
           supabaseClient.from("modules").select("id,course_id,title,position").order("position"),
           supabaseClient.from("course_resources")
-            .select("id,course_id,module_id,title,resource_type,description,academic_year,resource_path,original_file_name,mime_type,file_size_bytes,is_published,created_at,courses(title),modules(title)")
+            .select("id,course_id,module_id,title,resource_type,description,academic_year,resource_path,original_file_name,mime_type,file_size_bytes,is_published,is_free,created_at,courses(title),modules(title)")
             .order("created_at", { ascending: false })
             .range(0, 99)
         ]);
@@ -2466,6 +2466,7 @@
               mime_type: file.type,
               file_size_bytes: file.size,
               is_published: values.get("publish_now") === "on",
+              is_free: values.get("is_free") === "on",
               uploaded_by: currentUser.id
             });
             if (insert.error) throw insert.error;
@@ -2485,6 +2486,15 @@
 
         pageContent.querySelectorAll("[data-resource-open]").forEach(button => {
           button.addEventListener("click", () => openCourseResource(button.dataset.resourceOpen));
+        });
+        pageContent.querySelectorAll("[data-resource-free]").forEach(button => {
+          button.addEventListener("click", async () => {
+            const nextFree = button.dataset.free !== "true";
+            const result = await supabaseClient.from("course_resources").update({ is_free: nextFree }).eq("id", button.dataset.resourceFree);
+            if (result.error) { showAlert(result.error.message || "Could not update material access."); return; }
+            showAlert(nextFree ? "Material is now free to all signed-in students." : "Material is now limited to subscribers.", "success");
+            await renderAdminResources();
+          });
         });
         pageContent.querySelectorAll("[data-resource-toggle]").forEach(button => {
           button.addEventListener("click", async () => {
