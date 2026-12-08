@@ -1382,68 +1382,68 @@
           return;
         }
 
-        const subscriptions = await getMySubscriptions();
+        const [subscriptions, freeCoursesResult] = await Promise.all([
+          getMySubscriptions(),
+          supabaseClient.from("courses")
+            .select("id,title,course_code,description,subject")
+            .eq("is_published", true)
+            .eq("is_free", true)
+            .order("title")
+        ]);
+        if (freeCoursesResult.error) throw freeCoursesResult.error;
 
-        if (!subscriptions.length) {
-          pageContent.innerHTML = `
-            <div class="welcome">
-              <h1>My courses</h1>
-              <p>Your subscribed tutorial materials will appear here.</p>
-            </div>
-
-            <div class="empty">
-              <strong style="display:block;color:var(--navy);margin-bottom:6px">No courses are active on your account yet.</strong>
-              Select the subjects you want and follow the payment instructions to subscribe.
-              <div style="margin-top:14px"><button class="btn" type="button" id="startSubscriptionBtn">Subscribe to courses</button></div>
-            </div>
-          `;
-          document.getElementById("startSubscriptionBtn")
-            ?.addEventListener("click", () => renderPage("payments"));
-          return;
-        }
+        const subscribedIds = new Set(subscriptions.map(item => item.course_id));
+        const freeCourses = (freeCoursesResult.data || [])
+          .filter(course => !subscribedIds.has(course.id));
+        const hasCourses = subscriptions.length || freeCourses.length;
 
         pageContent.innerHTML = `
           <div class="welcome">
             <h1>My courses</h1>
-            <p>Courses currently available to your account.</p>
+            <p>Open your subscribed courses and any courses currently offered free by Bright Minds.</p>
           </div>
-
-          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">
-
-            ${subscriptions.map(item => `
-              <article class="card">
-
-                <span class="pill">Active subscription</span>
-
-                <h2 style="font:800 18px Manrope;color:var(--navy);margin:15px 0 7px">
-                  ${escapeHTML(item.courses?.title || "Course")} <span class="muted" style="font-size:12px;font-weight:700">${escapeHTML(item.courses?.course_code || "")}</span>
-                </h2>
-
-                <p class="muted" style="font-size:13px">
-                  ${escapeHTML(item.courses?.description || "Your course materials are available through this subscription.")}
-                </p>
-
-                <p class="muted" style="font-size:12px">
-                  Subject: ${escapeHTML(item.courses?.subject || "Not specified")}
-                </p>
-
-                <p class="muted" style="font-size:12px;margin:8px 0 14px">
-                  ${item.end_date ? "Subscription expires: " + new Date(item.end_date).toLocaleDateString() : "Your subscription is active"}
-                </p>
-
-                <button class="btn" type="button" data-open-course="${escapeHTML(item.course_id)}" data-course-title="${escapeHTML(item.courses?.title || "Course")}">View tutorial materials</button>
-
-              </article>
-            `).join("")}
-
-          </div>
+          ${hasCourses ? `
+            <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">
+              ${freeCourses.map(course => `
+                <article class="card">
+                  <span class="pill" style="background:#E6FFFA;color:#087F78">Free course</span>
+                  <h2 style="font:800 18px Manrope;color:var(--navy);margin:15px 0 7px">
+                    ${escapeHTML(course.title || "Course")} <span class="muted" style="font-size:12px;font-weight:700">${escapeHTML(course.course_code || "")}</span>
+                  </h2>
+                  <p class="muted" style="font-size:13px">${escapeHTML(course.description || "This course is free to access.")}</p>
+                  <p class="muted" style="font-size:12px">Subject: ${escapeHTML(course.subject || "Not specified")}</p>
+                  <p class="muted" style="font-size:12px;margin:8px 0 14px">No subscription or payment required.</p>
+                  <button class="btn" type="button" data-open-course="${escapeHTML(course.id)}" data-course-title="${escapeHTML(course.title || "Course")}">View tutorial materials</button>
+                </article>
+              `).join("")}
+              ${subscriptions.map(item => `
+                <article class="card">
+                  <span class="pill">Active subscription</span>
+                  <h2 style="font:800 18px Manrope;color:var(--navy);margin:15px 0 7px">
+                    ${escapeHTML(item.courses?.title || "Course")} <span class="muted" style="font-size:12px;font-weight:700">${escapeHTML(item.courses?.course_code || "")}</span>
+                  </h2>
+                  <p class="muted" style="font-size:13px">${escapeHTML(item.courses?.description || "Your course materials are available through this subscription.")}</p>
+                  <p class="muted" style="font-size:12px">Subject: ${escapeHTML(item.courses?.subject || "Not specified")}</p>
+                  <p class="muted" style="font-size:12px;margin:8px 0 14px">${item.end_date ? "Subscription expires: " + new Date(item.end_date).toLocaleDateString() : "Your subscription is active"}</p>
+                  <button class="btn" type="button" data-open-course="${escapeHTML(item.course_id)}" data-course-title="${escapeHTML(item.courses?.title || "Course")}">View tutorial materials</button>
+                </article>
+              `).join("")}
+            </div>
+          ` : `
+            <div class="empty">
+              <strong style="display:block;color:var(--navy);margin-bottom:6px">No courses are available yet.</strong>
+              Browse the available paid courses and subscribe, or check back when a free course is published.
+              <div style="margin-top:14px"><button class="btn" type="button" id="startSubscriptionBtn">Browse paid courses</button></div>
+            </div>
+          `}
         `;
+        document.getElementById("startSubscriptionBtn")
+          ?.addEventListener("click", () => renderPage("payments"));
         pageContent.querySelectorAll("[data-open-course]").forEach(button => {
           button.addEventListener("click", () =>
             renderStudentCourseResources(button.dataset.openCourse, button.dataset.courseTitle)
           );
         });
-
       }
 
 
@@ -1535,7 +1535,7 @@
             const nextFree = button.dataset.free !== "true";
             const result = await supabaseClient.from("courses").update({ is_free: nextFree }).eq("id", button.dataset.courseFree);
             if (result.error) { showAlert(result.error.message || "Could not update course pricing status."); return; }
-            showAlert(nextFree ? "Course is now free. Students will still need to enrol." : "Course is now paid.", "success");
+            showAlert(nextFree ? "Course is now free. Students can access it without subscribing or paying." : "Course is now paid. Students will need an active subscription to access subscriber-only materials.", "success");
             await renderManageCourses();
           });
         });
@@ -1892,7 +1892,7 @@
           .forEach(payment => (payment.payment_items || []).forEach(item => pendingCourseIds.add(item.course_id)));
         const now = Date.now();
         const courses = (coursesResult.data || [])
-          .filter(course => course.is_free === true || priceByCourse.has(course.id))
+          .filter(course => course.is_free !== true && priceByCourse.has(course.id))
           .sort((a, b) => a.title.localeCompare(b.title));
         const subscriptionFor = courseId => subscriptions
           .filter(item => item.course_id === courseId && (!item.end_date || new Date(item.end_date).getTime() >= now))
@@ -1930,7 +1930,7 @@
                 ? "Payment awaiting review — another payment for this course is paused."
                 : current
                   ? (current.end_date ? "Subscribed until " + new Date(current.end_date).toLocaleDateString() : "Enrolled · ongoing free access")
-                  : isFree ? "Free course · enrolment required" : "Available to subscribe";
+                  : isFree ? "Free course · no payment required" : "Available to subscribe";
               return '<label style="display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid var(--border);border-radius:10px;color:var(--ink);' + (pending ? 'opacity:.68;background:#F4F7FA' : '') + '"><input type="checkbox" name="course_ids" value="' + escapeHTML(course.id) + '" style="width:18px;height:18px;margin:2px 0 0" data-course-choice data-free="' + isFree + '" data-price="' + Number(isFree ? 0 : price.price) + '"' + (pending || current ? ' disabled' : '') + '> <span style="flex:1"><strong>' + escapeHTML(course.title) + '</strong><span class="muted" style="display:block;font-size:12px;margin-top:3px">' + stateText + '</span></span><strong style="white-space:nowrap">' + (isFree ? "FREE" : money(price.price) + " / month") + '</strong></label>';
             }).join(""),
             '</fieldset>',
