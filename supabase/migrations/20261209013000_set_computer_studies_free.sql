@@ -1,0 +1,1 @@
+update public.courses set is_free = true where course_code in ('CS110','CS 110');
