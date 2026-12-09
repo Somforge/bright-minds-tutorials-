@@ -1486,23 +1486,14 @@
                 : 'No active prices';
               return '<tr><td><strong>' + escapeHTML(course.title) + '</strong><div class="muted" style="font-weight:700">' + escapeHTML(course.course_code || "") + '</div><div class="muted">' + escapeHTML(course.description || "") + '</div></td>' +
                 '<td>' + escapeHTML(course.subject || "—") + '</td><td>' + priceSummary + '</td>' +
-                '<td><span class="pill" style="' + (course.is_published ? "" : "background:#F0F4F8;color:#627D98") + '">' + (course.is_published ? "Published" : "Draft") + '</span><div class="muted" style="font-size:11px;margin-top:5px">' + (course.is_free ? "Free enrolment" : "Paid subscription") + '</div></td>' +
+                '<td><span class="pill" style="' + (course.is_published ? "" : "background:#F0F4F8;color:#627D98") + '">' + (course.is_published ? "Published" : "Draft") + '</span><div class="muted" style="font-size:11px;margin-top:5px">' + "Free access is controlled per document" + '</div></td>' +
                 '<td><div class="inline-actions"><button class="btn secondary" data-manage-prices="' + escapeHTML(course.id) + '" data-course-title="' + escapeHTML(course.title) + '">Set prices</button>' +
-                '<button class="btn secondary" data-toggle-course="' + escapeHTML(course.id) + '" data-published="' + course.is_published + '" data-free="' + course.is_free + '">' + (course.is_published ? "Unpublish" : "Publish") + '</button><button class="btn secondary" data-course-free="' + escapeHTML(course.id) + '" data-free="' + course.is_free + '">' + (course.is_free ? "Make paid" : "Make free") + '</button></div></td></tr>';
+                '<button class="btn secondary" data-toggle-course="' + escapeHTML(course.id) + '" data-published="' + course.is_published + '" data-free="' + course.is_free + '">' + (course.is_published ? "Unpublish" : "Publish") + '</button></div></td></tr>';
             }).join("") + '</tbody></table></div>' : '<div class="empty">No courses have been created yet.</div>') + '</div>';
 
         document.getElementById("addCourseBtn").addEventListener("click", showCourseForm);
         pageContent.querySelectorAll("[data-manage-prices]").forEach(button => {
           button.addEventListener("click", () => showPriceForm(button.dataset.managePrices, button.dataset.courseTitle));
-        });
-        pageContent.querySelectorAll("[data-course-free]").forEach(button => {
-          button.addEventListener("click", async () => {
-            const nextFree = button.dataset.free !== "true";
-            const result = await supabaseClient.from("courses").update({ is_free: nextFree }).eq("id", button.dataset.courseFree);
-            if (result.error) { showAlert(result.error.message || "Could not update course pricing status."); return; }
-            showAlert(nextFree ? "Course is now free. Students can access it without subscribing or paying." : "Course is now paid. Students will need an active subscription to access subscriber-only materials.", "success");
-            await renderManageCourses();
-          });
         });
         pageContent.querySelectorAll("[data-toggle-course]").forEach(button => {
           button.addEventListener("click", () => toggleCourse(button.dataset.toggleCourse, button.dataset.published === "true", button.dataset.free === "true"));
