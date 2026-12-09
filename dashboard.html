@@ -1482,7 +1482,7 @@
           '<div class="welcome"><h1>Manage courses</h1><p>Create courses, set subscription prices and publish only when a course is ready for students.</p></div>' +
           '<div class="card"><div class="section-head" style="margin-top:0"><h2>Course list</h2><button class="btn" id="addCourseBtn">Add course</button></div>' +
           '<div id="courseFormHost"></div><div id="priceFormHost"></div>' +
-          (data && data.length ? '<div class="table-wrap"><table class="table"><thead><tr><th>Course</th><th>Subject</th><th>Prices</th><th>Visibility</th><th>Actions</th></tr></thead><tbody>' +
+          (data && data.length ? '<div class="table-wrap"><table class="table"><thead><tr><th>Course</th><th>Subject</th><th>Prices</th><th>Publication</th><th>Document access</th><th>Actions</th></tr></thead><tbody>' +
             data.map(course => {
               const coursePrices = prices.filter(price => price.course_id === course.id);
               const availablePrices = coursePrices.filter(price => price.is_available);
@@ -2232,12 +2232,14 @@
               (resource.academic_year ? '<div class="muted">Year: ' + resource.academic_year + '</div>' : '') + '</td>' +
             '<td>' + escapeHTML(resource.courses?.title || "Course") + '<div class="muted">' + escapeHTML(resource.modules?.title || "General resource") + '</div></td>' +
             '<td><span class="pill" style="' + (resource.is_published ? '' : 'background:#F0F4F8;color:#627D98') + '">' + (resource.is_published ? 'Published' : 'Draft') + '</span>' + (!isPdf ? '<div class="muted" style="font-size:11px;margin-top:5px">PDF required for student access</div>' : '') + '</td>' +
+            '<td><strong style="color:' + (resource.is_free ? '#087F78' : 'var(--navy)') + '">' + (resource.is_free ? 'Free to all signed-in students' : 'Subscribers only') + '</strong><div class="muted" style="font-size:11px;margin-top:4px">This setting applies to this document only.</div></td>' +
             '<td><div class="inline-actions"><button class="btn secondary" type="button" data-resource-open="' + escapeHTML(resource.resource_path) + '">View file</button>' +
-              '<button class="btn secondary" type="button" data-resource-toggle="' + escapeHTML(resource.id) + '" data-published="' + resource.is_published + '" ' + (publishBlocked ? 'disabled title="Convert this file to PDF before publishing"' : '') + '>' + (resource.is_published ? 'Unpublish' : 'Publish') + '</button><button class="btn secondary" type="button" data-resource-free="' + escapeHTML(resource.id) + '" data-free="' + resource.is_free + '">' + (resource.is_free ? 'Make subscriber-only' : 'Make free to all students') + '</button>' +
+              '<button class="btn" type="button" data-resource-free="' + escapeHTML(resource.id) + '" data-free="' + resource.is_free + '">' + (resource.is_free ? 'Make this document subscriber-only' : 'Make this document free') + '</button>' +
+              '<button class="btn secondary" type="button" data-resource-toggle="' + escapeHTML(resource.id) + '" data-published="' + resource.is_published + '" ' + (publishBlocked ? 'disabled title="Convert this file to PDF before publishing"' : '') + '>' + (resource.is_published ? 'Unpublish' : 'Publish') + '</button>' +
               '<button class="btn danger" type="button" data-resource-delete="' + escapeHTML(resource.id) + '" data-path="' + escapeHTML(resource.resource_path) + '">Delete</button></div></td></tr>';
         };
         pageContent.innerHTML = [
-          '<div class="welcome"><h1>Course tutorial materials</h1><p>Upload tutorial sheets, past examination papers, worked solutions and practice materials. Files stay private until you publish them to students with an active subscription.</p></div>',
+          '<div class="welcome"><h1>Course tutorial materials</h1><p>Upload and manage each document separately. You can publish a document to students, make only that document free, or keep it restricted to subscribers. Whole-course free access is controlled separately under Manage courses.</p></div>',
           '<div class="card"><div class="section-head" style="margin-top:0"><h2>Upload tutorial material</h2></div>',
           '<form class="form" id="resourceUploadForm" style="max-width:720px">',
           '<label>Course<select name="course_id" id="resourceCourse" required><option value="">Choose a course</option>' + options + '</select></label>',
@@ -2247,7 +2249,7 @@
           '<label>Year (optional, useful for past papers)<input name="academic_year" type="number" min="1900" max="2100" placeholder="e.g. 2024"></label>',
           '<label>Description (optional)<textarea name="description" rows="3" maxlength="1000" placeholder="Briefly describe what students will find in this file"></textarea></label>',
           '<label>Choose file (PDF, Word, PowerPoint, JPG or PNG; maximum 20 MB)<input name="resource_file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/jpeg,image/png" required></label>',
-          '<label style="display:flex;align-items:center;gap:9px"><input type="checkbox" name="publish_now" style="width:auto;margin:0"> Publish immediately</label><label style="display:flex;align-items:center;gap:9px"><input type="checkbox" name="is_free" style="width:auto;margin:0"> Free to all signed-in students, even without a course subscription</label>',
+          '<label style="display:flex;align-items:center;gap:9px"><input type="checkbox" name="publish_now" style="width:auto;margin:0"> Publish immediately</label><div style="padding:13px 14px;border:1px solid #D5E6F1;border-radius:10px;background:#F7FAFC"><strong style="display:block;color:var(--navy);margin-bottom:6px">Access for this document</strong><label style="display:flex;align-items:center;gap:9px;margin:0"><input type="checkbox" name="is_free" style="width:auto;margin:0"> Make this document free to all signed-in students, even if they have not subscribed to this course</label><p class="muted" style="font-size:11px;margin:7px 0 0">This affects only the file you are uploading. It does not make the entire course free.</p></div>',
           '<div class="inline-actions"><button class="btn" type="submit" id="resourceUploadBtn">Upload tutorial material</button></div><progress id="resourceUploadProgress" class="upload-progress" max="100" value="0" hidden></progress><p id="resourceUploadStatus" class="muted" style="font-size:12px;margin:0" aria-live="polite"></p>',
           '<p class="muted" style="font-size:12px;margin:0">Only valid PDFs can be published for password-protected student downloads. Other supported formats can be saved as administrator-only drafts until a PDF version is available.</p>',
           '</form></div>',
@@ -2479,7 +2481,7 @@
             const nextFree = button.dataset.free !== "true";
             const result = await supabaseClient.from("course_resources").update({ is_free: nextFree }).eq("id", button.dataset.resourceFree);
             if (result.error) { showAlert(result.error.message || "Could not update material access."); return; }
-            showAlert(nextFree ? "Material is now free to all signed-in students." : "Material is now limited to subscribers.", "success");
+            showAlert(nextFree ? "This document is now free to all signed-in students. The rest of the course remains unchanged." : "This document is now limited to subscribers. Other document and course settings remain unchanged.", "success");
             await renderAdminResources();
           });
         });
