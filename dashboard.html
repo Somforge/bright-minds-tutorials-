@@ -1387,16 +1387,21 @@
 
       async function renderCourses() {
         if (isAdmin()) { await renderManageCourses(); return; }
-        const [subscriptions, freeResourcesResult] = await Promise.all([
+        const [subscriptions, freeResourcesResult, freeCoursesResult] = await Promise.all([
           getMySubscriptions(),
-          supabaseClient.from("course_resources").select("course_id").eq("is_published", true).eq("is_free", true)
+          supabaseClient.from("course_resources").select("course_id").eq("is_published", true).eq("is_free", true),
+          supabaseClient.from("courses").select("id,title,course_code,description,subject").eq("is_published", true).eq("is_free", true).order("title")
         ]);
         if (freeResourcesResult.error) throw freeResourcesResult.error;
+        if (freeCoursesResult.error) throw freeCoursesResult.error;
         const subscribedIds = new Set(subscriptions.map(item => item.course_id));
-        const freeCourseIds = [...new Set((freeResourcesResult.data || []).map(item => item.course_id).filter(id => !subscribedIds.has(id)))];
+        const freeCourseIds = [...new Set([
+          ...(freeResourcesResult.data || []).map(item => item.course_id),
+          ...(freeCoursesResult.data || []).map(item => item.id)
+        ].filter(id => !subscribedIds.has(id)))];
         let freeDocumentCourses = [];
         if (freeCourseIds.length) {
-          const result = await supabaseClient.from("courses").select("id,title,course_code,description,subject").eq("is_published", true).in("id", freeCourseIds).order("title");
+          const result = await supabaseClient.from("courses").select("id,title,course_code,description,subject,is_free").eq("is_published", true).in("id", freeCourseIds).order("title");
           if (result.error) throw result.error;
           freeDocumentCourses = result.data || [];
         }
@@ -1404,7 +1409,7 @@
         pageContent.innerHTML = `
           <div class="welcome"><h1>My courses</h1><p>Access your subscribed courses and preview individual materials Bright Minds has made free.</p></div>
           ${hasCourses ? `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">
-            ${freeDocumentCourses.map(course => `<article class="card"><span class="pill" style="background:#E6FFFA;color:#087F78">Free materials available</span><h2 style="font:800 18px Manrope;color:var(--navy);margin:15px 0 7px">${escapeHTML(course.title || "Course")} <span class="muted" style="font-size:12px;font-weight:700">${escapeHTML(course.course_code || "")}</span></h2><p class="muted" style="font-size:13px">${escapeHTML(course.description || "Selected materials are available for free.")}</p><p class="muted" style="font-size:12px;margin:8px 0 14px">Only documents marked free are available without a subscription.</p><button class="btn" type="button" data-open-course="${escapeHTML(course.id)}" data-course-title="${escapeHTML(course.title || "Course")}">View free materials</button></article>`).join("")}
+            ${freeDocumentCourses.map(course => `<article class="card"><span class="pill" style="background:#E6FFFA;color:#087F78">${course.is_free ? "Entire course is free" : "Free materials available"}</span><h2 style="font:800 18px Manrope;color:var(--navy);margin:15px 0 7px">${escapeHTML(course.title || "Course")} <span class="muted" style="font-size:12px;font-weight:700">${escapeHTML(course.course_code || "")}</span></h2><p class="muted" style="font-size:13px">${escapeHTML(course.description || (course.is_free ? "All course materials are available without a subscription." : "Selected materials are available for free."))}</p><p class="muted" style="font-size:12px;margin:8px 0 14px">${course.is_free ? "All published documents in this course are available." : "Only documents marked free are available without a subscription."}</p><button class="btn" type="button" data-open-course="${escapeHTML(course.id)}" data-course-title="${escapeHTML(course.title || "Course")}">View free materials</button></article>`).join("")}
             ${subscriptions.map(item => `<article class="card"><span class="pill">Active subscription</span><h2 style="font:800 18px Manrope;color:var(--navy);margin:15px 0 7px">${escapeHTML(item.courses?.title || "Course")} <span class="muted" style="font-size:12px;font-weight:700">${escapeHTML(item.courses?.course_code || "")}</span></h2><p class="muted" style="font-size:13px">${escapeHTML(item.courses?.description || "Your course materials are available through this subscription.")}</p><p class="muted" style="font-size:12px;margin:8px 0 14px">${item.end_date ? "Subscription expires: " + new Date(item.end_date).toLocaleDateString() : "Your subscription is active"}</p><button class="btn" type="button" data-open-course="${escapeHTML(item.course_id)}" data-course-title="${escapeHTML(item.courses?.title || "Course")}">View tutorial materials</button></article>`).join("")}
           </div>` : `<div class="empty"><strong style="display:block;color:var(--navy);margin-bottom:6px">No courses are available yet.</strong>Subscribe to a paid course, or look out for individual free materials published by Bright Minds.<div style="margin-top:14px"><button class="btn" type="button" id="startSubscriptionBtn">Browse courses</button></div></div>`}
         `;
@@ -1486,9 +1491,9 @@
                 : 'No active prices';
               return '<tr><td><strong>' + escapeHTML(course.title) + '</strong><div class="muted" style="font-weight:700">' + escapeHTML(course.course_code || "") + '</div><div class="muted">' + escapeHTML(course.description || "") + '</div></td>' +
                 '<td>' + escapeHTML(course.subject || "—") + '</td><td>' + priceSummary + '</td>' +
-                '<td><span class="pill" style="' + (course.is_published ? "" : "background:#F0F4F8;color:#627D98") + '">' + (course.is_published ? "Published" : "Draft") + '</span><div class="muted" style="font-size:11px;margin-top:5px">' + "Free access is controlled per document" + '</div></td>' +
+                '<td><span class="pill" style="' + (course.is_published ? "" : "background:#F0F4F8;color:#627D98") + '">' + (course.is_published ? "Published" : "Draft") + '</span><div class="muted" style="font-size:11px;margin-top:5px">' + "Whole course: " + (course.is_free ? "Free" : "Paid") + '</div></td>' +
                 '<td><div class="inline-actions"><button class="btn secondary" data-manage-prices="' + escapeHTML(course.id) + '" data-course-title="' + escapeHTML(course.title) + '">Set prices</button>' +
-                '<button class="btn secondary" data-toggle-course="' + escapeHTML(course.id) + '" data-published="' + course.is_published + '" data-free="' + course.is_free + '">' + (course.is_published ? "Unpublish" : "Publish") + '</button></div></td></tr>';
+                '<button class="btn secondary" data-course-free="' + escapeHTML(course.id) + '" data-free="' + course.is_free + '">' + (course.is_free ? "Make course paid" : "Make entire course free") + '</button><button class="btn secondary" data-toggle-course="' + escapeHTML(course.id) + '" data-published="' + course.is_published + '" data-free="' + course.is_free + '">' + (course.is_published ? "Unpublish" : "Publish") + '</button></div></td></tr>';
             }).join("") + '</tbody></table></div>' : '<div class="empty">No courses have been created yet.</div>') + '</div>';
 
         document.getElementById("addCourseBtn").addEventListener("click", showCourseForm);
@@ -1497,6 +1502,22 @@
         });
         pageContent.querySelectorAll("[data-toggle-course]").forEach(button => {
           button.addEventListener("click", () => toggleCourse(button.dataset.toggleCourse, button.dataset.published === "true", button.dataset.free === "true"));
+        });
+        pageContent.querySelectorAll("[data-course-free]").forEach(button => {
+          button.addEventListener("click", async () => {
+            const makeFree = button.dataset.free !== "true";
+            const action = makeFree ? "make this entire course free" : "restore subscription-only access to this course";
+            if (!confirm("Are you sure you want to " + action + "? Individual document settings will remain unchanged.")) return;
+            button.disabled = true;
+            const result = await supabaseClient.from("courses").update({ is_free: makeFree }).eq("id", button.dataset.courseFree);
+            if (result.error) {
+              showAlert(result.error.message || "Could not update course access.");
+              button.disabled = false;
+              return;
+            }
+            showAlert(makeFree ? "The entire course is now free. Individual document settings have been preserved." : "The course is now subscription-based again. Individually free documents remain free.", "success");
+            await renderManageCourses();
+          });
         });
       }
 
