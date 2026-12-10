@@ -1481,7 +1481,7 @@ null!DOCTYPE html>
                 '<td>' + escapeHTML(course.subject || "—") + '</td><td>' + priceSummary + '</td>' +
                 '<td><span class="pill" style="' + (course.is_published ? "" : "background:#F0F4F8;color:#627D98") + '">' + (course.is_published ? "Published" : "Draft") + '</span></td>' +
                 '<td><div class="inline-actions"><button class="btn secondary" data-manage-prices="' + escapeHTML(course.id) + '" data-course-title="' + escapeHTML(course.title) + '">Set prices</button>' +
-                '<button class="btn secondary" data-course-free="' + escapeHTML(course.id) + '" data-free="' + course.is_free + '">' + (course.is_free ? "Make course paid" : "Make entire course free") + '</button><button class="btn secondary" data-toggle-course="' + escapeHTML(course.id) + '" data-published="' + course.is_published + '" data-free="' + course.is_free + '">' + (course.is_published ? "Unpublish" : "Publish") + '</button></div></td></tr>';
+                '<button class="btn secondary" data-toggle-course="' + escapeHTML(course.id) + '" data-published="' + course.is_published + '">' + (course.is_published ? "Unpublish" : "Publish") + '</button></div></td></tr>';
             }).join("") + '</tbody></table></div>' : '<div class="empty">No courses have been created yet.</div>') + '</div>';
 
         document.getElementById("addCourseBtn").addEventListener("click", showCourseForm);
@@ -1489,7 +1489,7 @@ null!DOCTYPE html>
           button.addEventListener("click", () => showPriceForm(button.dataset.managePrices, button.dataset.courseTitle));
         });
         pageContent.querySelectorAll("[data-toggle-course]").forEach(button => {
-          button.addEventListener("click", () => toggleCourse(button.dataset.toggleCourse, button.dataset.published === "true", button.dataset.free === "true"));
+          button.addEventListener("click", () => toggleCourse(button.dataset.toggleCourse, button.dataset.published === "true"));
         });
       }
 
@@ -1632,9 +1632,9 @@ null!DOCTYPE html>
           });
       }
 
-      async function toggleCourse(id, currentlyPublished, isFree = false) {
+      async function toggleCourse(id, currentlyPublished) {
 
-        if (!currentlyPublished && !isFree) {
+        if (!currentlyPublished) {
           const prices = await supabaseClient.from("course_subscription_prices")
             .select("id", { count: "exact", head: true })
             .eq("course_id", id)
