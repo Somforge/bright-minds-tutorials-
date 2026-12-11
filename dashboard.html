@@ -1385,6 +1385,7 @@
         }
       }
 
+      async function renderStudentCourses() {
         const subscriptions = await getMySubscriptions();
         const freeResourcesResult = await supabaseClient.from("course_resources").select("course_id").eq("is_published", true).eq("is_free", true);
         if (freeResourcesResult.error) throw freeResourcesResult.error;
@@ -1405,7 +1406,10 @@
           </div>` : `<div class="empty"><strong style="display:block;color:var(--navy);margin-bottom:6px">No courses are available yet.</strong>Subscribe to a course to access its full collection. Individual documents marked free by Bright Minds will also appear here.<div style="margin-top:14px"><button class="btn" type="button" id="startSubscriptionBtn">Browse courses</button></div></div>`}
         `;
         document.getElementById("startSubscriptionBtn")?.addEventListener("click", () => renderPage("payments"));
-        pageContent.querySelectorAll("[data-open-course]").forEach(button => button.addEventListener("click", () => renderStudentCourseResources(button.dataset.openCourse, button.dataset.courseTitle)));() {
+        pageContent.querySelectorAll("[data-open-course]").forEach(button => button.addEventListener("click", () => renderStudentCourseResources(button.dataset.openCourse, button.dataset.courseTitle)));
+      }
+
+      async function renderAcademicSettings() {
         const [semesterResult, courseResult, pricingResult] = await Promise.all([
           supabaseClient.from("academic_semesters").select("*").order("academic_year",{ascending:false}).order("semester_number"),
           supabaseClient.from("courses").select("id,title,course_code").order("title"),
