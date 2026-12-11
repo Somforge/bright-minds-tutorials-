@@ -1285,87 +1285,34 @@
 
         } else {
 
-          const [subscriptions, pendingPaymentsResult] = await Promise.all([
-            getMySubscriptions(),
-            supabaseClient.from("payments")
-              .select("id,created_at,payment_items(course_title)")
-              .eq("student_id", currentUser.id)
-              .eq("status", "pending")
-              .order("created_at", { ascending: false })
-          ]);
+          const pendingPaymentsResult = await supabaseClient.from("payments")
+            .select("id,created_at,payment_items(course_title)")
+            .eq("student_id", currentUser.id)
+            .eq("status", "pending")
+            .order("created_at", { ascending: false });
           if (pendingPaymentsResult.error) throw pendingPaymentsResult.error;
           const pendingPayments = pendingPaymentsResult.data || [];
 
           pageContent.innerHTML = `
             <div class="welcome">
               <h1>Welcome back, ${escapeHTML(currentProfile.full_name || "Student")}.</h1>
-              <p>Continue learning and keep making progress.</p>
+              <p>Your Bright Minds learning space. Explore the courses on offer and manage your learning access.</p>
             </div>
 
-            <div class="grid stats">
-
-              <div class="card">
-                <div class="stat-label">Active subscriptions</div>
-                <div class="stat-value">${subscriptions.length}</div>
-              </div>
-
-              <div class="card">
-                <div class="stat-label">Learning platform</div>
-                <div class="stat-value" style="font-size:19px;margin-top:15px">
-                  Bright Minds
-                </div>
-              </div>
-
-              <div class="card">
-                <div class="stat-label">Account status</div>
-                <div class="stat-value" style="font-size:19px;margin-top:15px">
-                  Active
-                </div>
-              </div>
-
+            <div class="card">
+              <h2 style="margin:0 0 8px;color:var(--navy);font:800 18px Manrope">
+                Ready to learn?
+              </h2>
+              <p class="muted" style="margin:0 0 14px">
+                Browse the available tutorial courses and subscription options. Your enrolled courses and learning materials are listed separately under My Courses once access is available.
+              </p>
+              <button class="btn" type="button" data-go="payments">Explore courses &amp; subscriptions</button>
             </div>
 
-            <div class="section-head">
-              <h2>Your courses</h2>
-              <button class="btn secondary" data-go="courses">
-                View courses
-              </button>
-            </div>
-
-            ${
-              subscriptions.length
-                ? `
-                  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
-                    ${subscriptions.map(item => `
-                      <div class="card">
-                        <span class="pill is-active">Active</span>
-
-                        <h3 style="color:var(--navy);margin:13px 0 6px">
-                          ${escapeHTML(item.courses?.title || "Course")}
-                        </h3>
-
-                        <p class="muted" style="font-size:13px">
-                          ${escapeHTML(item.courses?.subject || "")}
-                        </p>
-                        <p class="muted" style="font-size:12px;margin:8px 0 0">
-                          ${item.end_date ? "Access until " + new Date(item.end_date).toLocaleDateString() : "Access currently active"}
-                        </p>
-                      </div>
-                    `).join("")}
-                  </div>
-                `
-                : `
-                  <div class="empty">
-                    <strong style="display:block;color:var(--navy);margin-bottom:6px">You have not subscribed to a course yet.</strong>
-                    Choose the tutorial courses you need, complete your mobile money payment and send the receipt through WhatsApp. Your access will be activated after verification.
-                    <div style="margin-top:14px"><button class="btn" type="button" data-go="payments">Browse courses &amp; subscribe</button></div>
-                  </div>
-                `
-            }
             ${pendingPayments.length ? `
               <div class="card" style="margin-top:18px;border-left:4px solid #D69E36">
                 <h3 style="margin:0 0 6px;color:var(--navy);font:800 16px Manrope">Payment awaiting verification</h3>
-                <p class="muted" style="font-size:13px;margin:0 0 10px">We have received your submission. Your selected course access will be activated after the payment is checked.</p>
+                <p class="muted" style="font-size:13px;margin:0 0 10px">We have received your submission. Course access will be activated after the payment is checked.</p>
                 ${pendingPayments.map(payment => `
                   <div style="font-size:12px;padding:8px 0;border-top:1px solid var(--border)">
                     ${escapeHTML((payment.payment_items || []).map(item => item.course_title).filter(Boolean).join(", ") || "Course subscription")} · Submitted ${new Date(payment.created_at).toLocaleDateString()}
@@ -1376,12 +1323,10 @@
             ` : ""}
           `;
 
-          pageContent
-            .querySelector('[data-go="courses"]')
-            ?.addEventListener("click", () => renderPage("courses"));
           pageContent.querySelectorAll('[data-go="payments"]').forEach(button => {
             button.addEventListener("click", () => renderPage("payments"));
           });
+
         }
       }
 
