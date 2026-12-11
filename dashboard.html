@@ -1296,17 +1296,33 @@
           pageContent.innerHTML = `
             <div class="welcome">
               <h1>Welcome back, ${escapeHTML(currentProfile.full_name || "Student")}.</h1>
-              <p>Your Bright Minds learning space. Explore the courses on offer and manage your learning access.</p>
+              <p>Your Bright Minds learning space. Learn, understand, excel.</p>
+            </div>
+
+            <div class="grid stats">
+              <div class="card">
+                <div class="stat-label">Learning platform</div>
+                <div class="stat-value" style="font-size:19px;margin-top:15px">Bright Minds</div>
+              </div>
+              <div class="card">
+                <div class="stat-label">Course catalogue</div>
+                <div class="stat-value" style="font-size:19px;margin-top:15px">Explore courses</div>
+              </div>
+              <div class="card">
+                <div class="stat-label">Learning materials</div>
+                <div class="stat-value" style="font-size:19px;margin-top:15px">My Courses</div>
+              </div>
             </div>
 
             <div class="card">
-              <h2 style="margin:0 0 8px;color:var(--navy);font:800 18px Manrope">
-                Ready to learn?
-              </h2>
+              <h2 style="margin:0 0 8px;color:var(--navy);font:800 18px Manrope">Ready to learn?</h2>
               <p class="muted" style="margin:0 0 14px">
-                Browse the available tutorial courses and subscription options. Your enrolled courses and learning materials are listed separately under My Courses once access is available.
+                Explore the tutorial courses on offer, manage your subscriptions, and access your learning materials from the dedicated sections.
               </p>
-              <button class="btn" type="button" data-go="payments">Explore courses &amp; subscriptions</button>
+              <div class="inline-actions">
+                <button class="btn" type="button" data-go="payments">Explore courses &amp; subscriptions</button>
+                <button class="btn secondary" type="button" data-go="courses">Go to My Courses</button>
+              </div>
             </div>
 
             ${pendingPayments.length ? `
@@ -1325,6 +1341,9 @@
 
           pageContent.querySelectorAll('[data-go="payments"]').forEach(button => {
             button.addEventListener("click", () => renderPage("payments"));
+          });
+          pageContent.querySelectorAll('[data-go="courses"]').forEach(button => {
+            button.addEventListener("click", () => renderPage("courses"));
           });
 
         }
