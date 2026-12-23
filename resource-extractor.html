@@ -49,11 +49,11 @@ async function init(){
   const sessionResult=await withTimeout(client.auth.getSession(),'Sign-in session check');
   const session=sessionResult.data?.session;
   if(sessionResult.error||!session?.user)throw new Error('Your Bright Minds session was not found. Sign in again, then reopen PDF extraction.');
-  say('Verifying administrator access…');
-  const profile=await withTimeout(client.from('profiles').select('role').eq('id',session.user.id).single(),'Administrator verification');
+  say('Verifying administrator access for '+(session.user.email||'your account')+'…');
+  const profile=await withTimeout(client.from('profiles').select('full_name, role').eq('id',session.user.id).single(),'Administrator verification');
   if(profile.error)throw new Error('Could not verify your administrator account: '+profile.error.message);
   if(profile.data?.role!=='admin')throw new Error('This extraction workspace is restricted to Bright Minds administrators.');
-  say('Loading your uploaded PDFs…');
+  say('Administrator access confirmed. Loading uploaded PDFs…',true);
   select.innerHTML='<option value="">Loading uploaded PDFs…</option>';
   const result=await withTimeout(client.from('course_resources').select('id,title,original_file_name,resource_path,mime_type,course_id,courses(title,course_code)').order('created_at',{ascending:false}).limit(200),'PDF list loading');
   if(result.error)throw new Error('Could not load uploaded resources: '+result.error.message);
