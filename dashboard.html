@@ -2951,12 +2951,14 @@ window.MathJax = {
             if(!extractionId){showAlert("Choose a saved extraction first.");return;}
             const extraction=extractions.find(x=>x.id===extractionId);
             if(!extraction){showAlert("That saved extraction could not be found. Refresh the page and try again.");return;}
+            const selectedCourse=document.querySelector("#assessmentCreateForm [name=course_id]")?.value;
+            if(extraction.course_id!==selectedCourse){showAlert("This extracted PDF belongs to a different course. Change the assessment course or choose an extraction from the selected course.");return;}
             const pageContentText=Array.isArray(extraction.pages)?extraction.pages.map((page,index)=>{
               const pageText=String(page.text||"").trim();
               const latex=String(page.latex||"").trim();
               return "PAGE "+(page.page||index+1)+"\\n"+pageText+(latex?"\\nMATHS / LATEX:\\n"+latex:"");
             }).join("\\n\\n"): "";
-            const extractedText=[String(extraction.plain_text||"").trim(),pageContentText].filter(Boolean).join("\\n\\n");
+            const extractedText=pageContentText.trim()||String(extraction.plain_text||"").trim();
             if(!extractedText){showAlert("This extraction has no saved text yet. Open the extractor, save the extracted pages, then try again.");return;}
             const prompt=host.querySelector("[data-qcard] [data-prompt]");
             prompt.value=(prompt.value.trim()?prompt.value.trim()+"\\n\\n":"")+"SOURCE EXTRACT — "+(extraction.course_resources?.title||"PDF") +"\\n\\n"+extractedText;
