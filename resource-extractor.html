@@ -71,7 +71,7 @@ async function loadDocument(){
    const viewport=page.getViewport({scale:1.65}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
    await page.render({canvasContext:ctx,viewport}).promise;
-   if(text.replace(/\s/g,'').length<12){
+   if(text.replace(/\s/g,'').length<40){
     extractionMethod='Needs manual transcription';
     if(!ocrUnavailable&&window.Tesseract){
      try{
