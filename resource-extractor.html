@@ -8,7 +8,7 @@
 <script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./supabase-config.js?v=20261223-extract3"></script>
+<script src="./supabase-config.js?v=20261223-extract4"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head><body>
@@ -130,10 +130,32 @@ async function loadDocument(){
  finally{$('loadBtn').disabled=false}
 }
 function renderPages(){
- const host=$('pages');host.innerHTML=extractedPages.map((p,i)=>'<article class="page" data-page="'+i+'"><div class="pagehead"><b>Page '+p.pageNumber+'</b><span class="muted">'+esc(p.extractionMethod||(p.text?'PDF text':'No text detected'))+'</span></div><div class="pagebody"><div><label><b>Extracted text (editable)</b><textarea data-text="'+i+'" placeholder="No text was recognised on this page. Transcribe it here using the original page image.">'+esc(p.text)+'</textarea><p class="muted">'+(p.extractionMethod==='OCR — verify against image'?'OCR draft: compare every word, number and mathematical symbol with the original image.':'Keep question numbering, instructions and options. Correct any reading-order errors.')+'</p><label><b>Mathematical expressions (LaTeX — edit only where needed)</b><textarea data-latex="'+i+'" placeholder="Enter or correct a formula, e.g. \\frac{x^2-9}{x-3}=x+3">'+esc(p.latex)+'</textarea></label><div class="mathpreview" id="preview-'+i+'">Formula preview will appear here.</div></div><div><b>Original page reference</b><p class="muted">Use this image to verify wording, symbols, fractions and diagrams.</p><img alt="Original PDF page '+p.pageNumber+'" src="'+p.image+'" style="width:100%;height:auto;border:1px solid #D9E2EC;border-radius:8px"></div></div></article>').join('');
+ const host=$('pages');host.innerHTML=extractedPages.map((p,i)=>'<article class="page" data-page="'+i+'"><div class="pagehead"><b>Page '+p.pageNumber+'</b><span class="muted">'+esc(p.extractionMethod||(p.text?'PDF text':'No text detected'))+'</span></div><div class="pagebody"><div><label><b>Extracted text (editable)</b><textarea data-text="'+i+'" placeholder="No text was recognised on this page. Transcribe it here using the original page image.">'+esc(p.text)+'</textarea><p class="muted">'+(p.extractionMethod==='OCR — verify against image'?'OCR draft: compare every word, number and mathematical symbol with the original image.':'Keep question numbering, instructions and options. Correct any reading-order errors.')+'</p><label><b>Mathematical expressions (LaTeX — edit only where needed)</b><textarea data-latex="'+i+'" placeholder="Enter or correct a formula, e.g. \\frac{x^2-9}{x-3}=x+3">'+esc(p.latex)+'</textarea></label><div class="mathpreview" id="preview-'+i+'">Formula preview will appear here.</div><div class="row" style="margin-top:8px"><button type="button" class="btn secondary" data-copy-latex="'+i+'">Copy LaTeX</button><button type="button" class="btn secondary" data-copy-readable="'+i+'">Copy readable equation</button></div></div><div><b>Original page reference</b><p class="muted">Use this image to verify wording, symbols, fractions and diagrams.</p><img alt="Original PDF page '+p.pageNumber+'" src="'+p.image+'" style="width:100%;height:auto;border:1px solid #D9E2EC;border-radius:8px"></div></div></article>').join('');
  host.querySelectorAll('[data-text]').forEach(el=>el.addEventListener('input',()=>{extractedPages[Number(el.dataset.text)].text=el.value}));
- host.querySelectorAll('[data-latex]').forEach(el=>el.addEventListener('input',()=>{const i=Number(el.dataset.latex);extractedPages[i].latex=el.value;const box=$('preview-'+i);box.innerHTML=el.value?esc('$$\\n'+el.value+'\\n$$'):'Formula preview will appear here.';mathTypeset(box)}));
+ host.querySelectorAll('[data-latex]').forEach(el=>el.addEventListener('input',()=>{const i=Number(el.dataset.latex);extractedPages[i].latex=el.value;const box=$('preview-'+i);box.innerHTML=el.value?esc('$\n'+el.value+'\n$'):'Formula preview will appear here.';mathTypeset(box)}));
  host.querySelectorAll('[data-latex]').forEach(el=>el.dispatchEvent(new Event('input')));
+ host.querySelectorAll('[data-copy-latex]').forEach(btn=>btn.addEventListener('click',()=>copyEquation(Number(btn.dataset.copyLatex),'latex')));
+ host.querySelectorAll('[data-copy-readable]').forEach(btn=>btn.addEventListener('click',()=>copyEquation(Number(btn.dataset.copyReadable),'readable')));
+}
+async function copyEquation(index,format){
+ const formula=(extractedPages[index]?.latex||'').trim();
+ if(!formula){say('Enter a mathematical expression first.');return}
+ const value=format==='latex'?formula:latexToReadable(formula);
+ try{await navigator.clipboard.writeText(value);say(format==='latex'?'LaTeX copied.':'Readable equation copied.',true)}
+ catch(error){
+  const field=document.createElement('textarea');field.value=value;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();
+  const ok=document.execCommand('copy');field.remove();say(ok?(format==='latex'?'LaTeX copied.':'Readable equation copied.'):'Clipboard access was blocked by the browser.',!!ok);
+ }
+}
+function latexToReadable(source){
+ return source.replace(/\\left|\\right/g,'').replace(/\\cap/g,'∩').replace(/\\cup/g,'∪')
+  .replace(/\\in/g,'∈').replace(/\\notin/g,'∉').replace(/\\subseteq/g,'⊆').replace(/\\subset/g,'⊂')
+  .replace(/\\supseteq/g,'⊇').replace(/\\supset/g,'⊃').replace(/\\emptyset|\\varnothing/g,'∅')
+  .replace(/\\land/g,'∧').replace(/\\lor/g,'∨').replace(/\\neq/g,'≠').replace(/\\leq/g,'≤').replace(/\\geq/g,'≥')
+  .replace(/\\times/g,'×').replace(/\\cdot/g,'·').replace(/\\to/g,'→').replace(/\\Rightarrow/g,'⇒').replace(/\\infty/g,'∞')
+  .replace(/\\frac\\{([^{}]+)\\}\\{([^{}]+)\\}/g,'($1)/($2)').replace(/\\sqrt\\{([^{}]+)\\}/g,'√($1)')
+  .replace(/\\text\\{([^{}]*)\\}/g,'$1').replace(/\\([a-zA-Z]+)/g,'$1').replace(/\\,/g,' ')
+  .replace(/[{}]/g,'').replace(/\\^\\?\\{([^{}]+)\\}/g,'^$1').replace(/\\^([A-Za-z0-9'+-])/g,'^$1').replace(/\\s+/g,' ').trim();
 }
 function exportText(){
  const out=['Bright Minds Tutorials — Extracted document',currentResource.original_file_name||currentResource.title,''];
