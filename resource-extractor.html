@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <title>Document extraction | Bright Minds Tutorials</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -12,7 +12,7 @@
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head><body>
-<header><strong>Bright Minds · Document extraction</strong><button class="btn secondary" onclick="location.href='./dashboard.html'">Back to dashboard</button></header>
+<header><strong>Bright Minds · Document extraction <small style="font-size:10px;font-weight:400">Build 2026.12.23.3</small></strong><button class="btn secondary" onclick="location.href='./dashboard.html'">Back to dashboard</button></header>
 <main class="wrap">
 <section class="card"><h1 style="margin:0 0 8px;color:var(--navy)">Extract and review document content</h1><p class="muted">Extract selectable PDF text page by page, preserve the original page reference, and add or correct mathematical expressions using LaTeX. Review the page image whenever the PDF text layer is incomplete.</p><div id="status" class="muted">Checking administrator access…</div></section>
 <section class="card"><div class="row"><div style="flex:1;min-width:240px"><label for="resourceSelect"><b>Choose an uploaded PDF</b></label><select id="resourceSelect"><option value="">Loading documents…</option></select></div><button class="btn" id="loadBtn" disabled>Load document</button><button class="btn secondary" id="saveBtn" disabled>Save extraction</button><button class="btn secondary" id="exportBtn" disabled>Export text + maths</button></div><p class="muted" id="docInfo"></p><div id="progressWrap" class="progress-wrap hidden" aria-live="polite"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div class="progress-meta"><span id="progressLabel">Preparing document…</span><b id="progressPercent">0%</b></div></div></section>
@@ -21,7 +21,7 @@
 <script>
 (function(){
 'use strict';
-const cfg=window.BRIGHT_MINDS_CONFIG||{}, status=document.getElementById('status'), select=document.getElementById('resourceSelect');
+const cfg=window.BRIGHT_MINDS_CONFIG||{}, status=document.getElementById('status'), select=document.getElementById('resourceSelect');\nwindow.addEventListener('error',e=>say('Page script error: '+(e.message||'unknown error')));\nwindow.addEventListener('unhandledrejection',e=>say('Connection error: '+(e.reason?.message||String(e.reason||'unknown error'))));
 let client=null, currentResource=null, extractedPages=[];
 const $=id=>document.getElementById(id);
 function say(t,ok=false){status.textContent=t;status.className=ok?'muted success':'muted'}
@@ -46,16 +46,16 @@ async function init(){
   if(!window.supabase||!window.supabase.createClient)throw new Error('The Supabase client library did not load. Check your connection and refresh.');
   client=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   say('Checking your existing sign-in session…');
-  const sessionResult=await withTimeout(client.auth.getSession(),'Sign-in session check');
+  const sessionResult=await withTimeout(client.auth.getSession(),'Sign-in session check',8000);
   const session=sessionResult.data?.session;
   if(sessionResult.error||!session?.user)throw new Error('Your Bright Minds session was not found. Sign in again, then reopen PDF extraction.');
-  say('Verifying administrator access for '+(session.user.email||'your account')+'…');
-  const profile=await withTimeout(client.from('profiles').select('full_name, role').eq('id',session.user.id).single(),'Administrator verification');
-  if(profile.error)throw new Error('Could not verify your administrator account: '+profile.error.message);
-  if(profile.data?.role!=='admin')throw new Error('This extraction workspace is restricted to Bright Minds administrators.');
+  say('Administrator session found. Checking profile permissions…');
+  const profile=await withTimeout(client.from('profiles').select('role').eq('id',session.user.id).maybeSingle(),'Administrator profile check',8000);
+  if(profile.error)throw new Error('Administrator profile check failed: '+profile.error.message);\n  if(!profile.data)throw new Error('No profile record was found for the signed-in account.');
+  if(String(profile.data.role||'').toLowerCase()!=='admin')throw new Error('This account is not marked as an administrator.');
   say('Administrator access confirmed. Loading uploaded PDFs…',true);
   select.innerHTML='<option value="">Loading uploaded PDFs…</option>';
-  const result=await withTimeout(client.from('course_resources').select('id,title,original_file_name,resource_path,mime_type,course_id,courses(title,course_code)').order('created_at',{ascending:false}).limit(200),'PDF list loading');
+  const result=await withTimeout(client.from('course_resources').select('id,title,original_file_name,resource_path,mime_type,course_id,courses(title,course_code)').order('created_at',{ascending:false}).limit(200),'PDF list loading',10000);
   if(result.error)throw new Error('Could not load uploaded resources: '+result.error.message);
   const pdfs=(result.data||[]).filter(r=>(r.mime_type||'').toLowerCase()==='application/pdf'||/\.pdf$/i.test(r.original_file_name||''));
   select.innerHTML='<option value="">Choose a PDF…</option>'+pdfs.map(r=>'<option value="'+esc(r.id)+'">'+esc((r.courses?.course_code||r.courses?.title||'Course')+' · '+(r.original_file_name||r.title))+'</option>').join('');
