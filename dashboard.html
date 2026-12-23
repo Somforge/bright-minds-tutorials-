@@ -2942,6 +2942,36 @@
         }
         if (host) {
           addQuestion();
+          const importPanel=document.createElement("div");
+          importPanel.className="card";
+          importPanel.style.cssText="padding:14px;background:#F0F7FA;box-shadow:none";
+          importPanel.innerHTML='<strong>Import from saved PDF extraction</strong><p class="muted" style="font-size:12px;margin:5px 0 10px">Choose a saved extraction and page. Its extracted wording and LaTeX will be placed into the first question for you to review and add answer options.</p><div class="form"><label>Saved extraction<select id="assessmentExtractionSelect"><option value="">Load saved extractions…</option></select></label><label>Page<select id="assessmentExtractionPage"><option value="">Choose a page</option></select></label></div><button type="button" class="btn secondary" id="importExtractionPage" style="margin-top:10px">Import selected page into first question</button><span id="assessmentImportStatus" class="muted" style="display:block;margin-top:7px;font-size:12px"></span>';
+          host.insertBefore(importPanel,host.firstChild);
+          const extractionSelect=importPanel.querySelector("#assessmentExtractionSelect");
+          const pageSelect=importPanel.querySelector("#assessmentExtractionPage");
+          const importStatus=importPanel.querySelector("#assessmentImportStatus");
+          let savedExtractions=[];
+          supabaseClient.from("resource_extractions").select("id,resource_id,pages,course_resources(original_file_name,title)").order("updated_at",{ascending:false}).limit(100).then(({data,error})=>{
+            if(error){extractionSelect.innerHTML='<option value="">Could not load saved extractions</option>';importStatus.textContent=error.message;return;}
+            savedExtractions=data||[];
+            extractionSelect.innerHTML='<option value="">Choose a saved extraction…</option>'+savedExtractions.map(x=>'<option value="'+x.id+'">'+escapeHTML(x.course_resources?.original_file_name||x.course_resources?.title||"Extracted PDF")+'</option>').join("");
+            if(!savedExtractions.length)extractionSelect.innerHTML='<option value="">No saved extractions yet</option>';
+          });
+          extractionSelect.addEventListener("change",()=>{
+            const item=savedExtractions.find(x=>x.id===extractionSelect.value);
+            pageSelect.innerHTML='<option value="">Choose a page…</option>'+(item?.pages||[]).map((p,i)=>'<option value="'+i+'">Page '+p.page+'</option>').join("");
+          });
+          importPanel.querySelector("#importExtractionPage").addEventListener("click",()=>{
+            const item=savedExtractions.find(x=>x.id===extractionSelect.value);
+            const page=item?.pages?.[Number(pageSelect.value)];
+            if(!page){importStatus.textContent="Choose an extraction and page first.";return;}
+            const first=host.querySelector("[data-qcard]");
+            if(!first){importStatus.textContent="Add a question card first.";return;}
+            first.querySelector("[data-prompt]").value=page.text||"";
+            first.querySelector("[data-math]").value=page.latex||"";
+            first.querySelector("[data-math]").dispatchEvent(new Event("input"));
+            importStatus.textContent="Page imported into Question 1. Review the wording and maths, then complete the answer options.";
+          });
           document.getElementById("addAssessmentQuestion").addEventListener("click", addQuestion);
           host.addEventListener("click", event => {
             const btn = event.target.closest("[data-remove-q]");
