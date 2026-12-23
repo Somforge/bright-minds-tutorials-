@@ -2257,10 +2257,15 @@
           for (const file of files) {
             const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
             if (isPdf) {
-              const pdfHeader = new TextDecoder().decode(await file.slice(0, 5).arrayBuffer());
-              const pdfTail = new TextDecoder().decode(await file.slice(Math.max(0, file.size - 2048)).arrayBuffer());
-              if (pdfHeader !== "%PDF-" || !/%%EOF\s*$/.test(pdfTail)) {
-                showAlert(file.name + " does not appear to be a complete, valid PDF. Check the file and try again.");
+              // PDF files may legally contain a short preamble before the header
+              // and trailing bytes after %%EOF. Avoid rejecting valid PDFs merely
+              // because the markers are not at the exact first/last byte positions.
+              const pdfHeader = new TextDecoder().decode(await file.slice(0, Math.min(file.size, 1024)).arrayBuffer());
+              const pdfTail = new TextDecoder().decode(await file.slice(Math.max(0, file.size - 4096)).arrayBuffer());
+              const hasPdfHeader = /%PDF-\\d\\.\\d/.test(pdfHeader);
+              const hasPdfEndMarker = /%%EOF/.test(pdfTail);
+              if (file.size < 100 || !hasPdfHeader || !hasPdfEndMarker) {
+                showAlert(file.name + " does not appear to be a complete PDF. It may be damaged or only partially downloaded. Try opening it in a PDF reader first.");
                 return;
               }
             }
