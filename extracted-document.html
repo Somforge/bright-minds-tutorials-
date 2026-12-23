@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102A43">
+<title>Extracted document | Bright Minds Tutorials</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{enableMenu:false,skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js?v=20261223-extracted-reader1"></script>
+<style>
+:root{--navy:#102A43;--teal:#00B8A9;--ink:#243B53;--muted:#627D98;--line:#D9E2EC;--bg:#F4F7FA}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px "DM Sans",sans-serif}
+header{background:var(--navy);color:#fff;padding:15px max(18px,calc((100% - 1050px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:800 17px Manrope,sans-serif}.brand span{color:#55D8CD}
+main{max-width:1050px;margin:26px auto;padding:0 16px 50px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 10px 28px rgba(16,42,67,.06)}
+h1{font:800 25px Manrope,sans-serif;color:var(--navy);margin:0 0 8px}
+.meta{color:var(--muted);font-size:13px;line-height:1.6}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+button{border:0;border-radius:8px;padding:11px 15px;font:700 13px "DM Sans",sans-serif;cursor:pointer}
+.primary{background:var(--teal);color:#fff}.secondary{background:#EAF1F6;color:var(--navy)}
+#documentText{margin-top:16px;padding:25px;background:#fff;border:1px solid var(--line);border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;font-size:14px;color:#243B53}
+.status{padding:14px 0;color:var(--muted)}.error{color:#9B2C2C}
+@media(max-width:600px){header{padding:14px 16px}h1{font-size:21px}#documentText{padding:17px;font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="brand">Bright Minds <span>Tutorials</span></div><button class="secondary" type="button" onclick="location.href='./dashboard.html'">Back to materials</button></header>
+<main>
+<section class="card">
+<h1 id="title">Verified extracted document</h1>
+<div class="meta" id="meta">Loading document details…</div>
+<div class="actions"><button class="primary" id="copyButton" type="button" disabled>Copy complete transcription</button><button class="secondary" id="backButton" type="button">Back to materials</button></div>
+<div id="status" class="status" role="status">Checking your Bright Minds session…</div>
+</section>
+<article id="documentText" class="hidden" aria-label="Verified extracted document"></article>
+</main>
+<script>
+(async function(){
+'use strict';
+const cfg=window.BRIGHT_MINDS_CONFIG||{};
+const $=id=>document.getElementById(id);
+const status=$('status');
+const resourceId=new URLSearchParams(location.search).get('resource');
+let fullText='';
+function say(message,error=false){status.textContent=message;status.className='status'+(error?' error':'')}
+function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('backButton').addEventListener('click',()=>location.href='./dashboard.html');
+$('copyButton').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(fullText);say('Complete transcription copied.',false)}
+ catch(e){const field=document.createElement('textarea');field.value=fullText;document.body.appendChild(field);field.select();const ok=document.execCommand('copy');field.remove();say(ok?'Complete transcription copied.':'Copy is unavailable on this device. Select the text manually.',!ok)}
+});
+try{
+ if(!resourceId)throw new Error('No document was selected.');
+ if(!cfg.SUPABASE_URL||!cfg.SUPABASE_KEY||!window.supabase?.createClient)throw new Error('Bright Minds could not initialise. Refresh the page and try again.');
+ const client=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const session=await client.auth.getSession();
+ if(session.error||!session.data?.session)throw new Error('Please sign in to Bright Minds to read this extracted document.');
+ const result=await client.from('resource_extractions').select('plain_text,status,extraction_version,updated_at,course_resources(title,original_file_name,academic_year,courses(title,course_code))').eq('resource_id',resourceId).eq('status','reviewed').maybeSingle();
+ if(result.error)throw result.error;
+ if(!result.data||!result.data.plain_text)throw new Error('A verified transcription is not available for this document, or your account does not have access.');
+ const record=result.data;
+ fullText=record.plain_text;
+ const resource=record.course_resources||{};
+ $('title').textContent=resource.title||resource.original_file_name||'Extracted document';
+ $('meta').textContent=[resource.courses?.title,resource.courses?.course_code,resource.academic_year?'Year '+resource.academic_year:null,'Verified transcription · Version '+record.extraction_version].filter(Boolean).join(' · ');
+ const article=$('documentText');article.textContent=fullText;article.classList.remove('hidden');
+ $('copyButton').disabled=false;
+ say('Verified transcription loaded. The original PDF remains available in Tutorial Materials.',false);
+ if(window.MathJax?.typesetPromise)await window.MathJax.typesetPromise([article]);
+}catch(error){say(error.message||'Could not load this transcription.',true)}
+})();
+</script>
+</body>
+</html>
