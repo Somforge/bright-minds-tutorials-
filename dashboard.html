@@ -2583,6 +2583,12 @@ window.MathJax = {
           .order("created_at", { ascending: false });
         if (result.error) throw result.error;
         const resources = result.data || [];
+        const extractionResult = resources.length
+          ? await supabaseClient.from("resource_extractions").select("resource_id").in("resource_id", resources.map(resource => resource.id)).eq("status", "reviewed")
+          : { data: [], error: null };
+        if (extractionResult.error) throw extractionResult.error;
+        const reviewedExtractionIds = new Set((extractionResult.data || []).map(item => item.resource_id));
+        resources.forEach(resource => { resource.hasReviewedExtraction = reviewedExtractionIds.has(resource.id); });
         const folderDefinitions = [
           { type: "tutorial_sheet", title: "Tutorial Sheets", icon: "▤", description: "Practice questions and tutorial exercises." },
           { type: "lecture_note", title: "BM Notes", icon: "▧", description: "Bright Minds notes and learning materials." },
@@ -2615,7 +2621,8 @@ window.MathJax = {
             '<p class="muted" style="font-size:10px;overflow-wrap:anywhere;margin:10px 0">' + escapeHTML(resource.original_file_name || "") + '</p>' +
             (isPdf
               ? '<button class="btn" style="width:100%" type="button" data-student-resource="' + escapeAttr(resource.id) + '" data-download-name="' + escapeAttr(downloadName) + '">Open / download</button>'
-              : '<p class="muted" style="font-size:12px;line-height:1.5;margin:10px 0 0">A PDF version is required before this material can be opened securely. Please contact the course administrator.</p>') + '</article>';
+              : '<p class="muted" style="font-size:12px;line-height:1.5;margin:10px 0 0">A PDF version is required before this material can be opened securely. Please contact the course administrator.</p>') +
+            (resource.hasReviewedExtraction ? '<button class="btn secondary" style="width:100%;margin-top:8px" type="button" data-read-extraction="' + escapeAttr(resource.id) + '">Read extracted text</button>' : '') + '</article>';
         };
         const folderMarkup = folderDefinitions.map((folder, index) => {
           const items = resources.filter(resource => resource.resource_type === folder.type);
@@ -2685,6 +2692,11 @@ window.MathJax = {
             } finally {
               button.disabled = false;
             }
+          });
+        });
+        pageContent.querySelectorAll("[data-read-extraction]").forEach(button => {
+          button.addEventListener("click", () => {
+            location.href = "./extracted-document.html?resource=" + encodeURIComponent(button.dataset.readExtraction);
           });
         });
       }
