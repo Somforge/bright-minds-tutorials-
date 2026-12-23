@@ -2166,7 +2166,7 @@
             '<td>' + escapeHTML(resource.courses?.title || "Course") + '<div class="muted">' + escapeHTML(resource.modules?.title || "General resource") + '</div></td>' +
             '<td><span class="pill" style="' + (resource.is_published ? '' : 'background:#F0F4F8;color:#627D98') + '">' + (resource.is_published ? 'Published' : 'Draft') + '</span>' + (!isPdf ? '<div class="muted" style="font-size:11px;margin-top:5px">PDF required for student access</div>' : '') + '</td>' +
             '<td><strong style="color:' + (resource.is_free ? '#087F78' : 'var(--navy)') + '">' + (resource.is_free ? 'Free to all signed-in students' : 'Subscribers only') + '</strong><div class="muted" style="font-size:11px;margin-top:4px">This setting applies to this document only.</div></td>' +
-            '<td><div class="inline-actions"><button class="btn secondary" type="button" data-resource-open="' + escapeHTML(resource.resource_path) + '" data-download-name="' + escapeHTML(resource.original_file_name || (resource.title + (isPdf ? ".pdf" : ""))) + '">View file</button>' +
+            '<td><div class="inline-actions"><button class="btn secondary" type="button" data-resource-open="' + escapeHTML(resource.resource_path) + '" data-download-name="' + escapeHTML(resource.original_file_name || (resource.title + (isPdf ? ".pdf" : ""))) + '">View file</button>' + (isPdf ? '<button class="btn" type="button" data-resource-extract="' + escapeHTML(resource.id) + '">Extract text &amp; maths</button>' : '') +
               '<button class="btn" type="button" data-resource-free="' + escapeHTML(resource.id) + '" data-free="' + resource.is_free + '">' + (resource.is_free ? 'Make this document subscriber-only' : 'Make this document free') + '</button>' +
               '<button class="btn secondary" type="button" data-resource-toggle="' + escapeHTML(resource.id) + '" data-published="' + resource.is_published + '" ' + (publishBlocked ? 'disabled title="Convert this file to PDF before publishing"' : '') + '>' + (resource.is_published ? 'Unpublish' : 'Publish') + '</button>' +
               '<button class="btn danger" type="button" data-resource-delete="' + escapeHTML(resource.id) + '" data-path="' + escapeHTML(resource.resource_path) + '">Delete</button></div></td></tr>';
@@ -2424,6 +2424,11 @@
 
         pageContent.querySelectorAll("[data-resource-open]").forEach(button => {
           button.addEventListener("click", () => openCourseResource(button.dataset.resourceOpen, button.dataset.downloadName));
+        });
+        pageContent.querySelectorAll("[data-resource-extract]").forEach(button => {
+          button.addEventListener("click", () => {
+            window.open("./resource-extractor.html?resource=" + encodeURIComponent(button.dataset.resourceExtract), "_blank", "noopener");
+          });
         });
         pageContent.querySelectorAll("[data-resource-free]").forEach(button => {
           button.addEventListener("click", async () => {
