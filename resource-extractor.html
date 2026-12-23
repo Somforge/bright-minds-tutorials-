@@ -33,22 +33,44 @@ function setProgress(value,label,show=true){
  $('progressLabel').textContent=label||'Processing…';
 }
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function withTimeout(promise,label,ms=12000){
+ let timer;
+ return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' is taking too long. Check your connection and tap Retry.')),ms)})]).finally(()=>clearTimeout(timer));
+}
 async function init(){
- if(!cfg.SUPABASE_URL||!cfg.SUPABASE_KEY){say('Bright Minds Supabase configuration is missing. Refresh the page; if the problem continues, contact the site administrator.');return}
- if(!window.supabase||!window.supabase.createClient){say('The Supabase client library did not load. Check your internet connection and refresh the page.');return}
- client=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_KEY);
- const {data:{user},error}=await client.auth.getUser();
- if(error||!user){say('Please sign in as an administrator through Bright Minds first.');return}
- const profile=await client.from('profiles').select('role').eq('id',user.id).single();
- if(profile.error||profile.data?.role!=='admin'){say('This extraction workspace is restricted to Bright Minds administrators.');return}
- const result=await client.from('course_resources').select('id,title,original_file_name,resource_path,mime_type,course_id,courses(title,course_code)').order('created_at',{ascending:false}).limit(200);
- if(result.error){say('Could not load uploaded resources: '+result.error.message);return}
- const pdfs=(result.data||[]).filter(r=>(r.mime_type||'').toLowerCase()==='application/pdf'||/\.pdf$/i.test(r.original_file_name||''));
- select.innerHTML='<option value="">Choose a PDF…</option>'+pdfs.map(r=>'<option value="'+esc(r.id)+'">'+esc((r.courses?.course_code||r.courses?.title||'Course')+' · '+(r.original_file_name||r.title))+'</option>').join('');
- say('Administrator access confirmed. '+pdfs.length+' PDF document(s) available for extraction.',true);
- $('loadBtn').disabled=false;
- const requested=new URLSearchParams(location.search).get('resource');
- if(requested&&pdfs.some(r=>r.id===requested)){select.value=requested;$('docInfo').textContent='A PDF has been preselected. Click Load document when you are ready to extract it.';}
+ $('loadBtn').disabled=true;
+ select.innerHTML='<option value="">Connecting to Bright Minds…</option>';
+ try{
+  say('Checking Bright Minds configuration…');
+  if(!cfg.SUPABASE_URL||!cfg.SUPABASE_KEY)throw new Error('Bright Minds Supabase configuration is missing. Refresh the page.');
+  if(!window.supabase||!window.supabase.createClient)throw new Error('The Supabase client library did not load. Check your connection and refresh.');
+  client=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  say('Checking your existing sign-in session…');
+  const sessionResult=await withTimeout(client.auth.getSession(),'Sign-in session check');
+  const session=sessionResult.data?.session;
+  if(sessionResult.error||!session?.user)throw new Error('Your Bright Minds session was not found. Sign in again, then reopen PDF extraction.');
+  say('Verifying administrator access…');
+  const profile=await withTimeout(client.from('profiles').select('role').eq('id',session.user.id).single(),'Administrator verification');
+  if(profile.error)throw new Error('Could not verify your administrator account: '+profile.error.message);
+  if(profile.data?.role!=='admin')throw new Error('This extraction workspace is restricted to Bright Minds administrators.');
+  say('Loading your uploaded PDFs…');
+  select.innerHTML='<option value="">Loading uploaded PDFs…</option>';
+  const result=await withTimeout(client.from('course_resources').select('id,title,original_file_name,resource_path,mime_type,course_id,courses(title,course_code)').order('created_at',{ascending:false}).limit(200),'PDF list loading');
+  if(result.error)throw new Error('Could not load uploaded resources: '+result.error.message);
+  const pdfs=(result.data||[]).filter(r=>(r.mime_type||'').toLowerCase()==='application/pdf'||/\\.pdf$/i.test(r.original_file_name||''));
+  select.innerHTML='<option value="">Choose a PDF…</option>'+pdfs.map(r=>'<option value="'+esc(r.id)+'">'+esc((r.courses?.course_code||r.courses?.title||'Course')+' · '+(r.original_file_name||r.title))+'</option>').join('');
+  say('Ready. '+pdfs.length+' uploaded PDF(s) available.',true);
+  $('loadBtn').disabled=false;
+  const requested=new URLSearchParams(location.search).get('resource');
+  if(requested&&pdfs.some(r=>r.id===requested)){select.value=requested;$('docInfo').textContent='PDF preselected. Click Load document to begin.';}
+  else $('docInfo').textContent='Choose the PDF you want to extract, then click Load document.';
+ }catch(error){
+  select.innerHTML='<option value="">Could not load PDFs</option>';
+  say(error.message||'Could not initialise the extraction page.');
+  $('docInfo').textContent='The extraction workspace could not finish connecting.';
+  $('loadBtn').disabled=true;
+  const retry=document.createElement('button');retry.className='btn secondary';retry.type='button';retry.textContent='Retry connection';retry.onclick=()=>{retry.remove();init()};$('docInfo').appendChild(retry);
+ }
 }
 function mathTypeset(el){if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([el]).catch(()=>{})}
 function extractReadableText(tc){
