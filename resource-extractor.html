@@ -3,7 +3,7 @@
 <title>Document extraction | Bright Minds Tutorials</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#102A43;--teal:#00A99D;--ink:#243B53;--muted:#627D98;--line:#D9E2EC;--bg:#F4F7FA}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px Inter,Arial,sans-serif;color:var(--ink)}header{background:var(--navy);color:white;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}header strong{font-size:17px}.wrap{max-width:1100px;margin:24px auto;padding:0 16px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}.muted{color:var(--muted);line-height:1.55}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.btn{border:0;border-radius:9px;background:var(--teal);color:white;padding:10px 14px;font-weight:700;cursor:pointer}.btn.secondary{background:#EAF1F6;color:var(--navy)}.btn:disabled{opacity:.55;cursor:wait}input,textarea,select{font:inherit;border:1px solid #BCCCDC;border-radius:8px;padding:10px;width:100%;color:var(--ink)}textarea{min-height:110px;resize:vertical;line-height:1.55}.page{border:1px solid var(--line);border-radius:12px;margin:14px 0;overflow:hidden}.pagehead{padding:10px 14px;background:#F0F5F9;display:flex;justify-content:space-between;align-items:center}.pagebody{padding:14px;display:grid;grid-template-columns:1fr;gap:12px}.mathpreview{padding:12px;background:#F8FAFC;border:1px dashed #9FB3C8;border-radius:8px;min-height:48px;overflow:auto}.notice{background:#FFF8E6;border:1px solid #F2D18B;padding:12px;border-radius:9px;line-height:1.5}.success{color:#087F5B}.hidden{display:none}@media(min-width:850px){.pagebody{grid-template-columns:1fr 1fr}}
+:root{--navy:#102A43;--teal:#00A99D;--ink:#243B53;--muted:#627D98;--line:#D9E2EC;--bg:#F4F7FA}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px Inter,Arial,sans-serif;color:var(--ink)}header{background:var(--navy);color:white;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}header strong{font-size:17px}.wrap{max-width:1100px;margin:24px auto;padding:0 16px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}.muted{color:var(--muted);line-height:1.55}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.btn{border:0;border-radius:9px;background:var(--teal);color:white;padding:10px 14px;font-weight:700;cursor:pointer}.btn.secondary{background:#EAF1F6;color:var(--navy)}.btn:disabled{opacity:.55;cursor:wait}input,textarea,select{font:inherit;border:1px solid #BCCCDC;border-radius:8px;padding:10px;width:100%;color:var(--ink)}textarea{min-height:110px;resize:vertical;line-height:1.55}.page{border:1px solid var(--line);border-radius:12px;margin:14px 0;overflow:hidden}.pagehead{padding:10px 14px;background:#F0F5F9;display:flex;justify-content:space-between;align-items:center}.pagebody{padding:14px;display:grid;grid-template-columns:1fr;gap:12px}.mathpreview{padding:12px;background:#F8FAFC;border:1px dashed #9FB3C8;border-radius:8px;min-height:48px;overflow:auto}.progress-wrap{margin-top:14px}.progress-track{height:12px;background:#E5EDF3;border-radius:999px;overflow:hidden}.progress-fill{height:100%;width:0%;background:var(--teal);border-radius:999px;transition:width .18s ease}.progress-meta{display:flex;justify-content:space-between;gap:10px;margin-top:7px;font-size:12px;color:var(--muted)}.notice{background:#FFF8E6;border:1px solid #F2D18B;padding:12px;border-radius:9px;line-height:1.5}.success{color:#087F5B}.hidden{display:none}@media(min-width:850px){.pagebody{grid-template-columns:1fr 1fr}}
 </style>
 <script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
@@ -15,7 +15,7 @@
 <header><strong>Bright Minds · Document extraction</strong><button class="btn secondary" onclick="location.href='./dashboard.html'">Back to dashboard</button></header>
 <main class="wrap">
 <section class="card"><h1 style="margin:0 0 8px;color:var(--navy)">Extract and review document content</h1><p class="muted">Extract selectable PDF text page by page, preserve the original page reference, and add or correct mathematical expressions using LaTeX. Review the page image whenever the PDF text layer is incomplete.</p><div id="status" class="muted">Checking administrator access…</div></section>
-<section class="card"><div class="row"><div style="flex:1;min-width:240px"><label for="resourceSelect"><b>Choose an uploaded PDF</b></label><select id="resourceSelect"><option value="">Loading documents…</option></select></div><button class="btn" id="loadBtn" disabled>Load document</button><button class="btn secondary" id="saveBtn" disabled>Save extraction</button><button class="btn secondary" id="exportBtn" disabled>Export text + maths</button></div><p class="muted" id="docInfo"></p></section>
+<section class="card"><div class="row"><div style="flex:1;min-width:240px"><label for="resourceSelect"><b>Choose an uploaded PDF</b></label><select id="resourceSelect"><option value="">Loading documents…</option></select></div><button class="btn" id="loadBtn" disabled>Load document</button><button class="btn secondary" id="saveBtn" disabled>Save extraction</button><button class="btn secondary" id="exportBtn" disabled>Export text + maths</button></div><p class="muted" id="docInfo"></p><div id="progressWrap" class="progress-wrap hidden" aria-live="polite"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div class="progress-meta"><span id="progressLabel">Preparing document…</span><b id="progressPercent">0%</b></div></div></section>
 <section id="workspace" class="hidden"><div class="notice"><b>Mathematics accuracy:</b> PDF text extraction does not reliably reconstruct two-dimensional equations, stacked fractions, matrices or scanned mathematical notation. The original page is retained below each extracted page. Enter or correct formulas in the LaTeX field; the preview shows how they will appear. Scanned pages without a text layer will need manual transcription/OCR review.</div><div id="pages"></div></section>
 </main>
 <script>
@@ -25,6 +25,13 @@ const cfg=window.BRIGHT_MINDS_CONFIG||{}, status=document.getElementById('status
 let client=null, currentResource=null, extractedPages=[];
 const $=id=>document.getElementById(id);
 function say(t,ok=false){status.textContent=t;status.className=ok?'muted success':'muted'}
+function setProgress(value,label,show=true){
+ const pct=Math.max(0,Math.min(100,Math.round(value)));
+ $('progressWrap').classList.toggle('hidden',!show);
+ $('progressFill').style.width=pct+'%';
+ $('progressPercent').textContent=pct+'%';
+ $('progressLabel').textContent=label||'Processing…';
+}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function init(){
  if(!cfg.SUPABASE_URL||!cfg.SUPABASE_KEY){say('Bright Minds Supabase configuration is missing. Refresh the page; if the problem continues, contact the site administrator.');return}
@@ -54,52 +61,73 @@ function extractReadableText(tc){
 }
 async function loadDocument(){
  const id=select.value;if(!id){say('Choose a PDF first.');return}
- $('loadBtn').disabled=true;say('Loading PDF and extracting page text…');
+ $('loadBtn').disabled=true;$('saveBtn').disabled=true;$('exportBtn').disabled=true;
+ extractedPages=[];$('pages').innerHTML='';$('workspace').classList.add('hidden');
+ setProgress(2,'Preparing document…');say('Preparing PDF…');
  try{
+  setProgress(5,'Loading document details…');
   const found=await client.from('course_resources').select('id,title,original_file_name,resource_path,mime_type,course_id,courses(title,course_code)').eq('id',id).single();
   if(found.error)throw found.error;currentResource=found.data;
+  setProgress(10,'Preparing secure PDF link…');
   const signed=await client.storage.from('course-resources').createSignedUrl(currentResource.resource_path,300);
   if(signed.error)throw signed.error;
   const pdfjs=window.pdfjsLib;if(!pdfjs)throw new Error('PDF processing library did not load. Refresh and try again.');
   pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-  const pdf=await pdfjs.getDocument(signed.data.signedUrl).promise;
+  setProgress(14,'Opening PDF…');
+  const pdf=await pdfjs.getDocument({url:signed.data.signedUrl,disableAutoFetch:true,disableStream:false}).promise;
+  const total=pdf.numPages;let ocrWorker=null,ocrUnavailable=false,ocrPages=0;
   extractedPages=[];
-  let ocrWorker=null, ocrUnavailable=false;
-  for(let n=1;n<=pdf.numPages;n++){
-   const page=await pdf.getPage(n), tc=await page.getTextContent();
-   let text=extractReadableText(tc), extractionMethod='PDF text';
-   const viewport=page.getViewport({scale:1.65}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  setProgress(16,'Starting page extraction…');
+  for(let n=1;n<=total;n++){
+   const page=await pdf.getPage(n);
+   const tc=await page.getTextContent();
+   let text=extractReadableText(tc),extractionMethod='PDF text';
+   // Lower-resolution preview is sufficient for checking text and symbols and is much faster to render.
+   const viewport=page.getViewport({scale:1.12}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});
    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
    await page.render({canvasContext:ctx,viewport}).promise;
-   if(text.replace(/\s/g,'').length<40){
+   const pageBase=16+(n/total)*74;
+   if(text.replace(/\\s/g,'').length<40){
     extractionMethod='Needs manual transcription';
     if(!ocrUnavailable&&window.Tesseract){
      try{
-      if(!ocrWorker)ocrWorker=await window.Tesseract.createWorker('eng');
-      say('Page '+n+' of '+pdf.numPages+': recognising text from the page image…');
+      if(!ocrWorker){
+       say('Preparing OCR engine…');
+       ocrWorker=await window.Tesseract.createWorker('eng',1,{logger:m=>{
+        if(m.status==='recognizing text'&&m.progress!=null){
+         const partial=16+((n-1+m.progress*0.8)/total)*74;
+         setProgress(partial,'OCR on page '+n+' of '+total+'…');
+        }
+       }});
+      }
+      say('Recognising text on page '+n+' of '+total+'…');
       const recognised=await ocrWorker.recognize(canvas);
       const ocrText=(recognised.data?.text||'').trim();
-      if(ocrText){text=ocrText;extractionMethod='OCR — verify against image'}
+      if(ocrText){text=ocrText;extractionMethod='OCR — verify against image';ocrPages++}
      }catch(ocrError){ocrUnavailable=true;console.warn('OCR unavailable:',ocrError)}
     }else if(!window.Tesseract){ocrUnavailable=true}
    }
-   extractedPages.push({pageNumber:n,text,latex:'',image:canvas.toDataURL('image/jpeg',0.78),extractionMethod});
-   say('Processed page '+n+' of '+pdf.numPages+'…');
+   // Smaller preview image reduces memory use and makes long PDFs load more reliably.
+   extractedPages.push({pageNumber:n,text,latex:'',image:canvas.toDataURL('image/jpeg',0.62),extractionMethod});
+   setProgress(16+(n/total)*74,'Processed page '+n+' of '+total+'…');
   }
   if(ocrWorker){try{await ocrWorker.terminate()}catch(e){}}
+  setProgress(93,'Restoring your saved edits…');
   const prior=await client.from('resource_extractions').select('pages,updated_at').eq('resource_id',currentResource.id).maybeSingle();
   if(prior.error)throw prior.error;
   if(prior.data?.pages?.length){
    const savedByPage=new Map(prior.data.pages.map(item=>[Number(item.page),item]));
-   extractedPages=extractedPages.map(item=>{const saved=savedByPage.get(item.pageNumber);return saved?{...item,text:saved.text??item.text,latex:saved.latex??''}:item});
+   extractedPages=extractedPages.map(item=>{const saved=savedByPage.get(item.pageNumber);return saved?{...item,text:saved.text??item.text,latex:saved.latex??'',extractionMethod:saved.extraction_method||item.extractionMethod}:item});
   }
-  $('docInfo').textContent=(currentResource.courses?.course_code||currentResource.courses?.title||'Course')+' · '+(currentResource.original_file_name||currentResource.title)+' · '+pdf.numPages+' pages'+(prior.data?' · saved edits restored':'');
+  $('docInfo').textContent=(currentResource.courses?.course_code||currentResource.courses?.title||'Course')+' · '+(currentResource.original_file_name||currentResource.title)+' · '+total+' pages'+(prior.data?' · saved edits restored':'');
+  setProgress(97,'Preparing editable page review…');
   $('workspace').classList.remove('hidden');renderPages();
   $('saveBtn').disabled=false;$('exportBtn').disabled=false;
   const blankPages=extractedPages.filter(p=>!p.text.trim()).length;
-  const ocrCount=extractedPages.filter(p=>p.extractionMethod==='OCR — verify against image').length;
-  say('Extraction complete: '+(extractedPages.length-blankPages)+' page(s) contain text, including '+ocrCount+' OCR page(s) to verify; '+blankPages+' page(s) still need manual transcription.',true);
- }catch(e){say('Extraction failed: '+(e.message||e))}finally{$('loadBtn').disabled=false}
+  say('Extraction complete: '+(total-blankPages)+' page(s) contain text, including '+ocrPages+' OCR page(s) to verify; '+blankPages+' page(s) still need manual transcription.',true);
+  setProgress(100,'Extraction complete');
+ }catch(e){say('Extraction failed: '+(e.message||e));setProgress(0,'Extraction failed')}
+ finally{$('loadBtn').disabled=false}
 }
 function renderPages(){
  const host=$('pages');host.innerHTML=extractedPages.map((p,i)=>'<article class="page" data-page="'+i+'"><div class="pagehead"><b>Page '+p.pageNumber+'</b><span class="muted">'+esc(p.extractionMethod||(p.text?'PDF text':'No text detected'))+'</span></div><div class="pagebody"><div><label><b>Extracted text (editable)</b><textarea data-text="'+i+'" placeholder="No text was recognised on this page. Transcribe it here using the original page image.">'+esc(p.text)+'</textarea><p class="muted">'+(p.extractionMethod==='OCR — verify against image'?'OCR draft: compare every word, number and mathematical symbol with the original image.':'Keep question numbering, instructions and options. Correct any reading-order errors.')+'</p><label><b>Mathematical expressions (LaTeX — edit only where needed)</b><textarea data-latex="'+i+'" placeholder="Enter or correct a formula, e.g. \\frac{x^2-9}{x-3}=x+3">'+esc(p.latex)+'</textarea></label><div class="mathpreview" id="preview-'+i+'">Formula preview will appear here.</div></div><div><b>Original page reference</b><p class="muted">Use this image to verify wording, symbols, fractions and diagrams.</p><img alt="Original PDF page '+p.pageNumber+'" src="'+p.image+'" style="width:100%;height:auto;border:1px solid #D9E2EC;border-radius:8px"></div></div></article>').join('');
