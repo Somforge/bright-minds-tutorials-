@@ -65,7 +65,7 @@ async function init(){
   say('Ready. '+pdfs.length+' uploaded PDF(s) available.',true);
   $('loadBtn').disabled=false;
   const requested=new URLSearchParams(location.search).get('resource');
-  if(requested&&pdfs.some(r=>r.id===requested)){select.value=requested;$('docInfo').textContent='PDF preselected. Click Load document to begin.';}
+  if(requested&&pdfs.some(r=>r.id===requested)){select.value=requested;$('docInfo').textContent='Opening saved extraction…';await loadDocument();}
   else $('docInfo').textContent='Choose the PDF you want to extract, then click Load document.';
  }catch(error){
   select.innerHTML='<option value="">Could not load PDFs</option>';
