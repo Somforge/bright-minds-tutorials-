@@ -680,7 +680,7 @@ window.MathJax = {
         </button>
 
         <button data-page="manage-resources">
-          <span class="nav-icon">⇧</span>Tutorial materials
+          <span class="nav-icon">⇧</span>Tutorial materials &amp; PDF extraction
         </button>
 
         <button data-page="assessments">
@@ -2163,7 +2163,6 @@ window.MathJax = {
           { type: "tutorial_sheet", title: "Tutorial Sheets", description: "Practice questions and tutorial exercises." },
           { type: "lecture_note", title: "BM Notes", description: "Bright Minds notes and learning materials." },
           { type: "past_paper", title: "Past Papers", description: "Past examination papers for revision." },
-          { type: "solution", title: "Worked Solutions", description: "Worked answers and marking guides." },
           { type: "other", title: "Other Resources", description: "Additional materials for this course." }
         ];
         const renderAdminResourceRow = resource => {
@@ -2187,7 +2186,7 @@ window.MathJax = {
           '<label>Course<select name="course_id" id="resourceCourse" required><option value="">Choose a course</option>' + options + '</select></label>',
           '<label>Module / topic (optional)<select name="module_id" id="resourceModule"><option value="">General course material</option>' + moduleOptions + '</select></label>',
           '<label>Resource title (used for a single file; multiple files use each filename)<input name="title" maxlength="180" placeholder="Optional for multiple files"></label>',
-          '<label>Destination folder (students will see this category)<select name="resource_type" required><option value="tutorial_sheet">Tutorial Sheets</option><option value="lecture_note">BM Notes</option><option value="past_paper">Past Papers</option><option value="solution">Worked Solutions</option><option value="other">Other Resources</option></select></label>',
+          '<label>Destination folder (students will see this category)<select name="resource_type" required><option value="tutorial_sheet">Tutorial Sheets</option><option value="lecture_note">BM Notes</option><option value="past_paper">Past Papers</option><option value="other">Other Resources</option></select></label>',
           '<label>Year (optional, useful for past papers)<input name="academic_year" type="number" min="1900" max="2100" placeholder="e.g. 2024"></label>',
           '<label>Description (optional)<textarea name="description" rows="3" maxlength="1000" placeholder="Briefly describe what students will find in this file"></textarea></label>',
           '<label>Choose file(s) (PDF, Word, PowerPoint, JPG or PNG; maximum 50 MB each)<input name="resource_file" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/jpeg,image/png" required></label><p class="muted" style="font-size:12px;margin:-5px 0 0">Select several past papers at once. Each file will be saved as a separate resource using its filename.</p>',
@@ -2588,15 +2587,13 @@ window.MathJax = {
           { type: "tutorial_sheet", title: "Tutorial Sheets", icon: "▤", description: "Practice questions and tutorial exercises." },
           { type: "lecture_note", title: "BM Notes", icon: "▧", description: "Bright Minds notes and learning materials." },
           { type: "past_paper", title: "Past Papers", icon: "▥", description: "Past examination papers for revision." },
-          { type: "solution", title: "Worked Solutions", icon: "✓", description: "Worked answers and marking guides." },
-          { type: "other", title: "Other Resources", icon: "▣", description: "Additional materials for this course." }
+                    { type: "other", title: "Other Resources", icon: "▣", description: "Additional materials for this course." }
         ];
         const escapeAttr = value => escapeHTML(String(value ?? ""));
         const folderLabelForSearch = type => ({
           tutorial_sheet: "tutorial sheets",
           lecture_note: "bm notes lecture notes",
           past_paper: "past papers examination papers",
-          solution: "worked solutions",
           other: "other resources"
         }[type] || "resources");
         const renderResourceCard = resource => {
@@ -2897,12 +2894,15 @@ window.MathJax = {
       async function renderAdminAssessments() {
         const results = await Promise.all([
           supabaseClient.from("courses").select("id,title").order("title"),
-          supabaseClient.from("assessments").select("id,title,status,duration_minutes,max_attempts,courses(title),assessment_questions(count)").order("created_at", {ascending:false})
+          supabaseClient.from("assessments").select("id,title,status,duration_minutes,max_attempts,courses(title),assessment_questions(count)").order("created_at", {ascending:false}),
+          supabaseClient.from("resource_extractions").select("id,resource_id,course_id,plain_text,pages,status,created_at,course_resources(title,original_file_name),courses(title)").order("created_at",{ascending:false})
         ]);
         if (results[0].error) throw results[0].error;
         if (results[1].error) throw results[1].error;
+        if (results[2].error) throw results[2].error;
         const courses = results[0].data || [];
         const assessments = results[1].data || [];
+        const extractions = results[2].data || [];
         pageContent.innerHTML =
           '<div class="welcome"><h1>Assessments & results</h1><p>Create course tests, publish them for subscribed students and review automatically marked results.</p></div>' +
           '<div class="card" style="margin-bottom:18px"><h2 style="margin-top:0;color:var(--navy)">Create an assessment</h2>' +
@@ -2910,8 +2910,11 @@ window.MathJax = {
             '<label>Assessment title<input name="title" required maxlength="180" placeholder="e.g. Mathematics — Algebra Test 1"></label>' +
             '<label>Course<select name="course_id" required>' + courses.map(x=>'<option value="'+x.id+'">'+escapeHTML(x.title)+'</option>').join("") + '</select></label>' +
             '<label>Time limit (minutes)<input name="duration_minutes" type="number" min="1" max="300" value="30" required></label>' +
-            '<label>Allowed attempts<input name="max_attempts" type="number" min="1" max="10" value="1" required></label></div>' +
+            '<label>Allowed attempts<input name="max_attempts" type="number" min="1" max="10" value="3" required></label></div>' +
             '<label style="display:block;margin-top:12px">Instructions<textarea name="instructions" rows="2" maxlength="2000" placeholder="Instructions for students"></textarea></label>' +
+            '<div class="card" style="margin-top:14px;padding:14px;background:#F7FAFC;box-shadow:none"><strong style="color:var(--navy)">Import from a saved PDF extraction</strong><p class="muted" style="font-size:12px;margin:6px 0 10px">Choose a PDF you have already extracted in Tutorial Materials. The extracted text and maths will be inserted into Question 1 for you to review and turn into a proper question. It will not automatically create MCQ options.</p>' +
+            '<label>Saved extraction<select id="savedExtractionSelect"><option value="">Choose an extracted document</option>' + extractions.map(x=>'<option value="'+escapeHTML(x.id)+'">'+escapeHTML((x.courses?.title||"Course")+" · "+(x.course_resources?.title||x.course_resources?.original_file_name||"PDF")+" · "+(x.status||"draft"))+'</option>').join("") + '</select></label>' +
+            '<button class="btn secondary" type="button" id="importSavedExtraction" style="margin-top:10px" '+(extractions.length?"":"disabled")+' >Insert extracted content into Question 1</button></div>' +
             '<div id="assessmentQuestionHost" style="display:grid;gap:12px;margin-top:16px"></div>' +
             '<div class="inline-actions" style="margin-top:14px"><button class="btn secondary" type="button" id="addAssessmentQuestion">+ Add question</button><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="publish_now"> Publish after saving</label></div>' +
             '<button class="btn" id="saveAssessmentBtn" type="submit" style="margin-top:16px">Save assessment</button></form>' :
@@ -2943,6 +2946,23 @@ window.MathJax = {
         }
         if (host) {
           addQuestion();
+          document.getElementById("importSavedExtraction")?.addEventListener("click",()=>{
+            const extractionId=document.getElementById("savedExtractionSelect")?.value;
+            if(!extractionId){showAlert("Choose a saved extraction first.");return;}
+            const extraction=extractions.find(x=>x.id===extractionId);
+            if(!extraction){showAlert("That saved extraction could not be found. Refresh the page and try again.");return;}
+            const pageContentText=Array.isArray(extraction.pages)?extraction.pages.map((page,index)=>{
+              const pageText=String(page.text||"").trim();
+              const latex=String(page.latex||"").trim();
+              return "PAGE "+(page.page||index+1)+"\\n"+pageText+(latex?"\\nMATHS / LATEX:\\n"+latex:"");
+            }).join("\\n\\n"): "";
+            const extractedText=[String(extraction.plain_text||"").trim(),pageContentText].filter(Boolean).join("\\n\\n");
+            if(!extractedText){showAlert("This extraction has no saved text yet. Open the extractor, save the extracted pages, then try again.");return;}
+            const prompt=host.querySelector("[data-qcard] [data-prompt]");
+            prompt.value=(prompt.value.trim()?prompt.value.trim()+"\\n\\n":"")+"SOURCE EXTRACT — "+(extraction.course_resources?.title||"PDF") +"\\n\\n"+extractedText;
+            prompt.dispatchEvent(new Event("input",{bubbles:true}));
+            showAlert("Extracted content inserted into Question 1. Review it, write the actual question, and complete the answer options before saving.","success");
+          });
           document.getElementById("addAssessmentQuestion").addEventListener("click", addQuestion);
           host.addEventListener("click", event => {
             const btn = event.target.closest("[data-remove-q]");
@@ -3203,6 +3223,7 @@ window.MathJax = {
 
           if (button) {
             renderPage(button.dataset.page);
+            closeMobileMenu();
           }
         });
 
