@@ -62,7 +62,13 @@ async function loadDocument(){
    await page.render({canvasContext:ctx,viewport}).promise;
    extractedPages.push({pageNumber:n,text,latex:'',image:canvas.toDataURL('image/jpeg',0.72)});
   }
-  $('docInfo').textContent=(currentResource.courses?.course_code||currentResource.courses?.title||'Course')+' · '+(currentResource.original_file_name||currentResource.title)+' · '+pdf.numPages+' pages';
+  const prior=await client.from('resource_extractions').select('pages,updated_at').eq('resource_id',currentResource.id).maybeSingle();
+  if(prior.error)throw prior.error;
+  if(prior.data?.pages?.length){
+   const savedByPage=new Map(prior.data.pages.map(item=>[Number(item.page),item]));
+   extractedPages=extractedPages.map(item=>{const saved=savedByPage.get(item.pageNumber);return saved?{...item,text:saved.text??item.text,latex:saved.latex??''}:item});
+  }
+  $('docInfo').textContent=(currentResource.courses?.course_code||currentResource.courses?.title||'Course')+' · '+(currentResource.original_file_name||currentResource.title)+' · '+pdf.numPages+' pages'+(prior.data?' · saved edits restored':'');
   $('workspace').classList.remove('hidden');renderPages();
   $('saveBtn').disabled=false;$('exportBtn').disabled=false;
   say('Text extraction complete. Check every page, especially equations and scanned content.',true);
