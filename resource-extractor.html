@@ -16,7 +16,7 @@
 <main class="wrap">
 <section class="card"><h1 style="margin:0 0 8px;color:var(--navy)">Extract and review document content</h1><p class="muted">Extract selectable PDF text page by page, preserve the original page reference, and add or correct mathematical expressions using LaTeX. Review the page image whenever the PDF text layer is incomplete.</p><div id="status" class="muted">Checking administrator access…</div></section>
 <section class="card"><div class="row"><div style="flex:1;min-width:240px"><label for="resourceSelect"><b>Choose an uploaded PDF</b></label><select id="resourceSelect"><option value="">Loading documents…</option></select></div><button class="btn" id="loadBtn" disabled>Load document</button><button class="btn secondary" id="saveBtn" disabled>Save extraction</button><button class="btn secondary" id="exportBtn" disabled>Export text + maths</button></div><p class="muted" id="docInfo"></p><div id="progressWrap" class="progress-wrap hidden" aria-live="polite"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div class="progress-meta"><span id="progressLabel">Preparing document…</span><b id="progressPercent">0%</b></div></div></section>
-<section id="workspace" class="hidden"><div class="notice"><b>Mathematics accuracy:</b> PDF text extraction does not reliably reconstruct two-dimensional equations, stacked fractions, matrices or scanned mathematical notation. The original page is retained below each extracted page. Enter or correct formulas in the LaTeX field; the preview shows how they will appear. Scanned pages without a text layer will need manual transcription/OCR review.</div><div id="pages"></div></section>
+<section id="workspace" class="hidden"><div class="notice"><b>Mathematics accuracy:</b> PDF text extraction does not reliably reconstruct two-dimensional equations, stacked fractions, matrices or scanned mathematical notation. The original page is retained below each extracted page. Enter or correct formulas in the LaTeX field; the preview shows how they will appear. Scanned pages without a text layer will need manual transcription/OCR review.</div><div id="savedTranscript" class="hidden"><h2 style="color:var(--navy)">Verified extracted text</h2><p class="muted">Saved structured transcription with LaTeX, ready to reuse for quizzes and learning resources.</p><textarea id="masterTranscript" style="min-height:420px;font-family:ui-monospace,monospace"></textarea><div class="row" style="margin-top:10px"><button type="button" class="btn secondary" id="copyMasterBtn">Copy complete transcription</button></div></div><div id="pages"></div></section>
 </main>
 <script>
 (function(){
@@ -24,7 +24,7 @@
 const cfg=window.BRIGHT_MINDS_CONFIG||{}, status=document.getElementById('status'), select=document.getElementById('resourceSelect');
 window.addEventListener('error',e=>say('Page script error: '+(e.message||'unknown error')));
 window.addEventListener('unhandledrejection',e=>say('Connection error: '+(e.reason?.message||String(e.reason||'unknown error'))));
-let client=null, currentResource=null, extractedPages=[];
+let client=null, currentResource=null, extractedPages=[], savedExtractionMode=false;
 const $=id=>document.getElementById(id);
 function say(t,ok=false){status.textContent=t;status.className=ok?'muted success':'muted'}
 function setProgress(value,label,show=true){
@@ -93,6 +93,19 @@ async function loadDocument(){
   setProgress(5,'Loading document details…');
   const found=await client.from('course_resources').select('id,title,original_file_name,resource_path,mime_type,course_id,courses(title,course_code)').eq('id',id).single();
   if(found.error)throw found.error;currentResource=found.data;
+  const savedResult=await client.from('resource_extractions').select('id,status,plain_text,pages,extraction_version,updated_at').eq('resource_id',currentResource.id).maybeSingle();
+  if(savedResult.error)throw savedResult.error;
+  if(savedResult.data?.status==='reviewed' && (savedResult.data.plain_text||'').trim()){
+   savedExtractionMode=true;
+   extractedPages=(savedResult.data.pages||[]).map(p=>({pageNumber:Number(p.page),text:p.text||'',latex:p.latex||'',extractionMethod:p.extraction_method||'Verified transcription'}));
+   $('pages').classList.add('hidden');$('savedTranscript').classList.remove('hidden');
+   $('masterTranscript').value=savedResult.data.plain_text;
+   $('copyMasterBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('masterTranscript').value);say('Complete transcription copied.',true)}catch(e){$('masterTranscript').focus();$('masterTranscript').select();say('Select and copy the transcription.',true)}};
+   $('docInfo').textContent=(currentResource.courses?.course_code||currentResource.courses?.title||'Course')+' · '+(currentResource.original_file_name||currentResource.title)+' · Verified extraction v'+savedResult.data.extraction_version;
+   $('workspace').classList.remove('hidden');$('saveBtn').disabled=false;$('exportBtn').disabled=false;
+   setProgress(100,'Saved verified transcription loaded');say('Verified LaTeX transcription loaded from Bright Minds. No OCR rerun was needed.',true);return;
+  }
+  savedExtractionMode=false;$('savedTranscript').classList.add('hidden');$('pages').classList.remove('hidden');
   setProgress(10,'Preparing secure PDF link…');
   const signed=await client.storage.from('course-resources').createSignedUrl(currentResource.resource_path,300);
   if(signed.error)throw signed.error;
@@ -192,15 +205,17 @@ async function save(){
  if(!currentResource)return;
  $('saveBtn').disabled=true;say('Saving extraction…');
  try{
-  const payload=extractedPages.map(p=>({page:p.pageNumber,text:p.text,latex:p.latex,extraction_method:p.extractionMethod||'PDF text'}));
-  const plain=payload.map(p=>'PAGE '+p.page+'\n'+p.text+(p.latex?'\nLATEX: '+p.latex:'')).join('\n\n');
-  const row={resource_id:currentResource.id,course_id:currentResource.course_id,created_by:(await client.auth.getUser()).data.user.id,extraction_version:1,status:'draft',plain_text:plain,pages:payload,updated_at:new Date().toISOString()};
+  const userResult=await client.auth.getUser();if(userResult.error||!userResult.data.user)throw new Error('Your administrator session has expired. Sign in again.');
+  const payload=extractedPages.map(p=>({page:p.pageNumber,text:p.text,latex:p.latex,extraction_method:p.extractionMethod||'Verified transcription'}));
+  const plain=savedExtractionMode?$('masterTranscript').value.trim():payload.map(p=>'PAGE '+p.page+'\n'+p.text+(p.latex?'\nLATEX: '+p.latex:'')).join('\n\n');
+  if(!plain)throw new Error('There is no transcription to save.');
+  const row={resource_id:currentResource.id,course_id:currentResource.course_id,created_by:userResult.data.user.id,extraction_version:savedExtractionMode?2:1,status:savedExtractionMode?'reviewed':'draft',plain_text:plain,pages:payload,updated_at:new Date().toISOString()};
   const saved=await client.from('resource_extractions').upsert(row,{onConflict:'resource_id'}).select('id').single();
   if(saved.error)throw saved.error;
-  say('Extraction saved. It is linked to the original PDF and can be reopened for review.',true);
+  say(savedExtractionMode?'Verified transcription updated on Bright Minds. It will load directly next time.':'Draft extraction saved. Verify and correct the complete transcription before marking it reviewed.',true);
  }catch(e){say('Could not save extraction: '+(e.message||e))}finally{$('saveBtn').disabled=false}
 }
-select.addEventListener('change',()=>{extractedPages=[];currentResource=null;$('pages').innerHTML='';$('workspace').classList.add('hidden');$('docInfo').textContent=select.value?'New document selected. Click Load document to extract this PDF.':'Choose a PDF to begin.';$('saveBtn').disabled=true;$('exportBtn').disabled=true;setProgress(0,'Ready for document selection',false);});
+select.addEventListener('change',()=>{extractedPages=[];currentResource=null;savedExtractionMode=false;$('pages').innerHTML='';$('savedTranscript').classList.add('hidden');$('pages').classList.remove('hidden');$('workspace').classList.add('hidden');$('docInfo').textContent=select.value?'New document selected. Click Load document to extract this PDF.':'Choose a PDF to begin.';$('saveBtn').disabled=true;$('exportBtn').disabled=true;setProgress(0,'Ready for document selection',false);});
 $('loadBtn').addEventListener('click',loadDocument);$('saveBtn').addEventListener('click',save);$('exportBtn').addEventListener('click',exportText);
 init();
 })();
