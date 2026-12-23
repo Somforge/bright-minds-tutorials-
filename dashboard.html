@@ -2172,11 +2172,11 @@
           '<form class="form" id="resourceUploadForm" style="max-width:720px">',
           '<label>Course<select name="course_id" id="resourceCourse" required><option value="">Choose a course</option>' + options + '</select></label>',
           '<label>Module / topic (optional)<select name="module_id" id="resourceModule"><option value="">General course material</option>' + moduleOptions + '</select></label>',
-          '<label>Resource title<input name="title" required maxlength="180" placeholder="e.g. Tutorial Sheet 1 — Introduction to Calculus"></label>',
+          '<label>Resource title (used for a single file; multiple files use each filename)<input name="title" maxlength="180" placeholder="Optional for multiple files"></label>',
           '<label>Destination folder (students will see this category)<select name="resource_type" required><option value="tutorial_sheet">Tutorial Sheets</option><option value="lecture_note">BM Notes</option><option value="past_paper">Past Papers</option><option value="solution">Worked Solutions</option><option value="other">Other Resources</option></select></label>',
           '<label>Year (optional, useful for past papers)<input name="academic_year" type="number" min="1900" max="2100" placeholder="e.g. 2024"></label>',
           '<label>Description (optional)<textarea name="description" rows="3" maxlength="1000" placeholder="Briefly describe what students will find in this file"></textarea></label>',
-          '<label>Choose file (PDF, Word, PowerPoint, JPG or PNG; maximum 20 MB)<input name="resource_file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/jpeg,image/png" required></label>',
+          '<label>Choose file(s) (PDF, Word, PowerPoint, JPG or PNG; maximum 20 MB each)<input name="resource_file" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/jpeg,image/png" required></label><p class="muted" style="font-size:12px;margin:-5px 0 0">Select several past papers at once. Each file will be saved as a separate resource using its filename.</p>',
           '<label style="display:flex;align-items:center;gap:9px"><input type="checkbox" name="publish_now" style="width:auto;margin:0"> Publish immediately</label><div style="padding:13px 14px;border:1px solid #D5E6F1;border-radius:10px;background:#F7FAFC"><strong style="display:block;color:var(--navy);margin-bottom:6px">Access for this document</strong><label style="display:flex;align-items:center;gap:9px;margin:0"><input type="checkbox" name="is_free" style="width:auto;margin:0"> Make this document free to all signed-in students, even if they have not subscribed to this course</label><p class="muted" style="font-size:11px;margin:7px 0 0">This affects only the file you are uploading. It does not make the entire course free.</p></div>',
           '<div class="inline-actions"><button class="btn" type="submit" id="resourceUploadBtn">Upload tutorial material</button></div><progress id="resourceUploadProgress" class="upload-progress" max="100" value="0" hidden></progress><p id="resourceUploadStatus" class="muted" style="font-size:12px;margin:0" aria-live="polite"></p>',
           '<p class="muted" style="font-size:12px;margin:0">Only valid PDFs can be published for password-protected student downloads. Other supported formats can be saved as administrator-only drafts until a PDF version is available.</p>',
@@ -2221,7 +2221,8 @@
           event.preventDefault();
           const form = event.currentTarget;
           const values = new FormData(form);
-          const file = values.get("resource_file");
+          const fileInput = form.elements.resource_file;
+          const files = Array.from(fileInput.files || []);
           const allowed = [
             "application/pdf", "application/msword",
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -2229,23 +2230,37 @@
             "application/vnd.openxmlformats-officedocument.presentationml.presentation",
             "image/jpeg", "image/png"
           ];
-          if (!(file instanceof File) || !file.size || file.size > 20971520 || !allowed.includes(file.type)) {
-            showAlert("Choose a supported PDF, Word, PowerPoint, JPG or PNG file no larger than 20 MB.");
+          if (!files.length) {
+            showAlert("Choose at least one file to upload.");
             return;
           }
-          const isPdfUpload = file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
-          if (values.get("publish_now") === "on" && !isPdfUpload) {
-            showAlert("Only PDF files can be published for password-protected student downloads. Upload this file as a draft or convert it to PDF first.");
+          const invalidFile = files.find(file =>
+            !file.size || file.size > 20971520 ||
+            (!allowed.includes(file.type) && !/\.(pdf|doc|docx|ppt|pptx|jpe?g|png)$/i.test(file.name))
+          );
+          if (invalidFile) {
+            showAlert(invalidFile.name + " is not a supported file or exceeds the 20 MB limit.");
             return;
           }
-          if (isPdfUpload) {
-            const pdfHeader = new TextDecoder().decode(await file.slice(0, 5).arrayBuffer());
-            const pdfTail = new TextDecoder().decode(await file.slice(Math.max(0, file.size - 2048)).arrayBuffer());
-            if (pdfHeader !== "%PDF-" || !/%%EOF\s*$/.test(pdfTail)) {
-              showAlert("This file does not appear to be a complete, valid PDF. Please check the file and try again.");
+          if (values.get("publish_now") === "on") {
+            const nonPdf = files.find(file => !(file.type === "application/pdf" || /\.pdf$/i.test(file.name)));
+            if (nonPdf) {
+              showAlert("Only PDF files can be published for password-protected student downloads. Upload non-PDF files as drafts or convert them to PDF first.");
               return;
             }
           }
+          for (const file of files) {
+            const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+            if (isPdf) {
+              const pdfHeader = new TextDecoder().decode(await file.slice(0, 5).arrayBuffer());
+              const pdfTail = new TextDecoder().decode(await file.slice(Math.max(0, file.size - 2048)).arrayBuffer());
+              if (pdfHeader !== "%PDF-" || !/%%EOF\s*$/.test(pdfTail)) {
+                showAlert(file.name + " does not appear to be a complete, valid PDF. Check the file and try again.");
+                return;
+              }
+            }
+          }
+
           const courseId = values.get("course_id");
           const selectedModule = values.get("module_id") || null;
           const moduleRecord = modules.find(item => item.id === selectedModule);
@@ -2254,150 +2269,137 @@
             return;
           }
           const yearText = String(values.get("academic_year") || "").trim();
-          const year = yearText ? Number(yearText) : null;
-          if (year !== null && (!Number.isInteger(year) || year < 1900 || year > 2100)) {
+          const sharedYear = yearText ? Number(yearText) : null;
+          if (sharedYear !== null && (!Number.isInteger(sharedYear) || sharedYear < 1900 || sharedYear > 2100)) {
             showAlert("Enter a valid year.");
             return;
           }
 
           const button = document.getElementById("resourceUploadBtn");
+          const progress = document.getElementById("resourceUploadProgress");
+          const status = document.getElementById("resourceUploadStatus");
           button.disabled = true;
-          button.textContent = "Uploading file…";
-          let uploadedPath = null;
-          try {
-            const extension = (file.name.split(".").pop() || "file").toLowerCase().replace(/[^a-z0-9]/g, "");
-            uploadedPath = courseId + "/" + crypto.randomUUID() + "." + (extension || "file");
-            const progress = document.getElementById("resourceUploadProgress");
-            const status = document.getElementById("resourceUploadStatus");
-            progress.hidden = false;
-            progress.value = 0;
+          progress.hidden = false;
+          progress.max = files.length;
+          progress.value = 0;
+          const successful = [];
+          const failed = [];
 
-            if (file.size > 6 * 1024 * 1024) {
-              status.textContent = "Preparing the resumable upload service…";
-              await loadTusClient();
-              status.textContent = "Preparing a resumable upload…";
-              const { data: { session } } = await supabaseClient.auth.getSession();
-              if (!session?.access_token) throw new Error("Your session has expired. Please sign in again.");
-              try {
-                await new Promise((resolve, reject) => {
-                  const resumable = new window.tus.Upload(file, {
-                    endpoint: "https://wdzgkkbhhceogzwuiuji.storage.supabase.co/storage/v1/upload/resumable",
-                    retryDelays: [0, 3000, 5000, 10000, 20000],
-                    headers: {
-                      authorization: "Bearer " + session.access_token,
-                      apikey: supabaseKey
-                    },
-                    uploadDataDuringCreation: true,
-                    // Do not reuse a browser-stored upload URL from an earlier
-                    // attempt. Every upload has a new object path; stale TUS
-                    // sessions can otherwise trigger a failing HEAD request.
-                    storeFingerprintForResuming: false,
-                    chunkSize: 6 * 1024 * 1024,
-                    metadata: {
-                      bucketName: "course-resources",
-                      objectName: uploadedPath,
-                      contentType: file.type,
-                      cacheControl: "3600"
-                    },
-                    onError: reject,
-                    onProgress(bytesUploaded, bytesTotal) {
-                      const percent = Math.round((bytesUploaded / bytesTotal) * 100);
-                      progress.value = percent;
-                      status.textContent = "Uploading " + percent + "% · " +
-                        (bytesUploaded / 1048576).toFixed(1) + " of " +
-                        (bytesTotal / 1048576).toFixed(1) + " MB";
-                    },
-                    onSuccess: resolve
+          const uploadOne = async (file, index) => {
+            let uploadedPath = null;
+            try {
+              const extension = (file.name.split(".").pop() || "file").toLowerCase().replace(/[^a-z0-9]/g, "");
+              uploadedPath = courseId + "/" + crypto.randomUUID() + "." + (extension || "file");
+              button.textContent = "Uploading " + (index + 1) + " of " + files.length + "…";
+              status.textContent = "Uploading " + file.name + " (" + (index + 1) + " of " + files.length + ")";
+              if (file.size > 6 * 1024 * 1024) {
+                await loadTusClient();
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (!session?.access_token) throw new Error("Your session has expired. Please sign in again.");
+                try {
+                  await new Promise((resolve, reject) => {
+                    const resumable = new window.tus.Upload(file, {
+                      endpoint: "https://wdzgkkbhhceogzwuiuji.storage.supabase.co/storage/v1/upload/resumable",
+                      retryDelays: [0, 3000, 5000, 10000, 20000],
+                      headers: { authorization: "Bearer " + session.access_token, apikey: supabaseKey },
+                      uploadDataDuringCreation: true,
+                      storeFingerprintForResuming: false,
+                      chunkSize: 6 * 1024 * 1024,
+                      metadata: { bucketName: "course-resources", objectName: uploadedPath, contentType: file.type || "application/octet-stream", cacheControl: "3600" },
+                      onError: reject,
+                      onProgress(bytesUploaded, bytesTotal) {
+                        status.textContent = file.name + " · " + Math.round(bytesUploaded / bytesTotal * 100) + "%";
+                      },
+                      onSuccess: resolve
+                    });
+                    resumable.start();
                   });
-                  resumable.start();
-                });
-              } catch (resumableError) {
-                // The accepted maximum is 20 MB, so use the standard Storage
-                // upload as a fallback if the TUS protocol/session fails.
-                status.textContent = "Resumable upload could not continue. Trying the direct upload…";
-                progress.value = 0;
-                const directUpload = await supabaseClient.storage.from("course-resources")
-                  .upload(uploadedPath, file, {
-                    upsert: false,
-                    contentType: file.type,
-                    cacheControl: "3600"
+                } catch (resumableError) {
+                  status.textContent = "Retrying " + file.name + " with standard upload…";
+                  const directUpload = await supabaseClient.storage.from("course-resources").upload(uploadedPath, file, {
+                    upsert: false, contentType: file.type || "application/octet-stream", cacheControl: "3600"
                   });
-                if (directUpload.error) {
-                  throw new Error(
-                    "Resumable upload failed (" + (resumableError.message || "connection error") +
-                    "). Direct upload also failed: " + directUpload.error.message
-                  );
+                  if (directUpload.error) throw new Error("Resumable upload failed (" + (resumableError.message || "connection error") + "). Direct upload also failed: " + directUpload.error.message);
                 }
-              }
-            } else {
-              status.textContent = "Uploading file…";
-              const upload = await supabaseClient.storage.from("course-resources")
-                .upload(uploadedPath, file, { upsert: false, contentType: file.type, cacheControl: "3600" });
-              if (upload.error) throw upload.error;
-              progress.value = 100;
-              status.textContent = "Upload complete. Saving details…";
-            }
-
-            // Confirm the object exists before saving its database record. A completed
-            // TUS callback alone must not leave a published resource pointing at a missing file.
-            const pathParts = uploadedPath.split("/");
-            const uploadFolder = pathParts.slice(0, -1).join("/");
-            const uploadLeaf = pathParts[pathParts.length - 1];
-            const checkStoredObject = async () => {
-              const listed = await supabaseClient.storage.from("course-resources")
-                .list(uploadFolder, { search: uploadLeaf, limit: 10 });
-              if (listed.error) throw listed.error;
-              return (listed.data || []).some(item => item.name === uploadLeaf);
-            };
-            let objectConfirmed = await checkStoredObject();
-            if (!objectConfirmed) {
-              status.textContent = "Verifying uploaded file…";
-              await new Promise(resolve => setTimeout(resolve, 1000));
-              objectConfirmed = await checkStoredObject();
-            }
-            if (!objectConfirmed) {
-              status.textContent = "Completing file upload…";
-              const verifiedFallback = await supabaseClient.storage.from("course-resources")
-                .upload(uploadedPath, file, {
-                  upsert: true,
-                  contentType: file.type,
-                  cacheControl: "3600"
+              } else {
+                const upload = await supabaseClient.storage.from("course-resources").upload(uploadedPath, file, {
+                  upsert: false, contentType: file.type || "application/octet-stream", cacheControl: "3600"
                 });
-              if (verifiedFallback.error) throw verifiedFallback.error;
-              objectConfirmed = await checkStoredObject();
-            }
-            if (!objectConfirmed) {
-              throw new Error("The upload finished but the file could not be verified in storage. No document record was created. Please try again.");
-            }
+                if (upload.error) throw upload.error;
+              }
 
-            button.textContent = "Saving resource details…";
-            const insert = await supabaseClient.from("course_resources").insert({
-              course_id: courseId,
-              module_id: selectedModule,
-              title: String(values.get("title") || "").trim(),
-              resource_type: values.get("resource_type"),
-              description: String(values.get("description") || "").trim() || null,
-              academic_year: year,
-              resource_path: uploadedPath,
-              original_file_name: file.name,
-              mime_type: file.type,
-              file_size_bytes: file.size,
-              is_published: values.get("publish_now") === "on",
-              is_free: values.get("is_free") === "on",
-              uploaded_by: currentUser.id
-            });
-            if (insert.error) throw insert.error;
-            showAlert("Tutorial material uploaded successfully.", "success");
-            form.reset();
-          } catch (error) {
-            if (uploadedPath) {
-              await supabaseClient.storage.from("course-resources").remove([uploadedPath]);
+              const pathParts = uploadedPath.split("/");
+              const uploadFolder = pathParts.slice(0, -1).join("/");
+              const uploadLeaf = pathParts[pathParts.length - 1];
+              const checkStoredObject = async () => {
+                const listed = await supabaseClient.storage.from("course-resources").list(uploadFolder, { search: uploadLeaf, limit: 10 });
+                if (listed.error) throw listed.error;
+                return (listed.data || []).some(item => item.name === uploadLeaf);
+              };
+              let objectConfirmed = await checkStoredObject();
+              if (!objectConfirmed) {
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                objectConfirmed = await checkStoredObject();
+              }
+              if (!objectConfirmed) {
+                const fallback = await supabaseClient.storage.from("course-resources").upload(uploadedPath, file, {
+                  upsert: true, contentType: file.type || "application/octet-stream", cacheControl: "3600"
+                });
+                if (fallback.error) throw fallback.error;
+                objectConfirmed = await checkStoredObject();
+              }
+              if (!objectConfirmed) throw new Error("Uploaded file could not be verified in storage.");
+
+              const filenameTitle = file.name.replace(/\.[^.]+$/, "").trim().slice(0, 180) || "Untitled resource";
+              const enteredTitle = String(values.get("title") || "").trim();
+              const title = files.length === 1 && enteredTitle ? enteredTitle : filenameTitle;
+              const yearMatch = file.name.match(/(?:19|20|21)\d{2}/);
+              const resourceYear = sharedYear !== null ? sharedYear : (yearMatch ? Number(yearMatch[0]) : null);
+              const insert = await supabaseClient.from("course_resources").insert({
+                course_id: courseId,
+                module_id: selectedModule,
+                title,
+                resource_type: values.get("resource_type"),
+                description: String(values.get("description") || "").trim() || null,
+                academic_year: resourceYear,
+                resource_path: uploadedPath,
+                original_file_name: file.name,
+                mime_type: file.type || "application/octet-stream",
+                file_size_bytes: file.size,
+                is_published: values.get("publish_now") === "on",
+                is_free: values.get("is_free") === "on",
+                uploaded_by: currentUser.id
+              });
+              if (insert.error) throw insert.error;
+              successful.push(file.name);
+              return true;
+            } catch (error) {
+              if (uploadedPath) {
+                await supabaseClient.storage.from("course-resources").remove([uploadedPath]);
+              }
+              failed.push({ name: file.name, message: error.message || "Upload failed." });
+              return false;
             }
-            showAlert(error.message || "The tutorial material could not be uploaded.");
-            button.disabled = false;
-            button.textContent = "Upload tutorial material";
-            return;
+          };
+
+          for (let i = 0; i < files.length; i++) {
+            await uploadOne(files[i], i);
+            progress.value = i + 1;
           }
+
+          button.disabled = false;
+          button.textContent = "Upload tutorial material";
+          if (successful.length && !failed.length) {
+            showAlert(successful.length + " tutorial material(s) uploaded successfully.", "success");
+            form.reset();
+          } else if (successful.length) {
+            showAlert(successful.length + " file(s) uploaded; " + failed.length + " failed: " +
+              failed.map(item => item.name + " (" + item.message + ")").join("; "), "error");
+            form.reset();
+          } else {
+            showAlert("No files were uploaded. " + failed.map(item => item.name + ": " + item.message).join("; "));
+          }
+          status.textContent = successful.length + " of " + files.length + " file(s) uploaded successfully.";
           await renderAdminResources();
         });
 
