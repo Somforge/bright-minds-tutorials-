@@ -21,7 +21,9 @@
 <script>
 (function(){
 'use strict';
-const cfg=window.BRIGHT_MINDS_CONFIG||{}, status=document.getElementById('status'), select=document.getElementById('resourceSelect');\nwindow.addEventListener('error',e=>say('Page script error: '+(e.message||'unknown error')));\nwindow.addEventListener('unhandledrejection',e=>say('Connection error: '+(e.reason?.message||String(e.reason||'unknown error'))));
+const cfg=window.BRIGHT_MINDS_CONFIG||{}, status=document.getElementById('status'), select=document.getElementById('resourceSelect');
+window.addEventListener('error',e=>say('Page script error: '+(e.message||'unknown error')));
+window.addEventListener('unhandledrejection',e=>say('Connection error: '+(e.reason?.message||String(e.reason||'unknown error'))));
 let client=null, currentResource=null, extractedPages=[];
 const $=id=>document.getElementById(id);
 function say(t,ok=false){status.textContent=t;status.className=ok?'muted success':'muted'}
