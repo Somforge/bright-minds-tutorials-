@@ -48,7 +48,7 @@ async function init(){
  say('Administrator access confirmed. '+pdfs.length+' PDF document(s) available for extraction.',true);
  $('loadBtn').disabled=false;
  const requested=new URLSearchParams(location.search).get('resource');
- if(requested&&pdfs.some(r=>r.id===requested)){select.value=requested;loadDocument();}
+ if(requested&&pdfs.some(r=>r.id===requested)){select.value=requested;$('docInfo').textContent='A PDF has been preselected. Click Load document when you are ready to extract it.';}
 }
 function mathTypeset(el){if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([el]).catch(()=>{})}
 function extractReadableText(tc){
@@ -175,7 +175,7 @@ async function save(){
   say('Extraction saved. It is linked to the original PDF and can be reopened for review.',true);
  }catch(e){say('Could not save extraction: '+(e.message||e))}finally{$('saveBtn').disabled=false}
 }
-$('loadBtn').addEventListener('click',loadDocument);$('saveBtn').addEventListener('click',save);$('exportBtn').addEventListener('click',exportText);
+select.addEventListener('change',()=>{extractedPages=[];currentResource=null;$('pages').innerHTML='';$('workspace').classList.add('hidden');$('docInfo').textContent=select.value?'New document selected. Click Load document to extract this PDF.':'Choose a PDF to begin.';$('saveBtn').disabled=true;$('exportBtn').disabled=true;setProgress(0,'Ready for document selection',false);});\n$('loadBtn').addEventListener('click',loadDocument);$('saveBtn').addEventListener('click',save);$('exportBtn').addEventListener('click',exportText);
 init();
 })();
 </script></body></html>
