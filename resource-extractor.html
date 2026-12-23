@@ -57,7 +57,7 @@ async function init(){
   select.innerHTML='<option value="">Loading uploaded PDFs…</option>';
   const result=await withTimeout(client.from('course_resources').select('id,title,original_file_name,resource_path,mime_type,course_id,courses(title,course_code)').order('created_at',{ascending:false}).limit(200),'PDF list loading');
   if(result.error)throw new Error('Could not load uploaded resources: '+result.error.message);
-  const pdfs=(result.data||[]).filter(r=>(r.mime_type||'').toLowerCase()==='application/pdf'||/\\.pdf$/i.test(r.original_file_name||''));
+  const pdfs=(result.data||[]).filter(r=>(r.mime_type||'').toLowerCase()==='application/pdf'||/\.pdf$/i.test(r.original_file_name||''));
   select.innerHTML='<option value="">Choose a PDF…</option>'+pdfs.map(r=>'<option value="'+esc(r.id)+'">'+esc((r.courses?.course_code||r.courses?.title||'Course')+' · '+(r.original_file_name||r.title))+'</option>').join('');
   say('Ready. '+pdfs.length+' uploaded PDF(s) available.',true);
   $('loadBtn').disabled=false;
