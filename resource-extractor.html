@@ -200,7 +200,8 @@ async function save(){
   say('Extraction saved. It is linked to the original PDF and can be reopened for review.',true);
  }catch(e){say('Could not save extraction: '+(e.message||e))}finally{$('saveBtn').disabled=false}
 }
-select.addEventListener('change',()=>{extractedPages=[];currentResource=null;$('pages').innerHTML='';$('workspace').classList.add('hidden');$('docInfo').textContent=select.value?'New document selected. Click Load document to extract this PDF.':'Choose a PDF to begin.';$('saveBtn').disabled=true;$('exportBtn').disabled=true;setProgress(0,'Ready for document selection',false);});\n$('loadBtn').addEventListener('click',loadDocument);$('saveBtn').addEventListener('click',save);$('exportBtn').addEventListener('click',exportText);
+select.addEventListener('change',()=>{extractedPages=[];currentResource=null;$('pages').innerHTML='';$('workspace').classList.add('hidden');$('docInfo').textContent=select.value?'New document selected. Click Load document to extract this PDF.':'Choose a PDF to begin.';$('saveBtn').disabled=true;$('exportBtn').disabled=true;setProgress(0,'Ready for document selection',false);});
+$('loadBtn').addEventListener('click',loadDocument);$('saveBtn').addEventListener('click',save);$('exportBtn').addEventListener('click',exportText);
 init();
 })();
 </script></body></html>
