@@ -626,7 +626,7 @@
         </div>
       </div>
 
-      <div class="nav-label">WORKSPACE</div>
+      <div class="nav-label" id="workspaceLabel">WORKSPACE</div>
 
       <nav class="nav" id="mainNav">
         <button class="active" data-page="overview">
@@ -659,6 +659,9 @@
       </div>
 
       <nav class="nav hidden" id="adminNav">
+        <button class="active" data-page="overview">
+          <span class="nav-icon">⌂</span>Overview
+        </button>
         <button data-page="manage-courses">
           <span class="nav-icon">▤</span>Manage courses
         </button>
@@ -1092,11 +1095,13 @@
           initials(profile.full_name || currentUser.email);
 
         if (isAdmin()) {
-          document.getElementById("adminLabel")
-            .classList.remove("hidden");
-
-          document.getElementById("adminNav")
-            .classList.remove("hidden");
+          // Administrators use the administration navigation only.
+          // Student workspace links (My courses, payments, assessments, profile)
+          // are hidden from administrator accounts.
+          document.getElementById("workspaceLabel").classList.add("hidden");
+          document.getElementById("mainNav").classList.add("hidden");
+          document.getElementById("adminLabel").classList.remove("hidden");
+          document.getElementById("adminNav").classList.remove("hidden");
         }
 
         await renderPage("overview");
@@ -2176,7 +2181,7 @@
           '<label>Destination folder (students will see this category)<select name="resource_type" required><option value="tutorial_sheet">Tutorial Sheets</option><option value="lecture_note">BM Notes</option><option value="past_paper">Past Papers</option><option value="solution">Worked Solutions</option><option value="other">Other Resources</option></select></label>',
           '<label>Year (optional, useful for past papers)<input name="academic_year" type="number" min="1900" max="2100" placeholder="e.g. 2024"></label>',
           '<label>Description (optional)<textarea name="description" rows="3" maxlength="1000" placeholder="Briefly describe what students will find in this file"></textarea></label>',
-          '<label>Choose file(s) (PDF, Word, PowerPoint, JPG or PNG; maximum 20 MB each)<input name="resource_file" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/jpeg,image/png" required></label><p class="muted" style="font-size:12px;margin:-5px 0 0">Select several past papers at once. Each file will be saved as a separate resource using its filename.</p>',
+          '<label>Choose file(s) (PDF, Word, PowerPoint, JPG or PNG; maximum 50 MB each)<input name="resource_file" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/jpeg,image/png" required></label><p class="muted" style="font-size:12px;margin:-5px 0 0">Select several past papers at once. Each file will be saved as a separate resource using its filename.</p>',
           '<label style="display:flex;align-items:center;gap:9px"><input type="checkbox" name="publish_now" style="width:auto;margin:0"> Publish immediately</label><div style="padding:13px 14px;border:1px solid #D5E6F1;border-radius:10px;background:#F7FAFC"><strong style="display:block;color:var(--navy);margin-bottom:6px">Access for this document</strong><label style="display:flex;align-items:center;gap:9px;margin:0"><input type="checkbox" name="is_free" style="width:auto;margin:0"> Make this document free to all signed-in students, even if they have not subscribed to this course</label><p class="muted" style="font-size:11px;margin:7px 0 0">This affects only the file you are uploading. It does not make the entire course free.</p></div>',
           '<div class="inline-actions"><button class="btn" type="submit" id="resourceUploadBtn">Upload tutorial material</button></div><progress id="resourceUploadProgress" class="upload-progress" max="100" value="0" hidden></progress><p id="resourceUploadStatus" class="muted" style="font-size:12px;margin:0" aria-live="polite"></p>',
           '<p class="muted" style="font-size:12px;margin:0">Only valid PDFs can be published for password-protected student downloads. Other supported formats can be saved as administrator-only drafts until a PDF version is available.</p>',
@@ -2235,11 +2240,11 @@
             return;
           }
           const invalidFile = files.find(file =>
-            !file.size || file.size > 20971520 ||
+            !file.size || file.size > 52428800 ||
             (!allowed.includes(file.type) && !/\.(pdf|doc|docx|ppt|pptx|jpe?g|png)$/i.test(file.name))
           );
           if (invalidFile) {
-            showAlert(invalidFile.name + " is not a supported file or exceeds the 20 MB limit.");
+            showAlert(invalidFile.name + " is not a supported file or exceeds the 50 MB limit.");
             return;
           }
           if (values.get("publish_now") === "on") {
