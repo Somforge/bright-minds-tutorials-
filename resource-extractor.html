@@ -8,8 +8,9 @@
 <script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./supabase-config.js?v=20261223-extract2"></script>
+<script src="./supabase-config.js?v=20261223-extract3"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head><body>
 <header><strong>Bright Minds · Document extraction</strong><button class="btn secondary" onclick="location.href='./dashboard.html'">Back to dashboard</button></header>
 <main class="wrap">
@@ -43,7 +44,14 @@ async function init(){
  if(requested&&pdfs.some(r=>r.id===requested)){select.value=requested;loadDocument();}
 }
 function mathTypeset(el){if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([el]).catch(()=>{})}
-function makePage(p){return {page:p.pageNumber,text:p.text,latex:p.latex||''}}
+function extractReadableText(tc){
+ const items=(tc.items||[]).filter(x=>typeof x.str==='string'&&x.str.trim()).map(x=>({str:x.str.trim(),x:Number(x.transform?.[4]||0),y:Number(x.transform?.[5]||0)}));
+ if(!items.length)return '';
+ items.sort((a,b)=>Math.abs(b.y-a.y)>2.5?b.y-a.y:a.x-b.x);
+ const lines=[];
+ for(const item of items){let line=lines.find(row=>Math.abs(row.y-item.y)<=2.5);if(!line){line={y:item.y,parts:[]};lines.push(line)}line.parts.push(item)}
+ return lines.sort((a,b)=>b.y-a.y).map(line=>line.parts.sort((a,b)=>a.x-b.x).map(x=>x.str).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean).join('\n');
+}
 async function loadDocument(){
  const id=select.value;if(!id){say('Choose a PDF first.');return}
  $('loadBtn').disabled=true;say('Loading PDF and extracting page text…');
@@ -56,14 +64,29 @@ async function loadDocument(){
   pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
   const pdf=await pdfjs.getDocument(signed.data.signedUrl).promise;
   extractedPages=[];
+  let ocrWorker=null, ocrUnavailable=false;
   for(let n=1;n<=pdf.numPages;n++){
    const page=await pdf.getPage(n), tc=await page.getTextContent();
-   const text=tc.items.map(x=>x.str||'').join(' ').replace(/[ \t]+/g,' ').trim();
-   const viewport=page.getViewport({scale:1.15}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-   canvas.width=viewport.width;canvas.height=viewport.height;
+   let text=extractReadableText(tc), extractionMethod='PDF text';
+   const viewport=page.getViewport({scale:1.65}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+   canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
    await page.render({canvasContext:ctx,viewport}).promise;
-   extractedPages.push({pageNumber:n,text,latex:'',image:canvas.toDataURL('image/jpeg',0.72)});
+   if(text.replace(/\s/g,'').length<12){
+    extractionMethod='Needs manual transcription';
+    if(!ocrUnavailable&&window.Tesseract){
+     try{
+      if(!ocrWorker)ocrWorker=await window.Tesseract.createWorker('eng');
+      say('Page '+n+' of '+pdf.numPages+': recognising text from the page image…');
+      const recognised=await ocrWorker.recognize(canvas);
+      const ocrText=(recognised.data?.text||'').trim();
+      if(ocrText){text=ocrText;extractionMethod='OCR — verify against image'}
+     }catch(ocrError){ocrUnavailable=true;console.warn('OCR unavailable:',ocrError)}
+    }else if(!window.Tesseract){ocrUnavailable=true}
+   }
+   extractedPages.push({pageNumber:n,text,latex:'',image:canvas.toDataURL('image/jpeg',0.78),extractionMethod});
+   say('Processed page '+n+' of '+pdf.numPages+'…');
   }
+  if(ocrWorker){try{await ocrWorker.terminate()}catch(e){}}
   const prior=await client.from('resource_extractions').select('pages,updated_at').eq('resource_id',currentResource.id).maybeSingle();
   if(prior.error)throw prior.error;
   if(prior.data?.pages?.length){
@@ -73,13 +96,15 @@ async function loadDocument(){
   $('docInfo').textContent=(currentResource.courses?.course_code||currentResource.courses?.title||'Course')+' · '+(currentResource.original_file_name||currentResource.title)+' · '+pdf.numPages+' pages'+(prior.data?' · saved edits restored':'');
   $('workspace').classList.remove('hidden');renderPages();
   $('saveBtn').disabled=false;$('exportBtn').disabled=false;
-  say('Text extraction complete. Check every page, especially equations and scanned content.',true);
+  const blankPages=extractedPages.filter(p=>!p.text.trim()).length;
+  const ocrCount=extractedPages.filter(p=>p.extractionMethod==='OCR — verify against image').length;
+  say('Extraction complete: '+(extractedPages.length-blankPages)+' page(s) contain text, including '+ocrCount+' OCR page(s) to verify; '+blankPages+' page(s) still need manual transcription.',true);
  }catch(e){say('Extraction failed: '+(e.message||e))}finally{$('loadBtn').disabled=false}
 }
 function renderPages(){
- const host=$('pages');host.innerHTML=extractedPages.map((p,i)=>'<article class="page" data-page="'+i+'"><div class="pagehead"><b>Page '+p.pageNumber+'</b><span class="muted">'+(p.text?'Selectable text found':'No selectable text detected')+'</span></div><div class="pagebody"><div><label><b>Extracted text (editable)</b><textarea data-text="'+i+'" placeholder="No selectable text on this page. Transcribe the relevant content here.">'+esc(p.text)+'</textarea><p class="muted">Keep question numbering, instructions and options. Correct any reading-order errors.</p><label><b>Mathematical expressions (LaTeX)</b><textarea data-latex="'+i+'" placeholder="Example: \\frac{x^2-9}{x-3}=x+3">'+esc(p.latex)+'</textarea></label><div class="mathpreview" id="preview-'+i+'">Formula preview will appear here.</div></div><div><b>Original page reference</b><p class="muted">Use this image to verify symbols, fractions, diagrams and question wording.</p><img alt="Original PDF page '+p.pageNumber+'" src="'+p.image+'" style="width:100%;height:auto;border:1px solid #D9E2EC;border-radius:8px"></div></div></article>').join('');
+ const host=$('pages');host.innerHTML=extractedPages.map((p,i)=>'<article class="page" data-page="'+i+'"><div class="pagehead"><b>Page '+p.pageNumber+'</b><span class="muted">'+esc(p.extractionMethod||(p.text?'PDF text':'No text detected'))+'</span></div><div class="pagebody"><div><label><b>Extracted text (editable)</b><textarea data-text="'+i+'" placeholder="No text was recognised on this page. Transcribe it here using the original page image.">'+esc(p.text)+'</textarea><p class="muted">'+(p.extractionMethod==='OCR — verify against image'?'OCR draft: compare every word, number and mathematical symbol with the original image.':'Keep question numbering, instructions and options. Correct any reading-order errors.')+'</p><label><b>Mathematical expressions (LaTeX — edit only where needed)</b><textarea data-latex="'+i+'" placeholder="Enter or correct a formula, e.g. \\frac{x^2-9}{x-3}=x+3">'+esc(p.latex)+'</textarea></label><div class="mathpreview" id="preview-'+i+'">Formula preview will appear here.</div></div><div><b>Original page reference</b><p class="muted">Use this image to verify wording, symbols, fractions and diagrams.</p><img alt="Original PDF page '+p.pageNumber+'" src="'+p.image+'" style="width:100%;height:auto;border:1px solid #D9E2EC;border-radius:8px"></div></div></article>').join('');
  host.querySelectorAll('[data-text]').forEach(el=>el.addEventListener('input',()=>{extractedPages[Number(el.dataset.text)].text=el.value}));
- host.querySelectorAll('[data-latex]').forEach(el=>el.addEventListener('input',()=>{const i=Number(el.dataset.latex);extractedPages[i].latex=el.value;const box=$('preview-'+i);box.innerHTML=el.value?esc('$$\n'+el.value+'\n$$'):'Formula preview will appear here.';mathTypeset(box)}));
+ host.querySelectorAll('[data-latex]').forEach(el=>el.addEventListener('input',()=>{const i=Number(el.dataset.latex);extractedPages[i].latex=el.value;const box=$('preview-'+i);box.innerHTML=el.value?esc('$$\\n'+el.value+'\\n$$'):'Formula preview will appear here.';mathTypeset(box)}));
  host.querySelectorAll('[data-latex]').forEach(el=>el.dispatchEvent(new Event('input')));
 }
 function exportText(){
@@ -92,7 +117,7 @@ async function save(){
  if(!currentResource)return;
  $('saveBtn').disabled=true;say('Saving extraction…');
  try{
-  const payload=extractedPages.map(p=>({page:p.pageNumber,text:p.text,latex:p.latex}));
+  const payload=extractedPages.map(p=>({page:p.pageNumber,text:p.text,latex:p.latex,extraction_method:p.extractionMethod||'PDF text'}));
   const plain=payload.map(p=>'PAGE '+p.page+'\n'+p.text+(p.latex?'\nLATEX: '+p.latex:'')).join('\n\n');
   const row={resource_id:currentResource.id,course_id:currentResource.course_id,created_by:(await client.auth.getUser()).data.user.id,extraction_version:1,status:'draft',plain_text:plain,pages:payload,updated_at:new Date().toISOString()};
   const saved=await client.from('resource_extractions').upsert(row,{onConflict:'resource_id'}).select('id').single();
