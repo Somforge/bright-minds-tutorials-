@@ -2355,9 +2355,18 @@
               }
               if (!objectConfirmed) throw new Error("Uploaded file could not be verified in storage.");
 
-              const filenameTitle = file.name.replace(/\.[^.]+$/, "").trim().slice(0, 180) || "Untitled resource";
-              const enteredTitle = String(values.get("title") || "").trim();
-              const title = files.length === 1 && enteredTitle ? enteredTitle : filenameTitle;
+              const fileExtensionMatch = file.name.match(/(\.[^.]+)$/);
+              const fileExtension = fileExtensionMatch ? fileExtensionMatch[1].toLowerCase() : "";
+              let paperName = file.name.replace(/\.[^.]+$/, "").trim();
+              // Remove an existing Bright Minds/BM label so repeated uploads never duplicate the branding.
+              paperName = paperName
+                .replace(/^\s*(?:BM|Bright\s*Minds)\s*[-_–—:]*\s*/i, "")
+                .replace(/\s*[-_–—:]*\s*(?:BM|Bright\s*Minds)\s*$/i, "")
+                .replace(/\s+/g, " ")
+                .replace(/^[\s._-]+|[\s._-]+$/g, "");
+              const brandedStem = ("BM " + (paperName || "Untitled resource") + " Bright Minds").slice(0, 180);
+              const standardizedFileName = brandedStem + fileExtension;
+              const title = brandedStem;
               const yearMatch = file.name.match(/(?:19|20|21)\d{2}/);
               const resourceYear = sharedYear !== null ? sharedYear : (yearMatch ? Number(yearMatch[0]) : null);
               const insert = await supabaseClient.from("course_resources").insert({
@@ -2368,7 +2377,7 @@
                 description: String(values.get("description") || "").trim() || null,
                 academic_year: resourceYear,
                 resource_path: uploadedPath,
-                original_file_name: file.name,
+                original_file_name: standardizedFileName,
                 mime_type: file.type || "application/octet-stream",
                 file_size_bytes: file.size,
                 is_published: values.get("publish_now") === "on",
