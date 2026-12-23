@@ -53,7 +53,8 @@ async function init(){
   if(sessionResult.error||!session?.user)throw new Error('Your Bright Minds session was not found. Sign in again, then reopen PDF extraction.');
   say('Administrator session found. Checking profile permissions…');
   const profile=await withTimeout(client.from('profiles').select('role').eq('id',session.user.id).maybeSingle(),'Administrator profile check',8000);
-  if(profile.error)throw new Error('Administrator profile check failed: '+profile.error.message);\n  if(!profile.data)throw new Error('No profile record was found for the signed-in account.');
+  if(profile.error)throw new Error('Administrator profile check failed: '+profile.error.message);
+  if(!profile.data)throw new Error('No profile record was found for the signed-in account.');
   if(String(profile.data.role||'').toLowerCase()!=='admin')throw new Error('This account is not marked as an administrator.');
   say('Administrator access confirmed. Loading uploaded PDFs…',true);
   select.innerHTML='<option value="">Loading uploaded PDFs…</option>';
