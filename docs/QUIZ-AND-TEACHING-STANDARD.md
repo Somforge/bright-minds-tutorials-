@@ -43,8 +43,11 @@ Past papers are a major source for Bright Minds quizzes and teaching examples.
 - Prefer questions from the past papers uploaded for the relevant course.
 - Keep the original question meaning and important conditions. Do not silently change the mathematics or subject being tested.
 - Each question taken from a past paper should carry its source where that information is available.
-- Show the source to students in a clear form, for example **CBU MA110 — 2025**, **CBU — 2022**, or the exact paper name/year.
-- Where possible, retain the paper title, course, year, question number and page number.
+- For the current collection, all papers come from the same university. Do not repeatedly display the university name on student-facing questions.
+- Show a concise source label such as **MA110 — 2025**, **2022 Paper**, or **Question 4 — 2022**. Include the course code and year where they are known.
+- Keep the institution/source information in the underlying question metadata so it can be identified internally and so future papers from other universities can be distinguished.
+- When papers from other universities are added later, show the university name only when it is needed to distinguish the source.
+- Where possible, retain the paper title, course, year, question number and page number in the source metadata.
 - If a question has been adapted, label it as adapted from the source rather than presenting it as an exact copy.
 - Never invent a paper year, question number or source. If the source is unknown, show that it is not yet confirmed rather than guessing.
 - A quiz may combine questions from different papers. Each question should retain its own source attribution.
@@ -151,7 +154,7 @@ The quiz builder should make it possible for an administrator to:
 - Mark a question as an exact past-paper question or an adapted question.
 - Preview the student experience before publishing.
 
-The student experience should display the question's past-paper source clearly, without confusing it with the question itself.
+The student experience should display a concise past-paper label (normally course/year) without repeating the current university name. Preserve institution details in metadata for future multi-university support.
 
 ## 9. Important implementation safeguards
 
@@ -167,4 +170,4 @@ The student experience should display the question's past-paper source clearly, 
 
 ---
 
-**Short version:** Bright Minds should teach in very simple English, sound like Ethan is personally guiding the learner, use real past-paper questions with their paper/year shown, and offer both untimed Practice mode and timed Exam practice mode. Mark objective questions automatically, but use proper step-by-step marking guides and clear worked solutions for questions that require written reasoning or proof.
+**Short version:** Bright Minds should teach in very simple English, sound like Ethan is personally guiding the learner, use real past-paper questions with concise course/year labels (without repeating the current university name), and offer both untimed Practice mode and timed Exam practice mode. Mark objective questions automatically, but use proper step-by-step marking guides and clear worked solutions for questions that require written reasoning or proof.
