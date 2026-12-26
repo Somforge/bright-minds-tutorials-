@@ -82,6 +82,16 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-vis
     <div class="field" style="margin-bottom:12px"><label for="testTitle">TEST TITLE</label><input id="testTitle" value="MA110 Mathematics Test" maxlength="140"></div>
     <div class="field" style="margin-bottom:12px"><label for="testDuration">DURATION (MINUTES)</label><input id="testDuration" type="number" min="1" max="300" value="60"></div>
     <div class="field"><label for="testInstructions">INSTRUCTIONS</label><textarea id="testInstructions" rows="3">Answer all questions. Show all necessary working.</textarea></div>
+    <div class="panel" style="margin:14px 0 0;padding:13px;background:#F8FAFC;box-shadow:none">
+     <h2 style="font-size:14px">Saved test drafts</h2>
+     <div class="field"><label for="savedTestSelect">OPEN A SAVED TEST</label><select id="savedTestSelect"><option value="">Choose a saved test…</option></select></div>
+     <div class="toolbar" style="margin-bottom:0">
+      <button class="btn secondary" id="loadTestBtn" type="button">Load</button>
+      <button class="btn ghost" id="deleteTestBtn" type="button" disabled>Delete draft</button>
+      <button class="btn" id="saveTestBtn" type="button">Save test draft</button>
+     </div>
+     <p class="small muted" id="saveStatus" aria-live="polite" style="margin:9px 0 0">Save your assessment and return to it later.</p>
+    </div>
     <div class="toolbar"><strong style="font:800 15px Manrope;color:var(--navy)">Selected questions</strong><button class="btn ghost" id="clearSelectionBtn" type="button">Clear selection</button></div>
     <div class="selected-list" id="selectedList"><div class="empty">Add questions from the Question Bank to begin.</div></div>
    </div>
@@ -122,7 +132,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-vis
 const COURSE_ID="36777cba-43e3-4a0b-b76d-9737c33d207e";
 const config=window.BRIGHT_MINDS_CONFIG||{};
 const $=id=>document.getElementById(id);
-let client=null, papers=[], questions=[], selected=[];
+let client=null, papers=[], questions=[], selected=[], currentTestId=null;
 const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const cleanLatex=value=>String(value??"").replace(/\\\\/g,"\\");
 const paperFor=q=>papers.find(p=>p.id===q.paper_id)||{};
@@ -186,6 +196,80 @@ function renderAnalytics(){
  $("topicList").innerHTML=entries.length?entries.map(([topic,count])=>'<div class="topic-row"><div class="topic-head"><strong>'+esc(topic)+'</strong><span>'+count+' question(s) · '+Math.round(count/(tagged||1)*100)+'%</span></div><div class="bar"><span style="width:'+Math.round(count/max*100)+'%"></span></div></div>').join(""):'<div class="empty">No topic labels have been assigned yet.</div>';
  if(untagged)$("topicList").insertAdjacentHTML("beforeend",'<div class="empty" style="text-align:left"><strong>'+untagged+' questions are not yet classified.</strong><br>Topic analytics will become more representative as these questions are tagged. The system does not guess their topics.</div>');
 }
+async function refreshSavedTests(){
+ const select=$("savedTestSelect");
+ const previous=select.value;
+ const {data,error}=await client.from("question_bank_tests").select("id,title,updated_at").eq("course_id",COURSE_ID).order("updated_at",{ascending:false});
+ if(error)throw error;
+ select.innerHTML='<option value="">Choose a saved test…</option>';
+ (data||[]).forEach(test=>{
+  const option=document.createElement("option");option.value=test.id;
+  option.textContent=test.title+" · "+new Date(test.updated_at).toLocaleDateString();
+  select.appendChild(option);
+ });
+ if(currentTestId&&[...select.options].some(option=>option.value===currentTestId))select.value=currentTestId;
+ else if(previous&&[...select.options].some(option=>option.value===previous))select.value=previous;
+ $("deleteTestBtn").disabled=!select.value;
+}
+async function saveTestDraft(){
+ if(!selected.length){alert("Add at least one question before saving this test.");return;}
+ const title=$("testTitle").value.trim();
+ if(!title){alert("Enter a title for this test.");$("testTitle").focus();return;}
+ const button=$("saveTestBtn");button.disabled=true;button.textContent="Saving…";
+ $("saveStatus").textContent="Saving this test to the database…";
+ try{
+  const payload={course_id:COURSE_ID,title,duration_minutes:Math.max(1,Math.min(600,Number($("testDuration").value)||60)),instructions:$("testInstructions").value.trim(),question_ids:selected.map(q=>q.id),updated_at:new Date().toISOString()};
+  let result;
+  if(currentTestId){
+   result=await client.from("question_bank_tests").update(payload).eq("id",currentTestId).select("id").single();
+  }else{
+   result=await client.from("question_bank_tests").insert(payload).select("id").single();
+  }
+  if(result.error)throw result.error;
+  currentTestId=result.data.id;
+  await refreshSavedTests();
+  $("savedTestSelect").value=currentTestId;
+  $("deleteTestBtn").disabled=false;
+  $("saveStatus").textContent="Saved. You can return to this draft later.";
+ }catch(error){
+  $("saveStatus").textContent="Could not save: "+(error.message||"Unknown error");
+ }finally{button.disabled=false;button.textContent="Save test draft";}
+}
+async function loadTestDraft(){
+ const id=$("savedTestSelect").value;
+ if(!id){alert("Choose a saved test first.");return;}
+ const button=$("loadTestBtn");button.disabled=true;button.textContent="Loading…";
+ try{
+  const {data,error}=await client.from("question_bank_tests").select("id,title,duration_minutes,instructions,question_ids").eq("id",id).single();
+  if(error)throw error;
+  const byId=new Map(questions.map(q=>[q.id,q]));
+  selected=(data.question_ids||[]).map(questionId=>byId.get(questionId)).filter(Boolean);
+  currentTestId=data.id;
+  $("testTitle").value=data.title||"MA110 Mathematics Test";
+  $("testDuration").value=data.duration_minutes||60;
+  $("testInstructions").value=data.instructions||"";
+  renderSelected();renderQuestionList();updateCounters();
+  $("deleteTestBtn").disabled=false;
+  const missing=(data.question_ids||[]).length-selected.length;
+  $("saveStatus").textContent=missing?("Loaded, but "+missing+" saved question(s) are no longer available in this bank."):"Draft loaded. Continue editing or save your changes.";
+  setTab("builder");
+ }catch(error){$("saveStatus").textContent="Could not load: "+(error.message||"Unknown error");}
+ finally{button.disabled=false;button.textContent="Load";}
+}
+async function deleteTestDraft(){
+ const id=$("savedTestSelect").value;
+ if(!id)return;
+ if(!confirm("Delete this saved test draft? The original questions in the Question Bank will not be deleted."))return;
+ const button=$("deleteTestBtn");button.disabled=true;
+ try{
+  const {error}=await client.from("question_bank_tests").delete().eq("id",id);
+  if(error)throw error;
+  if(currentTestId===id)currentTestId=null;
+  $("savedTestSelect").value="";
+  await refreshSavedTests();
+  $("saveStatus").textContent="Draft deleted. The original question bank is unchanged.";
+ }catch(error){$("saveStatus").textContent="Could not delete: "+(error.message||"Unknown error");button.disabled=false;}
+}
 function paperPreview(){
  const title=$("testTitle").value.trim()||"MA110 Mathematics Test";
  const duration=Math.max(1,Number($("testDuration").value)||60);
@@ -226,7 +310,7 @@ async function loadData(){
  papers.forEach(p=>{const option=document.createElement("option");option.value=p.id;option.textContent=p.title;paperSelect.appendChild(option);});
  [...new Set(papers.map(p=>p.exam_year?String(p.exam_year):"Unknown"))].sort((a,b)=>a==="Unknown"?1:b==="Unknown"?-1:Number(b)-Number(a)).forEach(year=>{const option=document.createElement("option");option.value=year;option.textContent=year==="Unknown"?"Year unknown":year;yearSelect.appendChild(option);});
  [...new Set(questions.map(q=>q.topic).filter(Boolean))].sort().forEach(topic=>{const option=document.createElement("option");option.value=topic;option.textContent=topic;topicSelect.appendChild(option);});
- renderQuestionList();renderAnalytics();updateCounters();
+ renderQuestionList();renderAnalytics();updateCounters();await refreshSavedTests();
 }
 document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>setTab(btn.dataset.tab)));
 ["searchInput","paperFilter","yearFilter","topicFilter"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",renderQuestionList));
@@ -234,6 +318,10 @@ $("addVisibleBtn").addEventListener("click",()=>{visibleQuestions().forEach(q=>{
 $("randomVisibleBtn").addEventListener("click",()=>{const rows=visibleQuestions().filter(q=>!selected.some(item=>item.id===q.id));if(!rows.length){alert("There are no unselected questions in the current results.");return;}const amount=Number(prompt("How many random questions should be added?",String(Math.min(5,rows.length))));if(!Number.isInteger(amount)||amount<1)return;for(let i=rows.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rows[i],rows[j]]=[rows[j],rows[i]];}rows.slice(0,Math.min(amount,rows.length)).forEach(q=>selected.push(q));renderQuestionList();updateCounters();});
 $("clearSelectionBtn").addEventListener("click",()=>{if(!selected.length)return;if(!confirm("Remove all questions from this test?"))return;selected=[];renderSelected();renderQuestionList();updateCounters();});
 $("testDuration").addEventListener("input",updateCounters);
+$("saveTestBtn").addEventListener("click",saveTestDraft);
+$("loadTestBtn").addEventListener("click",loadTestDraft);
+$("deleteTestBtn").addEventListener("click",deleteTestDraft);
+$("savedTestSelect").addEventListener("change",()=>{$("deleteTestBtn").disabled=!$("savedTestSelect").value;});
 $("previewBtn").addEventListener("click",showPreview);
 $("printBtn").addEventListener("click",()=>{if(!selected.length)return;if(!$("printSheet").innerHTML)showPreview();setTimeout(()=>window.print(),250);});
 $("closePreviewBtn").addEventListener("click",()=>$("previewPanel").classList.add("hidden"));
