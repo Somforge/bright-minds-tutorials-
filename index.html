@@ -1455,6 +1455,30 @@ a {
     /* Keep the original homepage styling; only active status gets a green indicator. */
     .status-pill:not(.off){display:inline-flex;align-items:center;gap:6px;background:#E8F7EE;color:#18794E}
     .status-pill:not(.off)::before{content:"";width:7px;height:7px;border-radius:50%;background:#22A06B;flex:0 0 7px}
+
+/* Question Bank archive */
+.qb-paper-header{margin-bottom:18px}
+.qb-paper-header small{display:block;color:var(--turquoise-dark);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.qb-paper-header h2{font:800 23px "Manrope",sans-serif;color:var(--navy);margin-bottom:8px}
+.qb-paper-header p{font-size:13px;color:var(--text);line-height:1.7;margin-top:5px}
+.qb-instructions{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.qb-question-list{display:grid;gap:13px}
+.qb-question{padding:20px 22px}
+.qb-question-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.qb-question-top h3{font:800 16px "Manrope",sans-serif;color:var(--navy);margin-right:auto}
+.qb-question-top>strong{font-size:12px;color:var(--text)}
+.qb-prompt{font-size:14px;line-height:1.8;color:var(--text);white-space:pre-wrap}
+.qb-math{margin-top:12px;padding:11px 13px;background:#F4F7FA;border-radius:8px;display:grid;gap:6px}
+.qb-math span{font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.7px}
+.qb-math code,.qb-subpart code{font-size:13px;color:var(--navy);white-space:pre-wrap;overflow-wrap:anywhere}
+.qb-subparts{display:grid;gap:9px;margin-top:13px}
+.qb-subpart{padding:12px 14px;border-left:3px solid var(--turquoise);background:#F7FAFC;border-radius:0 8px 8px 0}
+.qb-subpart strong{font-size:12px;color:var(--navy)}
+.qb-subpart p{font-size:13px;line-height:1.7;color:var(--text);margin-top:5px}
+.qb-subpart code{display:block;margin-top:7px}
+.qb-topic{margin-top:12px;color:var(--muted);font-size:11px}
+@media(max-width:600px){.qb-question{padding:17px}.qb-paper-header h2{font-size:19px}}
+
 </style>
 </head>
 
@@ -2599,6 +2623,7 @@ function setupAdminDashboard() {
         {label:"Enrolments",icon:"▣",page:"enrolments"},
         {label:"Lessons & Materials",icon:"📚",page:"lessons"},
         {label:"Assessments",icon:"✎",page:"assessments"},
+        {label:"Question Bank",icon:"▤",page:"question-bank"},
         {label:"Results",icon:"▥",page:"results"},
         {label:"Announcements",icon:"◉",page:"announcements"}
 
@@ -2614,7 +2639,7 @@ function renderAdminPage(page) {
         overview:"Administrator Overview", students:"Student Management",
         courses:"Course Management", enrolments:"Enrolment Management",
         lessons:"Lessons & Learning Materials", assessments:"Assessments",
-        results:"Results & Performance", announcements:"Announcements"
+        "question-bank":"Question Bank", results:"Results & Performance", announcements:"Announcements"
     };
     document.getElementById("pageHeading").textContent = headings[page] || "Administration";
 
@@ -2638,6 +2663,7 @@ function renderAdminPage(page) {
     if (page === "courses") { renderAdminCourses(); return; }
     if (page === "students") { renderAdminStudents(); return; }
     if (page === "enrolments") { renderAdminEnrolments(); return; }
+    if (page === "question-bank") { renderAdminQuestionBank(); return; }
 
     const descriptions = {
         lessons:"Upload and organise lessons, videos and learning materials.",
@@ -2749,6 +2775,87 @@ async function renderAdminEnrolments(){
         const courseMap=Object.fromEntries((courses.data||[]).map(x=>[x.id,x.title]));
         box.innerHTML=`<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Student</th><th>Course</th><th>Status</th><th>Enrolled</th></tr></thead><tbody>${data.map(e=>`<tr><td>${escapeHTML(studentMap[e.student_id]||e.student_id||"—")}</td><td>${escapeHTML(courseMap[e.course_id]||"Course unavailable")}</td><td><span class="status-pill ${e.status==="active"?"":"off"}">${escapeHTML(e.status||"Unknown")}</span></td><td>${e.enrolled_at?new Date(e.enrolled_at).toLocaleDateString():"—"}</td></tr>`).join("")}</tbody></table></div>`;
     }catch(error){console.error("Enrolment retrieval error:",error);box.innerHTML=`<div class="empty-state"><h3>Unable to load enrolments</h3><p>${escapeHTML(error.message)}</p></div>`;}
+}
+
+
+/* ADMIN QUESTION BANK — private archive, separate from student assessments */
+async function renderAdminQuestionBank() {
+    const content = document.getElementById("dashboardContent");
+    content.innerHTML = `
+        <div class="section-title"><div><h3>Question Bank</h3><p>Private archive of dictated and reviewed past-paper questions. These are not student quizzes.</p></div></div>
+        <div class="admin-notice">Saved papers remain in the database when you leave this page. Items marked “Needs review” contain a transcription detail to verify.</div>
+        <div class="admin-toolbar"><p id="questionBankMessage">Loading saved papers…</p><button class="admin-action" onclick="renderAdminQuestionBank()">↻ Refresh</button></div>
+        <div id="questionBankList"></div>`;
+    await loadAdminQuestionBank();
+}
+async function loadAdminQuestionBank() {
+    const box = document.getElementById("questionBankList");
+    const message = document.getElementById("questionBankMessage");
+    if (!box || !message) return;
+    try {
+        const {data,error} = await supabaseClient.from("question_bank_papers")
+            .select("id,title,academic_year,exam_year,exam_type,total_marks,transcription_status,status,created_at,courses(title,course_code),question_bank_questions(id,review_status)")
+            .order("created_at",{ascending:false});
+        if (error) throw error;
+        const papers = data || [];
+        const totalQuestions = papers.reduce((sum,p) => sum + (p.question_bank_questions || []).length,0);
+        message.textContent = `${papers.length} saved paper(s) · ${totalQuestions} question parts`;
+        if (!papers.length) {
+            box.innerHTML = `<div class="panel"><h3>No papers saved yet</h3><p>Dictated past papers will appear here after they are added to the Question Bank.</p></div>`;
+            return;
+        }
+        box.innerHTML = `<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Paper</th><th>Year</th><th>Course</th><th>Parts</th><th>Marks</th><th>Review</th><th>Action</th></tr></thead><tbody>${papers.map(p => {
+            const qs = p.question_bank_questions || [];
+            const pending = qs.filter(q => q.review_status === "needs_review").length;
+            const course = p.courses ? (p.courses.course_code || p.courses.title) : "Mathematics";
+            const review = pending ? `${pending} to check` : (p.transcription_status === "reviewed" ? "Reviewed" : "Captured");
+            return `<tr><td><strong>${escapeHTML(p.title)}</strong><br><small>${escapeHTML(p.exam_type || "Past paper")}</small></td><td>${escapeHTML(p.academic_year || "Year unknown")}</td><td>${escapeHTML(course)}</td><td>${qs.length}</td><td>${escapeHTML(String(p.total_marks ?? "—"))}</td><td><span class="status-pill ${pending ? "off" : ""}">${escapeHTML(review)}</span></td><td><div class="table-actions"><button onclick="openQuestionBankPaper('${p.id}')">Open paper</button></div></td></tr>`;
+        }).join("")}</tbody></table></div>`;
+    } catch (error) {
+        console.error("Question Bank retrieval error:",error);
+        message.textContent = "The saved papers could not be loaded.";
+        box.innerHTML = `<div class="panel"><h3>Unable to load Question Bank</h3><p>${escapeHTML(error.message || "Check your administrator access and try again.")}</p></div>`;
+    }
+}
+async function openQuestionBankPaper(paperId) {
+    const content = document.getElementById("dashboardContent");
+    content.innerHTML = `<div class="admin-toolbar"><button class="admin-action" onclick="renderAdminQuestionBank()">← Back to Question Bank</button><p>Loading paper…</p></div><div id="questionBankPaperDetail"></div>`;
+    const detail = document.getElementById("questionBankPaperDetail");
+    try {
+        const [paperResult,questionResult] = await Promise.all([
+            supabaseClient.from("question_bank_papers").select("id,title,institution,academic_year,exam_year,exam_type,total_marks,duration_minutes,instructions,transcription_status,status,courses(title,course_code)").eq("id",paperId).single(),
+            supabaseClient.from("question_bank_questions").select("id,question_number,part_label,prompt,math_latex,marks,parts,topic,subtopic,review_status,position").eq("paper_id",paperId).order("question_number",{ascending:true}).order("position",{ascending:true})
+        ]);
+        if (paperResult.error) throw paperResult.error;
+        if (questionResult.error) throw questionResult.error;
+        const paper = paperResult.data;
+        const questions = questionResult.data || [];
+        detail.innerHTML = `
+            <div class="panel qb-paper-header">
+                <small>${escapeHTML(paper.institution || "Bright Minds Tutorials")} · ${escapeHTML(paper.exam_type || "Past paper")}</small>
+                <h2>${escapeHTML(paper.title)}</h2>
+                <p>${escapeHTML(paper.academic_year || "Year unknown")} · ${escapeHTML(paper.courses?.course_code || paper.courses?.title || "Mathematics")} · ${escapeHTML(String(paper.total_marks ?? "—"))} marks</p>
+                ${paper.duration_minutes ? `<p>Duration: ${paper.duration_minutes} minutes</p>` : ""}
+                ${paper.instructions ? `<p class="qb-instructions">${escapeHTML(paper.instructions)}</p>` : ""}
+            </div>
+            <div class="qb-question-list">
+            ${questions.map(q => {
+                const subparts = Array.isArray(q.parts) ? q.parts : [];
+                return `<article class="panel qb-question">
+                    <div class="qb-question-top"><h3>Question ${q.question_number}${escapeHTML(q.part_label)}</h3>
+                    <span class="status-pill ${q.review_status === "needs_review" ? "off" : ""}">${q.review_status === "needs_review" ? "Needs review" : q.review_status === "reviewed" ? "Reviewed" : "Captured"}</span>
+                    <strong>${q.marks == null ? "" : escapeHTML(String(q.marks)) + " marks"}</strong></div>
+                    <p class="qb-prompt">${escapeHTML(q.prompt)}</p>
+                    ${q.math_latex ? `<div class="qb-math"><span>Mathematical form</span><code>${escapeHTML(q.math_latex)}</code></div>` : ""}
+                    ${subparts.length ? `<div class="qb-subparts">${subparts.map(part => `<div class="qb-subpart"><strong>${escapeHTML(part.label || "Part")}${part.marks == null ? "" : " · " + escapeHTML(String(part.marks)) + " marks"}</strong><p>${escapeHTML(part.prompt || "")}</p>${part.latex ? `<code>${escapeHTML(part.latex)}</code>` : ""}</div>`).join("")}</div>` : ""}
+                    ${q.topic ? `<div class="qb-topic"><span>${escapeHTML(q.topic)}</span>${q.subtopic ? " · " + escapeHTML(q.subtopic) : ""}</div>` : ""}
+                </article>`;
+            }).join("")}
+            </div>`;
+    } catch (error) {
+        console.error("Question Bank paper error:",error);
+        detail.innerHTML = `<div class="panel"><h3>Unable to open this paper</h3><p>${escapeHTML(error.message || "Please try again.")}</p></div>`;
+    }
 }
 
 /* =====================================
