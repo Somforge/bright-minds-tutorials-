@@ -237,7 +237,7 @@ async function load(){
  renderBank();setStatus(questions.length+" questions loaded from "+papers.length+" past papers.",false);
 }
 $("search").addEventListener("input",renderBank);$("topicFilter").addEventListener("change",renderBank);$("paperFilter").addEventListener("change",renderBank);$("onlyReviewed").addEventListener("change",renderBank);
-$("addVisible").addEventListener("click",()=>{filtered().forEach(q=>{if(!selected.some(x=>x.id===q.id))selected.push({...q,solution:""});});renderSelected();renderBank();});
+$("addVisible").addEventListener("click",()=>{filtered().forEach(q=>{if(!selected.some(x=>x.id===q.id))selected.push({...q,teaching:"",solution:""});});renderSelected();renderBank();});
 $("clearSelection").addEventListener("click",()=>{selected=[];renderSelected();renderBank();});
 $("generate").addEventListener("click",generate);$("print").addEventListener("click",()=>{if(generatedHtml)window.print();});
 $("saveDraft").addEventListener("click",saveDraft);$("loadDraft").addEventListener("click",loadDraft);
