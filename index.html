@@ -1467,7 +1467,7 @@ a {
 .qb-question-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .qb-question-top h3{font:800 16px "Manrope",sans-serif;color:var(--navy);margin-right:auto}
 .qb-question-top>strong{font-size:12px;color:var(--text)}
-.qb-prompt{font-size:14px;line-height:1.8;color:var(--text);white-space:pre-wrap}
+.qb-prompt-row{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-top:2px}.qb-prompt{font-size:14px;line-height:1.8;color:var(--text);white-space:pre-wrap;flex:1 1 auto;margin:0}.qb-marks{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;margin-left:18px}@media(max-width:600px){.qb-prompt-row{gap:12px;flex-wrap:wrap}.qb-marks{margin-left:0}}
 .qb-math{margin-top:12px;padding:11px 13px;background:#F4F7FA;border-radius:8px;display:grid;gap:6px}
 .qb-math span{font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.7px}
 .qb-math code,.qb-subpart code{font-size:13px;color:var(--navy);white-space:pre-wrap;overflow-wrap:anywhere}
@@ -2843,9 +2843,9 @@ async function openQuestionBankPaper(paperId) {
                 const subparts = Array.isArray(q.parts) ? q.parts : [];
                 return `<article class="panel qb-question">
                     <div class="qb-question-top"><h3>Question ${q.question_number}${escapeHTML(q.part_label)}</h3>
-                    <span class="status-pill ${q.review_status === "needs_review" ? "off" : ""}">${q.review_status === "needs_review" ? "Needs review" : q.review_status === "reviewed" ? "Reviewed" : "Captured"}</span>
-                    <strong>${q.marks == null ? "" : escapeHTML(String(q.marks)) + " marks"}</strong></div>
-                    <p class="qb-prompt">${escapeHTML(q.prompt)}</p>
+                    <span class="status-pill ${q.review_status === "needs_review" ? "off" : ""}">${q.review_status === "needs_review" ? "Needs review" : q.review_status === "reviewed" ? "Reviewed" : "Captured"}</span></div>
+                    <div class="qb-prompt-row"><p class="qb-prompt">${escapeHTML(q.prompt)}</p>
+                    ${q.marks == null ? "" : `<span class="qb-marks">(${escapeHTML(String(q.marks))} marks)</span>`}</div>
                     ${q.math_latex ? `<div class="qb-math"><span>Mathematical form</span><code>${escapeHTML(q.math_latex)}</code></div>` : ""}
                     ${subparts.length ? `<div class="qb-subparts">${subparts.map(part => `<div class="qb-subpart"><strong>${escapeHTML(part.label || "Part")}${part.marks == null ? "" : " · " + escapeHTML(String(part.marks)) + " marks"}</strong><p>${escapeHTML(part.prompt || "")}</p>${part.latex ? `<code>${escapeHTML(part.latex)}</code>` : ""}</div>`).join("")}</div>` : ""}
                     ${q.topic ? `<div class="qb-topic"><span>${escapeHTML(q.topic)}</span>${q.subtopic ? " · " + escapeHTML(q.subtopic) : ""}</div>` : ""}
