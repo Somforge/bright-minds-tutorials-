@@ -685,6 +685,9 @@ window.MathJax = {
         <button type="button" data-open-question-bank>
           <span class="nav-icon">▦</span>Question Bank &amp; Test Builder
         </button>
+        <button type="button" data-open-document-studio>
+          <span class="nav-icon">▤</span>Document Studio
+        </button>
 
         <button data-page="assessments">
           <span class="nav-icon">✓</span>Assessments & results
@@ -3242,6 +3245,12 @@ window.MathJax = {
           const questionBankButton = event.target.closest("[data-open-question-bank]");
           if (questionBankButton) {
             window.location.href = "./question-bank.html";
+            closeMobileMenu();
+            return;
+          }
+          const documentStudioButton = event.target.closest("[data-open-document-studio]");
+          if (documentStudioButton) {
+            window.location.href = "./document-studio.html";
             closeMobileMenu();
             return;
           }
