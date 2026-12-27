@@ -277,7 +277,7 @@ function paperPreview(){
  const total=selected.reduce((sum,q)=>sum+marks(q),0);
  return '<div class="print-header"><h1>BRIGHT MINDS TUTORIALS</h1><p>LEARN. UNDERSTAND. EXCEL.</p><h2 style="font:800 17px Manrope;color:#102A43;margin:13px 0 3px">'+esc(title)+'</h2><p>MATHEMATICS · MA110</p></div><div class="student-lines"><span>Name:</span><span>Student ID:</span></div><div class="student-lines"><span>Duration: '+duration+' minutes</span><span>Total marks: '+(Number.isInteger(total)?total:total.toFixed(1))+'</span></div>'+(instructions?'<div class="print-instructions"><strong>Instructions:</strong> '+esc(instructions)+'</div>':'')+selected.map((q,index)=>{
  const p=paperFor(q);
- return '<article class="print-question"><div class="print-question-head"><span>Question '+(index+1)+'</span><span>'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':'')+'</span></div><div class="print-question-prompt">'+esc(q.prompt)+'</div>'+(q.math_latex?'<div class="print-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+'</article>';
+ const parts=Array.isArray(q.parts)?q.parts:[];return '<article class="print-question"><div class="print-question-head"><span>Question '+(index+1)+'</span><span>'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':'')+'</span></div><div class="print-question-prompt">'+esc(q.prompt)+'</div>'+(q.math_latex?'<div class="print-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="print-math">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'</article>';
  }).join("");
 }
 function showPreview(){
