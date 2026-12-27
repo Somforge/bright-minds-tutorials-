@@ -161,14 +161,20 @@ function renderBank(){
  typeset($("questionResults"));
  $("questionResults").querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addQuestion(b.dataset.add)));
 }
-function addQuestion(id){const q=questions.find(x=>x.id===id);if(!q||selected.some(x=>x.id===id))return;selected.push({...q,teaching:"",solution:""});renderBank();renderSelected();}
+function addQuestion(id){const q=questions.find(x=>x.id===id);if(!q||selected.some(x=>x.id===id))return;selected.push({...q,teaching:"",solution:"",placement:"End of lesson practice"});renderBank();renderSelected();}
+function placementOptions(current){
+ const names=String(fieldText("lessonContent")||"").split("\n").map(x=>x.trim()).filter(x=>x.startsWith("## ")).map(x=>x.slice(3).trim());
+ const values=["End of lesson practice",...names];
+ return values.map(v=>'<option value="'+esc(v)+'" '+((current||"End of lesson practice")===v?"selected":"")+'>'+esc(v)+'</option>').join("");
+}
 function renderSelected(){
  $("selectedCount").textContent=selected.length+" question"+(selected.length===1?"":"s")+" selected";
  if(!selected.length){$("selectedList").innerHTML='<div class="preview-placeholder">Choose questions from the bank to begin.</div>';return;}
- $("selectedList").innerHTML=selected.map((q,i)=>'<article class="selected-item"><div class="selected-top"><strong>'+esc(label(q))+' · '+esc(q.topic||"Unclassified")+'</strong><div class="selected-controls"><button data-up="'+i+'" title="Move up" '+(i===0?"disabled":"")+'>↑</button><button data-down="'+i+'" title="Move down" '+(i===selected.length-1?"disabled":"")+'>↓</button><button data-remove="'+i+'" title="Remove">×</button></div></div><div class="selected-prompt">'+esc(q.prompt)+'</div>'+(q.math_latex?'<div class="q-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+'<div class="field"><label>TEACH THIS IDEA BEFORE THE QUESTION</label><textarea data-teaching="'+i+'" placeholder="Explain the concept in simple, friendly language. Connect it to the question.">'+esc(q.teaching||"")+'</textarea></div><div class="field"><label>WORKED SOLUTION (WILL PRINT IN RED)</label><textarea data-solution="'+i+'" placeholder="Show every step and explain why each step is taken.">'+esc(q.solution||"")+'</textarea></div></article>').join("");
+ $("selectedList").innerHTML=selected.map((q,i)=>'<article class="selected-item"><div class="selected-top"><strong>'+esc(label(q))+' · '+esc(q.topic||"Unclassified")+'</strong><div class="selected-controls"><button data-up="'+i+'" title="Move up" '+(i===0?"disabled":"")+'>↑</button><button data-down="'+i+'" title="Move down" '+(i===selected.length-1?"disabled":"")+'>↓</button><button data-remove="'+i+'" title="Remove">×</button></div></div><div class="selected-prompt">'+esc(q.prompt)+'</div>'+(q.math_latex?'<div class="q-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+'<div class="field"><label>INSERT AFTER LESSON SECTION</label><select data-placement="'+i+'">'+placementOptions(q.placement)+'</select><div class="helper">Choose the section where this question should test the idea just taught.</div></div><div class="field"><label>TEACH THIS IDEA BEFORE THE QUESTION</label><textarea data-teaching="'+i+'" placeholder="Explain the concept in simple, friendly language. Connect it to the question.">'+esc(q.teaching||"")+'</textarea></div><div class="field"><label>WORKED SOLUTION (WILL PRINT IN RED)</label><textarea data-solution="'+i+'" placeholder="Show every step and explain why each step is taken.">'+esc(q.solution||"")+'</textarea></div></article>').join("");
  $("selectedList").querySelectorAll("[data-up]").forEach(b=>b.addEventListener("click",()=>move(+b.dataset.up,-1)));
  $("selectedList").querySelectorAll("[data-down]").forEach(b=>b.addEventListener("click",()=>move(+b.dataset.down,1)));
  $("selectedList").querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{selected.splice(+b.dataset.remove,1);renderSelected();renderBank();}));
+ $("selectedList").querySelectorAll("[data-placement]").forEach(t=>t.addEventListener("change",()=>{selected[+t.dataset.placement].placement=t.value;}));
  $("selectedList").querySelectorAll("[data-teaching]").forEach(t=>t.addEventListener("input",()=>{selected[+t.dataset.teaching].teaching=t.value;}));
  $("selectedList").querySelectorAll("[data-solution]").forEach(t=>t.addEventListener("input",()=>{selected[+t.dataset.solution].solution=t.value;}));
  typeset($("selectedList"));
@@ -187,6 +193,28 @@ function lessonSections(v){
  });
  flush();return html;
 }
+
+function lessonWithQuestions(source){
+ const lines=String(source||"").split("\n"),sections=[];let current={title:"",lines:[]};
+ lines.forEach(line=>{const t=line.trim();if(t.startsWith("## ")){if(current.title||current.lines.length)sections.push(current);current={title:t.slice(3).trim(),lines:[]};}else current.lines.push(line);});
+ if(current.title||current.lines.length)sections.push(current);
+ let html="";
+ sections.forEach(section=>{
+  if(section.title)html+='<h2>'+esc(section.title)+'</h2>';
+  html+=lessonSections(section.lines.join("\n"));
+  const matches=selected.filter(q=>section.title&&q.placement===section.title);
+  if(matches.length)html+='<h3>Check your understanding</h3>'+matches.map(q=>lessonQuestion(q)).join("");
+ });
+ const end=selected.filter(q=>!q.placement||q.placement==="End of lesson practice"||!sections.some(sec=>sec.title===q.placement));
+ if(end.length)html+='<h2>End-of-part exam practice</h2>'+end.map(q=>lessonQuestion(q)).join("");
+ return html;
+}
+function lessonQuestion(q){
+ const p=paperOf(q),parts=Array.isArray(q.parts)?q.parts:[];
+ const partHtml=parts.length?'<ol type="i">'+parts.map(x=>'<li>'+esc(x.prompt||"")+'</li>').join("")+'</ol>':"";
+ return '<article class="doc-question"><div class="doc-qhead">'+esc(label(q))+' · '+esc(q.topic||"Exam practice")+' <span class="doc-marks">'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':"")+'</span></div><p>'+esc(q.prompt)+'</p>'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':"")+partHtml+(q.solution?'<div class="solution"><strong>Worked solution</strong><br>'+esc(q.solution).replace(/\n/g,"<br>")+'</div>':"")+'<div style="margin-top:8px;color:#829AB1;font-size:9px">Source: '+esc(p.title||"Question bank")+(p.exam_year?" · "+esc(p.exam_year):"")+'</div></article>';
+}
+
 function buildDocument(){
  if(!selected.length&&$("docType").value!=="lesson"){alert("Add questions for this document type first.");return "";}
  const title=fieldText("docTitle")||"MA110 Mathematics",subtitle=fieldText("docSubtitle"),part=fieldText("partNumber")||"Part 1",focus=fieldText("partFocus"),course=fieldText("courseLabel"),author=fieldText("preparedBy"),type=$("docType").value,font=Number($("fontSize").value)||14;
@@ -196,10 +224,10 @@ function buildDocument(){
  if(fieldText("introText"))body+='<h2>Introduction</h2>'+paragraphs(fieldText("introText"));
  if(fieldText("outcomes"))body+='<h2>Learning outcomes</h2>'+paragraphs(fieldText("outcomes"));
  if(fieldText("teachingNotes"))body+='<h2>Let us build the basics</h2>'+paragraphs(fieldText("teachingNotes"));
- if(fieldText("lessonContent"))body+=lessonSections(fieldText("lessonContent"));
- if(selected.length)body+='<h2>'+(type==="worksheet"?"Practice questions":type==="solutions"?"Exam questions and worked solutions":"Check your understanding: exam questions")+'</h2>';
+ if(fieldText("lessonContent"))body+=type==="lesson"?lessonWithQuestions(fieldText("lessonContent")):lessonSections(fieldText("lessonContent"));
+ if(selected.length&&type!=="lesson")body+='<h2>'+(type==="worksheet"?"Practice questions":type==="solutions"?"Exam questions and worked solutions":"Check your understanding: exam questions")+'</h2>';
  let topicNow="";
- selected.forEach(q=>{
+ (type==="lesson"?[]:selected).forEach(q=>{
   const topic=q.topic||"Unclassified";if(topic!==topicNow){body+='<h3 class="topic-heading">'+esc(topic)+'</h3>';topicNow=topic;}
   const p=paperOf(q),parts=Array.isArray(q.parts)?q.parts:[];
   const partHtml=parts.length?'<ol type="i">'+parts.map(x=>'<li>'+esc(x.prompt||"")+'</li>').join("")+'</ol>':"";
@@ -221,14 +249,14 @@ function generate(){
  $("documentPreview").style.setProperty("--doc-print-size",($("fontSize").value||12)+"pt");typeset($("documentPreview"));
 }
 function collectDraft(){
- return {fields:{docTitle:fieldText("docTitle"),docSubtitle:fieldText("docSubtitle"),docType:$("docType").value,fontSize:$("fontSize").value,courseLabel:fieldText("courseLabel"),preparedBy:fieldText("preparedBy"),introText:fieldText("introText"),outcomes:fieldText("outcomes"),teachingNotes:fieldText("teachingNotes"),lessonContent:fieldText("lessonContent"),motivation:fieldText("motivation"),sourceNote:fieldText("sourceNote")},partNumber:fieldText("partNumber"),partFocus:fieldText("partFocus"),questionIds:selected.map(q=>q.id),teachings:selected.map(q=>q.teaching||""),solutions:selected.map(q=>q.solution||""),logoUrl:logoData,assets:documentAssets};
+ return {fields:{docTitle:fieldText("docTitle"),docSubtitle:fieldText("docSubtitle"),docType:$("docType").value,fontSize:$("fontSize").value,courseLabel:fieldText("courseLabel"),preparedBy:fieldText("preparedBy"),introText:fieldText("introText"),outcomes:fieldText("outcomes"),teachingNotes:fieldText("teachingNotes"),lessonContent:fieldText("lessonContent"),motivation:fieldText("motivation"),sourceNote:fieldText("sourceNote")},partNumber:fieldText("partNumber"),partFocus:fieldText("partFocus"),questionIds:selected.map(q=>q.id),teachings:selected.map(q=>q.teaching||""),solutions:selected.map(q=>q.solution||""),placements:selected.map(q=>q.placement||"End of lesson practice"),logoUrl:logoData,assets:documentAssets};
 }
 function saveDraft(){
  const d=collectDraft();
  try{localStorage.setItem("brightMindsDocumentStudioDraft",JSON.stringify(d));$("draftStatus").textContent="Local backup saved on this device.";}catch(e){$("draftStatus").textContent="Browser storage is unavailable on this device.";}
 }
 function loadDraft(){
- try{const raw=localStorage.getItem("brightMindsDocumentStudioDraft");if(!raw){$("draftStatus").textContent="No saved work found on this device.";return;}const d=JSON.parse(raw);Object.entries(d.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});if($("partNumber"))$("partNumber").value=d.partNumber||"Part 1";if($("partFocus"))$("partFocus").value=d.partFocus||"";selected=(d.questionIds||[]).map((id,i)=>{const q=questions.find(x=>x.id===id);return q?{...q,teaching:(d.teachings||[])[i]||"",solution:(d.solutions||[])[i]||""}:null;}).filter(Boolean);renderSelected();renderBank();$("draftStatus").textContent="Local backup loaded.";}catch(e){$("draftStatus").textContent="Could not load saved work.";}
+ try{const raw=localStorage.getItem("brightMindsDocumentStudioDraft");if(!raw){$("draftStatus").textContent="No saved work found on this device.";return;}const d=JSON.parse(raw);Object.entries(d.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});if($("partNumber"))$("partNumber").value=d.partNumber||"Part 1";if($("partFocus"))$("partFocus").value=d.partFocus||"";selected=(d.questionIds||[]).map((id,i)=>{const q=questions.find(x=>x.id===id);return q?{...q,teaching:(d.teachings||[])[i]||"",solution:(d.solutions||[])[i]||"",placement:(d.placements||[])[i]||"End of lesson practice"}:null;}).filter(Boolean);renderSelected();renderBank();$("draftStatus").textContent="Local backup loaded.";}catch(e){$("draftStatus").textContent="Could not load saved work.";}
 }
 
 async function uploadDocumentImage(file,folder){
@@ -311,7 +339,7 @@ async function load(){
  await refreshCloudDrafts();
 }
 $("search").addEventListener("input",renderBank);$("topicFilter").addEventListener("change",renderBank);$("paperFilter").addEventListener("change",renderBank);$("onlyReviewed").addEventListener("change",renderBank);
-$("addVisible").addEventListener("click",()=>{filtered().forEach(q=>{if(!selected.some(x=>x.id===q.id))selected.push({...q,teaching:"",solution:""});});renderSelected();renderBank();});
+$("addVisible").addEventListener("click",()=>{filtered().forEach(q=>{if(!selected.some(x=>x.id===q.id))selected.push({...q,teaching:"",solution:"",placement:"End of lesson practice"});});renderSelected();renderBank();});
 $("clearSelection").addEventListener("click",()=>{selected=[];renderSelected();renderBank();});
 $("generate").addEventListener("click",generate);$("print").addEventListener("click",()=>{if(generatedHtml)window.print();});
 $("saveDraft").addEventListener("click",saveDraft);$("loadDraft").addEventListener("click",loadDraft);
