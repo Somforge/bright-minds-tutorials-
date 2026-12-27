@@ -134,7 +134,7 @@ const config=window.BRIGHT_MINDS_CONFIG||{};
 const $=id=>document.getElementById(id);
 let client=null, papers=[], questions=[], selected=[], currentTestId=null;
 const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-const cleanLatex=value=>String(value??"").replace(/\\\\/g,"\\");
+const cleanLatex=value=>String(value??"").replace(/\\\\(?=(?:left|right|frac|sqrt|text|quad|cap|cup|overline|ldots|star|cdot|mathcal|mathbb|in|ne|leq|geq|circ|alpha|beta|to|times|lim|pi|theta|infty|varnothing|emptyset|subseteq|subset|supseteq|supset|Rightarrow|land|lor|pm|begin|end|notin|det|lambda|partial|sum|prod|int|operatorname)\b|[{}])/g,"\\");
 const paperFor=q=>papers.find(p=>p.id===q.paper_id)||{};
 const marks=q=>q.marks===null||q.marks===undefined?0:Number(q.marks);
 const displayPart=q=>"Q"+q.question_number+(q.part_label&&q.part_label!=="—"?"("+q.part_label+")":"");
