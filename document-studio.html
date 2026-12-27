@@ -125,7 +125,7 @@ const $=id=>document.getElementById(id);
 const cfg=window.BRIGHT_MINDS_CONFIG||{};
 let db=null,papers=[],questions=[],selected=[],logoData="",generatedHtml="",currentUserId="",activeDraftId=null,documentAssets=[];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const cleanLatex=v=>String(v||"").replace(/\\\\/g,"\\");
+const cleanLatex=value=>String(value??"").replace(/\\\\(?=(?:left|right|frac|sqrt|text|quad|cap|cup|overline|ldots|star|cdot|mathcal|mathbb|in|ne|leq|geq|circ|alpha|beta|to|times|lim|pi|theta|infty|varnothing|emptyset|subseteq|subset|supseteq|supset|Rightarrow|land|lor|pm|begin|end|notin|det|lambda|partial|sum|prod|int|operatorname)\b|[{}])/g,"\\");
 const paperOf=q=>papers.find(p=>p.id===q.paper_id)||{};
 const label=q=>"Q"+q.question_number+(q.part_label&&q.part_label!=="—"?"("+q.part_label+")":"");
 function setStatus(message,isError){
