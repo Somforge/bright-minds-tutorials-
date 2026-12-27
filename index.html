@@ -2846,8 +2846,8 @@ async function openQuestionBankPaper(paperId) {
                     <span class="status-pill ${q.review_status === "needs_review" ? "off" : ""}">${q.review_status === "needs_review" ? "Needs review" : q.review_status === "reviewed" ? "Reviewed" : "Captured"}</span></div>
                     <div class="qb-prompt-row"><p class="qb-prompt">${escapeHTML(q.prompt)}</p>
                     ${q.marks == null ? "" : `<span class="qb-marks">(${escapeHTML(String(q.marks))} marks)</span>`}</div>
-                    ${q.math_latex ? `<div class="qb-math"><span>Mathematical form</span><div>\\[${escapeHTML(String(q.math_latex).replace(/\\\\\\\\/g,"\\\\").trim())}\\]</div></div>` : ""}
-                    ${subparts.length ? `<div class="qb-subparts">${subparts.map(part => `<div class="qb-subpart"><strong>${escapeHTML(part.label || "Part")}${part.marks == null ? "" : " · " + escapeHTML(String(part.marks)) + " marks"}</strong><p>${escapeHTML(part.prompt || "")}</p>${part.latex ? `<div class="qb-math qb-subpart-math">\\[${escapeHTML(String(part.latex).replace(/\\\\\\\\/g,"\\\\").trim())}\\]</div>` : ""}</div>`).join("")}</div>` : ""}
+                    ${q.math_latex ? `<div class="qb-math"><span>Mathematical form</span><div>\\[${escapeHTML(normaliseQuestionLatex(q.math_latex))}\\]</div></div>` : ""}
+                    ${subparts.length ? `<div class="qb-subparts">${subparts.map(part => `<div class="qb-subpart"><strong>${escapeHTML(part.label || "Part")}${part.marks == null ? "" : " · " + escapeHTML(String(part.marks)) + " marks"}</strong><p>${escapeHTML(part.prompt || "")}</p>${part.latex ? `<div class="qb-math qb-subpart-math">\\[${escapeHTML(normaliseQuestionLatex(part.latex))}\\]</div>` : ""}</div>`).join("")}</div>` : ""}
                     ${q.topic ? `<div class="qb-topic"><span>${escapeHTML(q.topic)}</span>${q.subtopic ? " · " + escapeHTML(q.subtopic) : ""}</div>` : ""}
                 </article>`;
             }).join("")}
@@ -2922,6 +2922,8 @@ function escapeHTML(value) {
     })[char]);
 
 }
+
+const normaliseQuestionLatex=value=>String(value??"").replace(/\\\\(?=(?:left|right|frac|sqrt|text|quad|cap|cup|overline|ldots|star|cdot|mathcal|mathbb|in|ne|leq|geq|circ|alpha|beta|to|times|lim|pi|theta|infty|varnothing|emptyset|subseteq|subset|supseteq|supset|Rightarrow|land|lor|pm|begin|end|notin|det|lambda|partial|sum|prod|int|operatorname)\b|[{}])/g,"\\").trim();
 
 /* =====================================
    LOGOUT
