@@ -303,7 +303,7 @@ async function loadCloudDraft(){
   const d=r.data.content||{};activeDraftId=r.data.id;
   Object.entries(d.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});
   $("partNumber").value=d.partNumber||r.data.part_label||"Part 1";$("partFocus").value=d.partFocus||"";
-  selected=(d.questionIds||[]).map((qid,i)=>{const q=questions.find(x=>x.id===qid);return q?{...q,teaching:(d.teachings||[])[i]||"",solution:(d.solutions||[])[i]||""}:null;}).filter(Boolean);
+  selected=(d.questionIds||[]).map((qid,i)=>{const q=questions.find(x=>x.id===qid);return q?{...q,teaching:(d.teachings||[])[i]||"",solution:(d.solutions||[])[i]||"",placement:(d.placements||[])[i]||"End of lesson practice"}:null;}).filter(Boolean);
   logoData=d.logoUrl||"";documentAssets=d.assets||r.data.assets||[];renderAssets();renderSelected();renderBank();$("draftStatus").textContent="Website draft opened. Generate a preview when ready.";
  }catch(e){$("draftStatus").textContent="Could not open website draft: "+e.message;}
 }
@@ -339,6 +339,7 @@ async function load(){
  await refreshCloudDrafts();
 }
 $("search").addEventListener("input",renderBank);$("topicFilter").addEventListener("change",renderBank);$("paperFilter").addEventListener("change",renderBank);$("onlyReviewed").addEventListener("change",renderBank);
+$("lessonContent").addEventListener("input",renderSelected);
 $("addVisible").addEventListener("click",()=>{filtered().forEach(q=>{if(!selected.some(x=>x.id===q.id))selected.push({...q,teaching:"",solution:"",placement:"End of lesson practice"});});renderSelected();renderBank();});
 $("clearSelection").addEventListener("click",()=>{selected=[];renderSelected();renderBank();});
 $("generate").addEventListener("click",generate);$("print").addEventListener("click",()=>{if(generatedHtml)window.print();});
