@@ -186,7 +186,7 @@ async function copyEquation(index,format){
  // destinations can preserve stacked fractions, roots, indices and symbols.
  const holder=document.createElement('div');
  holder.style.cssText='position:fixed;left:-10000px;top:0;background:#fff;color:#000;padding:8px';
- holder.innerHTML='\\\\['+esc(formula)+'\\\\]';
+ holder.innerHTML='\\['+esc(formula)+'\\]';
  document.body.appendChild(holder);
  try{
   if(window.MathJax?.typesetPromise)await window.MathJax.typesetPromise([holder]);
