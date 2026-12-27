@@ -94,7 +94,11 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 <div class="field"><label for="lessonContent">MAIN TEACHING CONTENT</label><textarea id="lessonContent" style="min-height:320px" placeholder="Teach the whole part in a logical order. Separate paragraphs with a blank line. Use ## for a main section heading and ### for a smaller heading.&#10;&#10;Example:&#10;## 1. What is a function?&#10;Explain the idea from the beginning...&#10;&#10;## 2. Inputs and outputs&#10;Build on the first idea...&#10;&#10;## 3. Domain&#10;Explain the meaning, rules, examples and common mistakes..."></textarea><div class="helper">Write complete teaching explanations, definitions, examples and links between ideas. Do not jump straight to exam techniques.</div></div>
 <div class="field"><label for="motivation">MOTIVATIONAL MESSAGE (OPTIONAL)</label><textarea id="motivation" placeholder="A short encouragement or study reminder for students."></textarea></div>
 <div class="field"><label for="sourceNote">SOURCE / REFERENCE NOTE (OPTIONAL)</label><input id="sourceNote" placeholder="e.g. MA110 past papers, 2018–2023"></div>
-<div class="actions"><button class="btn secondary" id="saveDraft">Save work on this device</button><button class="btn ghost" id="loadDraft">Load saved work</button></div><div class="status" id="draftStatus"></div>
+<div class="actions"><button class="btn secondary" id="saveDraft">Save local backup</button><button class="btn ghost" id="loadDraft">Load local backup</button></div>
+<div class="notice">Website drafts are saved to your Bright Minds account. This lets me prepare the lesson and save it here for you to review. Local backups remain on this device only.</div>
+<div class="actions"><button class="btn" id="saveCloudDraft">Save draft to website</button><button class="btn secondary" id="refreshCloudDrafts">Refresh saved drafts</button></div>
+<div class="field"><label for="savedDrafts">SAVED WEBSITE DRAFTS</label><select id="savedDrafts"><option value="">Select a saved draft</option></select></div>
+<div class="actions"><button class="btn ghost" id="loadCloudDraft">Open selected draft</button></div><div class="status" id="draftStatus"></div>
 </section>
 <section class="panel">
 <h2>3. Teach, then practise</h2>
@@ -118,7 +122,7 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 const COURSE_ID="36777cba-43e3-4a0b-b76d-9737c33d207e";
 const $=id=>document.getElementById(id);
 const cfg=window.BRIGHT_MINDS_CONFIG||{};
-let db=null,papers=[],questions=[],selected=[],logoData="",generatedHtml="";
+let db=null,papers=[],questions=[],selected=[],logoData="",generatedHtml="",currentUserId="",activeDraftId=null;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cleanLatex=v=>String(v||"").replace(/\\\\/g,"\\");
 const paperOf=q=>papers.find(p=>p.id===q.paper_id)||{};
@@ -214,13 +218,47 @@ function generate(){
  $("print").disabled=false;$("word").disabled=false;$("exportStatus").textContent="Preview generated. Review it before exporting.";
  $("documentPreview").style.setProperty("--doc-print-size",($("fontSize").value||12)+"pt");typeset($("documentPreview"));
 }
-function saveDraft(){
+function collectDraft(){
  const d={fields:{docTitle:fieldText("docTitle"),docSubtitle:fieldText("docSubtitle"),docType:$("docType").value,fontSize:$("fontSize").value,courseLabel:fieldText("courseLabel"),preparedBy:fieldText("preparedBy"),introText:fieldText("introText"),outcomes:fieldText("outcomes"),teachingNotes:fieldText("teachingNotes"),lessonContent:fieldText("lessonContent"),motivation:fieldText("motivation"),sourceNote:fieldText("sourceNote")},partNumber:fieldText("partNumber"),partFocus:fieldText("partFocus"),questionIds:selected.map(q=>q.id),teachings:selected.map(q=>q.teaching||""),solutions:selected.map(q=>q.solution||"")};
  try{localStorage.setItem("brightMindsDocumentStudioDraft",JSON.stringify(d));$("draftStatus").textContent="Saved on this browser/device. It has not been uploaded to the website.";}catch(e){$("draftStatus").textContent="Browser storage is unavailable on this device.";}
 }
 function loadDraft(){
- try{const raw=localStorage.getItem("brightMindsDocumentStudioDraft");if(!raw){$("draftStatus").textContent="No saved work found on this device.";return;}const d=JSON.parse(raw);Object.entries(d.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});if($("partNumber"))$("partNumber").value=d.partNumber||"Part 1";if($("partFocus"))$("partFocus").value=d.partFocus||"";selected=(d.questionIds||[]).map((id,i)=>{const q=questions.find(x=>x.id===id);return q?{...q,teaching:(d.teachings||[])[i]||"",solution:(d.solutions||[])[i]||""}:null;}).filter(Boolean);renderSelected();renderBank();$("draftStatus").textContent="Saved work loaded. Upload the logo again if it was used."; }catch(e){$("draftStatus").textContent="Could not load saved work.";}
+ try{const raw=localStorage.getItem("brightMindsDocumentStudioDraft");if(!raw){$("draftStatus").textContent="No saved work found on this device.";return;}const d=JSON.parse(raw);Object.entries(d.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});if($("partNumber"))$("partNumber").value=d.partNumber||"Part 1";if($("partFocus"))$("partFocus").value=d.partFocus||"";selected=(d.questionIds||[]).map((id,i)=>{const q=questions.find(x=>x.id===id);return q?{...q,teaching:(d.teachings||[])[i]||"",solution:(d.solutions||[])[i]||""}:null;}).filter(Boolean);renderSelected();renderBank();$("draftStatus").textContent="Local backup loaded."; }catch(e){$("draftStatus").textContent="Could not load saved work."; }
 }
+
+async function refreshCloudDrafts(){
+ if(!db)throw new Error("Administrator session is not ready.");
+ const r=await db.from("document_studio_drafts").select("id,title,topic,part_label,updated_at").order("updated_at",{ascending:false}).limit(50);
+ if(r.error)throw r.error;
+ const sel=$("savedDrafts"),previous=sel.value;sel.innerHTML='<option value="">Select a saved draft</option>';
+ (r.data||[]).forEach(d=>{const o=document.createElement("option");o.value=d.id;o.textContent=(d.title||"Untitled")+" · "+(d.topic||"No topic")+" · "+new Date(d.updated_at).toLocaleString();sel.appendChild(o);});
+ if(previous)sel.value=previous;
+ $("draftStatus").textContent=(r.data||[]).length+" website draft(s) available.";
+}
+async function saveCloudDraft(){
+ try{
+  if(!db||!currentUserId)throw new Error("Administrator session is not ready.");
+  const d=collectDraft(),payload={created_by:currentUserId,course_id:COURSE_ID,title:d.fields.docTitle||"MA110 Mathematics",topic:d.fields.docSubtitle||null,part_label:d.partNumber||null,document_type:d.fields.docType||"lesson",content:d,assets:[],status:"draft",updated_at:new Date().toISOString()};
+  let r;
+  if(activeDraftId)r=await db.from("document_studio_drafts").update(payload).eq("id",activeDraftId).select("id").single();
+  else r=await db.from("document_studio_drafts").insert(payload).select("id").single();
+  if(r.error)throw r.error;
+  activeDraftId=r.data.id;$("draftStatus").textContent="Draft saved to the Bright Minds website.";
+  await refreshCloudDrafts();$("savedDrafts").value=activeDraftId;
+ }catch(e){$("draftStatus").textContent="Website save failed: "+e.message;}
+}
+async function loadCloudDraft(){
+ try{
+  const id=$("savedDrafts").value;if(!id)throw new Error("Choose a saved draft first.");
+  const r=await db.from("document_studio_drafts").select("*").eq("id",id).single();if(r.error)throw r.error;
+  const d=r.data.content||{};activeDraftId=r.data.id;
+  Object.entries(d.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});
+  $("partNumber").value=d.partNumber||r.data.part_label||"Part 1";$("partFocus").value=d.partFocus||"";
+  selected=(d.questionIds||[]).map((qid,i)=>{const q=questions.find(x=>x.id===qid);return q?{...q,teaching:(d.teachings||[])[i]||"",solution:(d.solutions||[])[i]||""}:null;}).filter(Boolean);
+  renderSelected();renderBank();$("draftStatus").textContent="Website draft opened. Generate a preview when ready.";
+ }catch(e){$("draftStatus").textContent="Could not open website draft: "+e.message;}
+}
+
 async function load(){
  setStatus("Connecting to Bright Minds…",false);
  if(!cfg.SUPABASE_URL||!cfg.SUPABASE_KEY)throw new Error("The Supabase URL or public key is missing from supabase-config.js.");
@@ -232,6 +270,7 @@ async function load(){
  const sessionResult=await db.auth.getSession();if(sessionResult.error)throw sessionResult.error;
  const session=sessionResult.data&&sessionResult.data.session;
  if(!session)throw new Error("You are not signed in. Sign in to your Bright Minds administrator account, then reopen Document Studio.");
+ currentUserId=session.user.id;
  const profileResult=await db.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
  if(profileResult.error)throw new Error("Could not verify your administrator profile: "+profileResult.error.message);
  if(!profileResult.data||profileResult.data.role!=="admin")throw new Error("This page is restricted to administrator accounts. Sign in with an administrator account.");
@@ -248,12 +287,16 @@ async function load(){
  [...new Set(questions.map(q=>q.topic).filter(Boolean))].sort().forEach(t=>{const o=document.createElement("option");o.value=t;o.textContent=t;$("topicFilter").appendChild(o);});
  papers.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.title;$("paperFilter").appendChild(o);});
  renderBank();setStatus(questions.length+" questions loaded from "+papers.length+" past papers.",false);
+ await refreshCloudDrafts();
 }
 $("search").addEventListener("input",renderBank);$("topicFilter").addEventListener("change",renderBank);$("paperFilter").addEventListener("change",renderBank);$("onlyReviewed").addEventListener("change",renderBank);
 $("addVisible").addEventListener("click",()=>{filtered().forEach(q=>{if(!selected.some(x=>x.id===q.id))selected.push({...q,teaching:"",solution:""});});renderSelected();renderBank();});
 $("clearSelection").addEventListener("click",()=>{selected=[];renderSelected();renderBank();});
 $("generate").addEventListener("click",generate);$("print").addEventListener("click",()=>{if(generatedHtml)window.print();});
 $("saveDraft").addEventListener("click",saveDraft);$("loadDraft").addEventListener("click",loadDraft);
+$("saveCloudDraft").addEventListener("click",saveCloudDraft);
+$("refreshCloudDrafts").addEventListener("click",()=>refreshCloudDrafts().catch(e=>$("draftStatus").textContent="Could not refresh drafts: "+e.message));
+$("loadCloudDraft").addEventListener("click",loadCloudDraft);
 $("word").addEventListener("click",async()=>{
  if(!generatedHtml)return;const preview=$("documentPreview");
  try{if(window.MathJax&&window.MathJax.startup&&window.MathJax.startup.promise)await window.MathJax.startup.promise;if(window.MathJax&&window.MathJax.typesetPromise)await window.MathJax.typesetPromise([preview]);}catch(e){}
