@@ -87,7 +87,8 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 <div class="field"><label for="courseLabel">COURSE / CLASS</label><input id="courseLabel" value="MA110 · Mathematics"></div>
 <div class="field"><label for="preparedBy">PREPARED BY</label><input id="preparedBy" value="Bright Minds Tutorials"></div>
 </div>
-<div class="field"><label for="logoUpload">UPLOAD YOUR BRIGHT MINDS LOGO (OPTIONAL)</label><input type="file" id="logoUpload" accept="image/png,image/jpeg,image/webp"><div class="helper">The logo is used in this document only. It is not uploaded to the website.</div></div>
+<div class="field"><label for="logoUpload">BRIGHT MINDS LOGO</label><input type="file" id="logoUpload" accept="image/png,image/jpeg,image/webp"><div class="helper">Stored with this document draft and reused when reopened.</div></div>
+<div class="field"><label for="imageUploads">QUOTE IMAGES / DIAGRAMS / ILLUSTRATIONS</label><input type="file" id="imageUploads" accept="image/png,image/jpeg,image/webp" multiple><div class="helper">Upload quote cards, diagrams or illustrations to include in the teaching resource.</div><div id="assetList" class="helper">No images uploaded.</div></div>
 <div class="field"><label for="introText">INTRODUCTION / LESSON OVERVIEW</label><textarea id="introText" placeholder="Briefly introduce the lesson and explain what students will learn."></textarea></div>
 <div class="field"><label for="outcomes">LEARNING OUTCOMES</label><textarea id="outcomes" placeholder="At the end of this lesson, students should be able to…"></textarea></div>
 <div class="field"><label for="teachingNotes">FOUNDATION: START TEACHING THE TOPIC</label><textarea id="teachingNotes" style="min-height:150px" placeholder="Start from the basics. Assume the student is new to this topic. Explain the key ideas in simple English."></textarea><div class="helper">This is the beginning of the actual lesson, not an explanation of an exam question.</div></div>
@@ -122,7 +123,7 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 const COURSE_ID="36777cba-43e3-4a0b-b76d-9737c33d207e";
 const $=id=>document.getElementById(id);
 const cfg=window.BRIGHT_MINDS_CONFIG||{};
-let db=null,papers=[],questions=[],selected=[],logoData="",generatedHtml="",currentUserId="",activeDraftId=null;
+let db=null,papers=[],questions=[],selected=[],logoData="",generatedHtml="",currentUserId="",activeDraftId=null,documentAssets=[];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cleanLatex=v=>String(v||"").replace(/\\\\/g,"\\");
 const paperOf=q=>papers.find(p=>p.id===q.paper_id)||{};
@@ -205,6 +206,7 @@ function buildDocument(){
   if(q.teaching&&type!=="lesson")body+='<h3>Question guidance</h3>'+paragraphs(q.teaching);
   body+='<article class="doc-question"><div class="doc-qhead">'+esc(label(q))+' <span class="doc-marks">'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':"")+'</span></div><p>'+esc(q.prompt)+'</p>'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':"")+partHtml+(showSolutions&&q.solution?'<div class="solution"><strong>Worked solution</strong><br>'+esc(q.solution).replace(/\n/g,"<br>")+'</div>':"")+'<div style="margin-top:8px;color:#829AB1;font-size:9px">Source: '+esc(p.title||"Question bank")+(p.exam_year?" · "+esc(p.exam_year):"")+'</div></article>';
  });
+ if(documentAssets.length)body+='<h2>Visual resources</h2>'+documentAssets.map(a=>'<figure style="margin:22px auto;text-align:center;page-break-inside:avoid"><img src="'+esc(a.url)+'" alt="'+esc(a.caption||a.name||"Learning illustration")+'" style="max-width:100%;max-height:520px;object-fit:contain"><figcaption style="font-size:10pt;color:#627D98;margin-top:6px">'+esc(a.caption||"")+'</figcaption></figure>').join("");
  if(fieldText("motivation"))body+='<div class="motivation">'+esc(fieldText("motivation")).replace(/\n/g,"<br>")+'</div>';
  if(fieldText("sourceNote"))body+='<h2>References</h2><p>'+esc(fieldText("sourceNote"))+'</p>';
  const brand=logoData?'<img src="'+logoData+'" alt="Bright Minds logo">':'<div class="cover-mark">B</div><div>Bright <span style="color:#00B8A9">Minds</span><div style="font:500 9px Arial;color:#627D98;letter-spacing:1px">LEARN. UNDERSTAND. EXCEL.</div></div>';
@@ -219,7 +221,7 @@ function generate(){
  $("documentPreview").style.setProperty("--doc-print-size",($("fontSize").value||12)+"pt");typeset($("documentPreview"));
 }
 function collectDraft(){
- return {fields:{docTitle:fieldText("docTitle"),docSubtitle:fieldText("docSubtitle"),docType:$("docType").value,fontSize:$("fontSize").value,courseLabel:fieldText("courseLabel"),preparedBy:fieldText("preparedBy"),introText:fieldText("introText"),outcomes:fieldText("outcomes"),teachingNotes:fieldText("teachingNotes"),lessonContent:fieldText("lessonContent"),motivation:fieldText("motivation"),sourceNote:fieldText("sourceNote")},partNumber:fieldText("partNumber"),partFocus:fieldText("partFocus"),questionIds:selected.map(q=>q.id),teachings:selected.map(q=>q.teaching||""),solutions:selected.map(q=>q.solution||"")};
+ return {fields:{docTitle:fieldText("docTitle"),docSubtitle:fieldText("docSubtitle"),docType:$("docType").value,fontSize:$("fontSize").value,courseLabel:fieldText("courseLabel"),preparedBy:fieldText("preparedBy"),introText:fieldText("introText"),outcomes:fieldText("outcomes"),teachingNotes:fieldText("teachingNotes"),lessonContent:fieldText("lessonContent"),motivation:fieldText("motivation"),sourceNote:fieldText("sourceNote")},partNumber:fieldText("partNumber"),partFocus:fieldText("partFocus"),questionIds:selected.map(q=>q.id),teachings:selected.map(q=>q.teaching||""),solutions:selected.map(q=>q.solution||""),logoUrl:logoData,assets:documentAssets};
 }
 function saveDraft(){
  const d=collectDraft();
@@ -228,6 +230,23 @@ function saveDraft(){
 function loadDraft(){
  try{const raw=localStorage.getItem("brightMindsDocumentStudioDraft");if(!raw){$("draftStatus").textContent="No saved work found on this device.";return;}const d=JSON.parse(raw);Object.entries(d.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});if($("partNumber"))$("partNumber").value=d.partNumber||"Part 1";if($("partFocus"))$("partFocus").value=d.partFocus||"";selected=(d.questionIds||[]).map((id,i)=>{const q=questions.find(x=>x.id===id);return q?{...q,teaching:(d.teachings||[])[i]||"",solution:(d.solutions||[])[i]||""}:null;}).filter(Boolean);renderSelected();renderBank();$("draftStatus").textContent="Local backup loaded.";}catch(e){$("draftStatus").textContent="Could not load saved work.";}
 }
+
+async function uploadDocumentImage(file,folder){
+ if(!db||!currentUserId)throw new Error("Sign in before uploading images.");
+ if(!["image/png","image/jpeg","image/webp"].includes(file.type))throw new Error("Use PNG, JPG or WEBP images.");
+ if(file.size>5*1024*1024)throw new Error("Each image must be smaller than 5 MB.");
+ const safe=file.name.replace(/[^a-z0-9._-]+/gi,"-");
+ const path=currentUserId+"/"+folder+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safe;
+ const result=await db.storage.from("bright-minds-document-assets").upload(path,file,{upsert:false,contentType:file.type});
+ if(result.error)throw result.error;
+ return db.storage.from("bright-minds-document-assets").getPublicUrl(path).data.publicUrl;
+}
+function renderAssets(){
+ const el=$("assetList");if(!el)return;
+ el.innerHTML=documentAssets.length?documentAssets.map((a,i)=>'<div style="display:flex;align-items:center;gap:8px;margin-top:7px"><img src="'+esc(a.url)+'" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:6px"><span>'+esc(a.caption||a.name||"Uploaded image")+'</span><button type="button" class="btn red" data-asset-remove="'+i+'" style="padding:5px 8px">Remove</button></div>').join(""):"No images uploaded.";
+ el.querySelectorAll("[data-asset-remove]").forEach(b=>b.addEventListener("click",()=>{documentAssets.splice(+b.dataset.assetRemove,1);renderAssets();}));
+}
+
 async function refreshCloudDrafts(){
  if(!db)throw new Error("Administrator session is not ready.");
  const r=await db.from("document_studio_drafts").select("id,title,topic,part_label,updated_at").order("updated_at",{ascending:false}).limit(50);
@@ -240,7 +259,7 @@ async function refreshCloudDrafts(){
 async function saveCloudDraft(){
  try{
   if(!db||!currentUserId)throw new Error("Administrator session is not ready.");
-  const d=collectDraft(),payload={created_by:currentUserId,course_id:COURSE_ID,title:d.fields.docTitle||"MA110 Mathematics",topic:d.fields.docSubtitle||null,part_label:d.partNumber||null,document_type:d.fields.docType||"lesson",content:d,assets:[],status:"draft",updated_at:new Date().toISOString()};
+  const d=collectDraft(),payload={created_by:currentUserId,course_id:COURSE_ID,title:d.fields.docTitle||"MA110 Mathematics",topic:d.fields.docSubtitle||null,part_label:d.partNumber||null,document_type:d.fields.docType||"lesson",content:d,assets:documentAssets,status:"draft",updated_at:new Date().toISOString()};
   let r;
   if(activeDraftId)r=await db.from("document_studio_drafts").update(payload).eq("id",activeDraftId).select("id").single();
   else r=await db.from("document_studio_drafts").insert(payload).select("id").single();
@@ -257,7 +276,7 @@ async function loadCloudDraft(){
   Object.entries(d.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});
   $("partNumber").value=d.partNumber||r.data.part_label||"Part 1";$("partFocus").value=d.partFocus||"";
   selected=(d.questionIds||[]).map((qid,i)=>{const q=questions.find(x=>x.id===qid);return q?{...q,teaching:(d.teachings||[])[i]||"",solution:(d.solutions||[])[i]||""}:null;}).filter(Boolean);
-  renderSelected();renderBank();$("draftStatus").textContent="Website draft opened. Generate a preview when ready.";
+  logoData=d.logoUrl||"";documentAssets=d.assets||r.data.assets||[];renderAssets();renderSelected();renderBank();$("draftStatus").textContent="Website draft opened. Generate a preview when ready.";
  }catch(e){$("draftStatus").textContent="Could not open website draft: "+e.message;}
 }
 
@@ -308,7 +327,8 @@ $("word").addEventListener("click",async()=>{
  const blob=new Blob(["\\ufeff",doc],{type:"application/msword"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=(fieldText("docTitle")||"Bright-Minds-document").replace(/[^a-z0-9-_]+/gi,"-")+".doc";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
  $("exportStatus").textContent="Word-compatible document downloaded. Open it in Word and save as .docx if required.";
 });
-$("logoUpload").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file){logoData="";return;}if(file.size>2*1024*1024){alert("Please use a logo smaller than 2 MB.");e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{logoData=String(reader.result||"");$("exportStatus").textContent="Logo loaded for this document."};reader.readAsDataURL(file);});
+$("logoUpload").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];if(!file){logoData="";return;}try{$("exportStatus").textContent="Uploading logo…";logoData=await uploadDocumentImage(file,"logos");$("exportStatus").textContent="Logo uploaded and linked to this document.";}catch(err){$("exportStatus").textContent="Logo upload failed: "+err.message;}});
+$("imageUploads").addEventListener("change",async e=>{const files=[...(e.target.files||[])];if(!files.length)return;$("exportStatus").textContent="Uploading images…";for(const file of files){try{const url=await uploadDocumentImage(file,"lesson-images");documentAssets.push({url,name:file.name,caption:file.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ")});}catch(err){$("exportStatus").textContent="Upload stopped: "+err.message;break;}}renderAssets();if(documentAssets.length)$("exportStatus").textContent="Images uploaded. Save the website draft to retain them.";e.target.value="";});
 renderSelected();load().catch(e=>showError(e.message||String(e)));
 })();
 </script>
