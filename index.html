@@ -17,8 +17,8 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 
-<script>window.MathJax={tex:{inlineMath:[['\\\\(','\\\\)'],['
-
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]'],['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
 <script src="./supabase-config.js?v=20261121-1"></script>
 
@@ -2852,8 +2852,8 @@ async function openQuestionBankPaper(paperId) {
                 </article>`;
             }).join("")}
             </div>`;
+        if(window.MathJax?.typesetPromise){await window.MathJax.startup.promise;await window.MathJax.typesetPromise([detail]);}
     } catch (error) {
-        if (window.MathJax?.typesetPromise) { await window.MathJax.startup.promise; await window.MathJax.typesetPromise([detail]); }
         console.error("Question Bank paper error:",error);
         detail.innerHTML = `<div class="panel"><h3>Unable to open this paper</h3><p>${escapeHTML(error.message || "Please try again.")}</p></div>`;
     }
