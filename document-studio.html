@@ -90,7 +90,8 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 <div class="field"><label for="logoUpload">UPLOAD YOUR BRIGHT MINDS LOGO (OPTIONAL)</label><input type="file" id="logoUpload" accept="image/png,image/jpeg,image/webp"><div class="helper">The logo is used in this document only. It is not uploaded to the website.</div></div>
 <div class="field"><label for="introText">INTRODUCTION / LESSON OVERVIEW</label><textarea id="introText" placeholder="Briefly introduce the lesson and explain what students will learn."></textarea></div>
 <div class="field"><label for="outcomes">LEARNING OUTCOMES</label><textarea id="outcomes" placeholder="At the end of this lesson, students should be able to…"></textarea></div>
-<div class="field"><label for="teachingNotes">OPENING TEACHING EXPLANATION</label><textarea id="teachingNotes" style="min-height:150px" placeholder="Talk directly to the student. Explain the first idea in simple English, with a small example if useful."></textarea><div class="helper">Keep paragraphs short. Explain new words. Do not skip steps that a beginner may not know.</div></div>
+<div class="field"><label for="teachingNotes">FOUNDATION: START TEACHING THE TOPIC</label><textarea id="teachingNotes" style="min-height:150px" placeholder="Start from the basics. Assume the student is new to this topic. Explain the key ideas in simple English."></textarea><div class="helper">This is the beginning of the actual lesson, not an explanation of an exam question.</div></div>
+<div class="field"><label for="lessonContent">MAIN TEACHING CONTENT</label><textarea id="lessonContent" style="min-height:320px" placeholder="Teach the whole part in a logical order. Separate paragraphs with a blank line. Use ## for a main section heading and ### for a smaller heading.&#10;&#10;Example:&#10;## 1. What is a function?&#10;Explain the idea from the beginning...&#10;&#10;## 2. Inputs and outputs&#10;Build on the first idea...&#10;&#10;## 3. Domain&#10;Explain the meaning, rules, examples and common mistakes..."></textarea><div class="helper">Write complete teaching explanations, definitions, examples and links between ideas. Do not jump straight to exam techniques.</div></div>
 <div class="field"><label for="motivation">MOTIVATIONAL MESSAGE (OPTIONAL)</label><textarea id="motivation" placeholder="A short encouragement or study reminder for students."></textarea></div>
 <div class="field"><label for="sourceNote">SOURCE / REFERENCE NOTE (OPTIONAL)</label><input id="sourceNote" placeholder="e.g. MA110 past papers, 2018–2023"></div>
 <div class="actions"><button class="btn secondary" id="saveDraft">Save work on this device</button><button class="btn ghost" id="loadDraft">Load saved work</button></div><div class="status" id="draftStatus"></div>
@@ -170,22 +171,34 @@ function renderSelected(){
 function move(i,d){const j=i+d;if(j<0||j>=selected.length)return;[selected[i],selected[j]]=[selected[j],selected[i]];renderSelected();}
 function fieldText(id){return $(id).value.trim();}
 function paragraphs(v){return String(v||"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>'<p>'+esc(x).replace(/\n/g,"<br>")+'</p>').join("");}
+function lessonSections(v){
+ let html="",buffer=[];
+ const flush=()=>{if(buffer.length){html+=paragraphs(buffer.join("\n\n"));buffer=[];}};
+ String(v||"").split("\n").forEach(line=>{
+  const t=line.trim();
+  if(t.startsWith("## ")){flush();html+='<h2>'+esc(t.slice(3))+'</h2>';}
+  else if(t.startsWith("### ")){flush();html+='<h3>'+esc(t.slice(4))+'</h3>';}
+  else buffer.push(line);
+ });
+ flush();return html;
+}
 function buildDocument(){
- if(!selected.length){alert("Add at least one question first.");return "";}
+ if(!selected.length&&$("docType").value!=="lesson"){alert("Add questions for this document type first.");return "";}
  const title=fieldText("docTitle")||"MA110 Mathematics",subtitle=fieldText("docSubtitle"),part=fieldText("partNumber")||"Part 1",focus=fieldText("partFocus"),course=fieldText("courseLabel"),author=fieldText("preparedBy"),type=$("docType").value,font=Number($("fontSize").value)||14;
  const typeLabel={lesson:"Lesson notes and practice",worksheet:"Practice worksheet",solutions:"Worked solutions",revision:"Revision pack"}[type];
  const showSolutions=type==="solutions"||type==="lesson"||type==="revision";
  const topics=[...new Set(selected.map(q=>q.topic||"Unclassified"))];let body="";
  if(fieldText("introText"))body+='<h2>Introduction</h2>'+paragraphs(fieldText("introText"));
  if(fieldText("outcomes"))body+='<h2>Learning outcomes</h2>'+paragraphs(fieldText("outcomes"));
- if(fieldText("teachingNotes"))body+='<h2>Let us learn</h2>'+paragraphs(fieldText("teachingNotes"));
- body+='<h2>'+(type==="worksheet"?"Let us practise":type==="solutions"?"Exam questions and worked solutions":"Let us apply what we have learnt")+'</h2>';
+ if(fieldText("teachingNotes"))body+='<h2>Let us build the basics</h2>'+paragraphs(fieldText("teachingNotes"));
+ if(fieldText("lessonContent"))body+=lessonSections(fieldText("lessonContent"));
+ if(selected.length)body+='<h2>'+(type==="worksheet"?"Practice questions":type==="solutions"?"Exam questions and worked solutions":"Check your understanding: exam questions")+'</h2>';
  let topicNow="";
  selected.forEach(q=>{
   const topic=q.topic||"Unclassified";if(topic!==topicNow){body+='<h3 class="topic-heading">'+esc(topic)+'</h3>';topicNow=topic;}
   const p=paperOf(q),parts=Array.isArray(q.parts)?q.parts:[];
   const partHtml=parts.length?'<ol type="i">'+parts.map(x=>'<li>'+esc(x.prompt||"")+'</li>').join("")+'</ol>':"";
-  if(q.teaching)body+='<h3>Before you try this question</h3>'+paragraphs(q.teaching);
+  if(q.teaching&&type!=="lesson")body+='<h3>Question guidance</h3>'+paragraphs(q.teaching);
   body+='<article class="doc-question"><div class="doc-qhead">'+esc(label(q))+' <span class="doc-marks">'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':"")+'</span></div><p>'+esc(q.prompt)+'</p>'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':"")+partHtml+(showSolutions&&q.solution?'<div class="solution"><strong>Worked solution</strong><br>'+esc(q.solution).replace(/\n/g,"<br>")+'</div>':"")+'<div style="margin-top:8px;color:#829AB1;font-size:9px">Source: '+esc(p.title||"Question bank")+(p.exam_year?" · "+esc(p.exam_year):"")+'</div></article>';
  });
  if(fieldText("motivation"))body+='<div class="motivation">'+esc(fieldText("motivation")).replace(/\n/g,"<br>")+'</div>';
@@ -202,7 +215,7 @@ function generate(){
  $("documentPreview").style.setProperty("--doc-print-size",($("fontSize").value||12)+"pt");typeset($("documentPreview"));
 }
 function saveDraft(){
- const d={fields:{docTitle:fieldText("docTitle"),docSubtitle:fieldText("docSubtitle"),docType:$("docType").value,fontSize:$("fontSize").value,courseLabel:fieldText("courseLabel"),preparedBy:fieldText("preparedBy"),introText:fieldText("introText"),outcomes:fieldText("outcomes"),teachingNotes:fieldText("teachingNotes"),motivation:fieldText("motivation"),sourceNote:fieldText("sourceNote")},partNumber:fieldText("partNumber"),partFocus:fieldText("partFocus"),questionIds:selected.map(q=>q.id),teachings:selected.map(q=>q.teaching||""),solutions:selected.map(q=>q.solution||"")};
+ const d={fields:{docTitle:fieldText("docTitle"),docSubtitle:fieldText("docSubtitle"),docType:$("docType").value,fontSize:$("fontSize").value,courseLabel:fieldText("courseLabel"),preparedBy:fieldText("preparedBy"),introText:fieldText("introText"),outcomes:fieldText("outcomes"),teachingNotes:fieldText("teachingNotes"),lessonContent:fieldText("lessonContent"),motivation:fieldText("motivation"),sourceNote:fieldText("sourceNote")},partNumber:fieldText("partNumber"),partFocus:fieldText("partFocus"),questionIds:selected.map(q=>q.id),teachings:selected.map(q=>q.teaching||""),solutions:selected.map(q=>q.solution||"")};
  try{localStorage.setItem("brightMindsDocumentStudioDraft",JSON.stringify(d));$("draftStatus").textContent="Saved on this browser/device. It has not been uploaded to the website.";}catch(e){$("draftStatus").textContent="Browser storage is unavailable on this device.";}
 }
 function loadDraft(){
