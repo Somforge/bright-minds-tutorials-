@@ -138,7 +138,7 @@ const cleanLatex=value=>String(value??"").replace(/\\\\/g,"\\");
 const paperFor=q=>papers.find(p=>p.id===q.paper_id)||{};
 const marks=q=>q.marks===null||q.marks===undefined?0:Number(q.marks);
 const displayPart=q=>"Q"+q.question_number+(q.part_label&&q.part_label!=="—"?"("+q.part_label+")":"");
-function typeset(node){if(!node||!window.MathJax?.typesetPromise)return;window.MathJax.startup.promise.then(()=>{MathJax.typesetClear([node]);return MathJax.typesetPromise([node]);}).catch(()=>{});}
+async function typeset(node){if(!node||!window.MathJax?.typesetPromise)return;try{if(window.MathJax.startup?.promise)await window.MathJax.startup.promise;MathJax.typesetClear([node]);await MathJax.typesetPromise([node]);}catch(error){console.warn("Math rendering failed:",error)}}
 function showError(message){$("questionList").innerHTML='<div class="empty">'+esc(message)+'</div>';}
 function setTab(name){
  ["bank","builder","analytics"].forEach(tab=>$(tab+"Tab").classList.toggle("hidden",tab!==name));
@@ -323,7 +323,7 @@ $("loadTestBtn").addEventListener("click",loadTestDraft);
 $("deleteTestBtn").addEventListener("click",deleteTestDraft);
 $("savedTestSelect").addEventListener("change",()=>{$("deleteTestBtn").disabled=!$("savedTestSelect").value;});
 $("previewBtn").addEventListener("click",showPreview);
-$("printBtn").addEventListener("click",()=>{if(!selected.length)return;if(!$("printSheet").innerHTML)showPreview();setTimeout(()=>window.print(),250);});
+$("printBtn").addEventListener("click",async()=>{if(!selected.length)return;if(!$("printSheet").innerHTML)showPreview();await typeset($("printSheet"));window.print();});
 $("closePreviewBtn").addEventListener("click",()=>$("previewPanel").classList.add("hidden"));
 async function init(){
  try{if(!window.supabase||!window.supabase.createClient){await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";s.onload=resolve;s.onerror=()=>reject(new Error("Supabase could not load. Check your internet connection."));document.head.appendChild(s);});}
