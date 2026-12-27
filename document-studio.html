@@ -136,13 +136,13 @@ function showError(message){
  $("questionResults").innerHTML='<div style="padding:16px;border:1px solid #F3B7B3;border-radius:10px;background:#FFF5F4;color:#8D2821;line-height:1.6"><strong>There was a problem loading your questions.</strong><p style="margin:7px 0">'+esc(message)+'</p><button class="btn secondary" id="retryLoad">Try again</button> <a href="./login.html" style="font-size:12px;font-weight:700">Sign in</a></div>';
  $("retryLoad").addEventListener("click",()=>{setStatus("Connecting to Bright Minds…",false);$("questionResults").innerHTML='<div class="preview-placeholder">Loading your saved questions…</div>';load().catch(e=>showError(e.message||String(e)));});
 }
-function typeset(el){
- if(!el)return;
- if(window.MathJax&&window.MathJax.startup&&window.MathJax.startup.promise){
-  window.MathJax.startup.promise.then(()=>{window.MathJax.typesetClear([el]);return window.MathJax.typesetPromise([el]);}).catch(()=>{});
- }else if(window.MathJax&&window.MathJax.typesetPromise){
-  window.MathJax.typesetClear([el]);window.MathJax.typesetPromise([el]).catch(()=>{});
- }
+async function typeset(el){
+ if(!el||!window.MathJax?.typesetPromise)return;
+ try{
+  if(window.MathJax.startup?.promise)await window.MathJax.startup.promise;
+  window.MathJax.typesetClear([el]);
+  await window.MathJax.typesetPromise([el]);
+ }catch(error){console.warn("Mathematics rendering could not complete:",error)}
 }
 function filtered(){
  const term=$("search").value.trim().toLowerCase(),topic=$("topicFilter").value,paper=$("paperFilter").value,reviewedOnly=$("onlyReviewed").checked;
@@ -342,7 +342,7 @@ $("search").addEventListener("input",renderBank);$("topicFilter").addEventListen
 $("lessonContent").addEventListener("input",renderSelected);
 $("addVisible").addEventListener("click",()=>{filtered().forEach(q=>{if(!selected.some(x=>x.id===q.id))selected.push({...q,teaching:"",solution:"",placement:"End of lesson practice"});});renderSelected();renderBank();});
 $("clearSelection").addEventListener("click",()=>{selected=[];renderSelected();renderBank();});
-$("generate").addEventListener("click",generate);$("print").addEventListener("click",()=>{if(generatedHtml)window.print();});
+$("generate").addEventListener("click",generate);$("print").addEventListener("click",async()=>{if(!generatedHtml)return;await typeset($("documentPreview"));window.print();});
 $("saveDraft").addEventListener("click",saveDraft);$("loadDraft").addEventListener("click",loadDraft);
 $("saveCloudDraft").addEventListener("click",saveCloudDraft);
 $("refreshCloudDrafts").addEventListener("click",()=>refreshCloudDrafts().catch(e=>$("draftStatus").textContent="Could not refresh drafts: "+e.message));
