@@ -211,7 +211,7 @@ function lessonWithQuestions(source){
 }
 function lessonQuestion(q){
  const p=paperOf(q),parts=Array.isArray(q.parts)?q.parts:[];
- const partHtml=parts.length?'<ol type="i">'+parts.map(x=>'<li>'+esc(x.prompt||"")+'</li>').join("")+'</ol>':"";
+ const partHtml=parts.length?'<ol type="i">'+parts.map(x=>'<li>'+esc(x.prompt||"")+(x.latex?'<div class="math-block">\\\\['+esc(cleanLatex(x.latex))+'\\\\]</div>':"")+'</li>').join("")+'</ol>':"";
  return '<article class="doc-question"><div class="doc-qhead">'+esc(label(q))+' · '+esc(q.topic||"Exam practice")+' <span class="doc-marks">'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':"")+'</span></div><p>'+esc(q.prompt)+'</p>'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':"")+partHtml+(q.solution?'<div class="solution"><strong>Worked solution</strong><br>'+esc(q.solution).replace(/\n/g,"<br>")+'</div>':"")+'<div style="margin-top:8px;color:#829AB1;font-size:9px">Source: '+esc(p.title||"Question bank")+(p.exam_year?" · "+esc(p.exam_year):"")+'</div></article>';
 }
 
