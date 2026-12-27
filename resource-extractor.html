@@ -189,8 +189,11 @@ async function copyEquation(index,format){
  holder.innerHTML='\\['+esc(formula)+'\\]';
  document.body.appendChild(holder);
  try{
+  if(window.MathJax?.startup?.promise)await window.MathJax.startup.promise;
   if(window.MathJax?.typesetPromise)await window.MathJax.typesetPromise([holder]);
-  const html=holder.innerHTML;
+  let mathCss="";
+  try{const sheet=window.MathJax?.startup?.output?.styleSheet?.();mathCss=sheet?.textContent||""}catch(error){}
+  const html=(mathCss?'<style>'+mathCss+'</style>':'')+holder.innerHTML;
   if(navigator.clipboard?.write&&window.ClipboardItem){
    await navigator.clipboard.write([new ClipboardItem({
     'text/html':new Blob([html],{type:'text/html'}),
