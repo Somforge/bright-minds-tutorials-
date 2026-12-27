@@ -219,13 +219,15 @@ function generate(){
  $("documentPreview").style.setProperty("--doc-print-size",($("fontSize").value||12)+"pt");typeset($("documentPreview"));
 }
 function collectDraft(){
- const d={fields:{docTitle:fieldText("docTitle"),docSubtitle:fieldText("docSubtitle"),docType:$("docType").value,fontSize:$("fontSize").value,courseLabel:fieldText("courseLabel"),preparedBy:fieldText("preparedBy"),introText:fieldText("introText"),outcomes:fieldText("outcomes"),teachingNotes:fieldText("teachingNotes"),lessonContent:fieldText("lessonContent"),motivation:fieldText("motivation"),sourceNote:fieldText("sourceNote")},partNumber:fieldText("partNumber"),partFocus:fieldText("partFocus"),questionIds:selected.map(q=>q.id),teachings:selected.map(q=>q.teaching||""),solutions:selected.map(q=>q.solution||"")};
- try{localStorage.setItem("brightMindsDocumentStudioDraft",JSON.stringify(d));$("draftStatus").textContent="Saved on this browser/device. It has not been uploaded to the website.";}catch(e){$("draftStatus").textContent="Browser storage is unavailable on this device.";}
+ return {fields:{docTitle:fieldText("docTitle"),docSubtitle:fieldText("docSubtitle"),docType:$("docType").value,fontSize:$("fontSize").value,courseLabel:fieldText("courseLabel"),preparedBy:fieldText("preparedBy"),introText:fieldText("introText"),outcomes:fieldText("outcomes"),teachingNotes:fieldText("teachingNotes"),lessonContent:fieldText("lessonContent"),motivation:fieldText("motivation"),sourceNote:fieldText("sourceNote")},partNumber:fieldText("partNumber"),partFocus:fieldText("partFocus"),questionIds:selected.map(q=>q.id),teachings:selected.map(q=>q.teaching||""),solutions:selected.map(q=>q.solution||"")};
+}
+function saveDraft(){
+ const d=collectDraft();
+ try{localStorage.setItem("brightMindsDocumentStudioDraft",JSON.stringify(d));$("draftStatus").textContent="Local backup saved on this device.";}catch(e){$("draftStatus").textContent="Browser storage is unavailable on this device.";}
 }
 function loadDraft(){
- try{const raw=localStorage.getItem("brightMindsDocumentStudioDraft");if(!raw){$("draftStatus").textContent="No saved work found on this device.";return;}const d=JSON.parse(raw);Object.entries(d.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});if($("partNumber"))$("partNumber").value=d.partNumber||"Part 1";if($("partFocus"))$("partFocus").value=d.partFocus||"";selected=(d.questionIds||[]).map((id,i)=>{const q=questions.find(x=>x.id===id);return q?{...q,teaching:(d.teachings||[])[i]||"",solution:(d.solutions||[])[i]||""}:null;}).filter(Boolean);renderSelected();renderBank();$("draftStatus").textContent="Local backup loaded."; }catch(e){$("draftStatus").textContent="Could not load saved work."; }
+ try{const raw=localStorage.getItem("brightMindsDocumentStudioDraft");if(!raw){$("draftStatus").textContent="No saved work found on this device.";return;}const d=JSON.parse(raw);Object.entries(d.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});if($("partNumber"))$("partNumber").value=d.partNumber||"Part 1";if($("partFocus"))$("partFocus").value=d.partFocus||"";selected=(d.questionIds||[]).map((id,i)=>{const q=questions.find(x=>x.id===id);return q?{...q,teaching:(d.teachings||[])[i]||"",solution:(d.solutions||[])[i]||""}:null;}).filter(Boolean);renderSelected();renderBank();$("draftStatus").textContent="Local backup loaded.";}catch(e){$("draftStatus").textContent="Could not load saved work.";}
 }
-
 async function refreshCloudDrafts(){
  if(!db)throw new Error("Administrator session is not ready.");
  const r=await db.from("document_studio_drafts").select("id,title,topic,part_label,updated_at").order("updated_at",{ascending:false}).limit(50);
