@@ -138,7 +138,7 @@ const cleanLatex=value=>String(value??"").replace(/\\\\/g,"\\");
 const paperFor=q=>papers.find(p=>p.id===q.paper_id)||{};
 const marks=q=>q.marks===null||q.marks===undefined?0:Number(q.marks);
 const displayPart=q=>"Q"+q.question_number+(q.part_label&&q.part_label!=="—"?"("+q.part_label+")":"");
-function typeset(node){if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear([node]);MathJax.typesetPromise([node]).catch(()=>{});}}
+function typeset(node){if(!node||!window.MathJax?.typesetPromise)return;window.MathJax.startup.promise.then(()=>{MathJax.typesetClear([node]);return MathJax.typesetPromise([node]);}).catch(()=>{});}
 function showError(message){$("questionList").innerHTML='<div class="empty">'+esc(message)+'</div>';}
 function setTab(name){
  ["bank","builder","analytics"].forEach(tab=>$(tab+"Tab").classList.toggle("hidden",tab!==name));
@@ -156,8 +156,8 @@ function renderQuestionList(){
  const rows=visibleQuestions();$("resultCount").textContent=rows.length+" of "+questions.length+" questions";
  if(!rows.length){$("questionList").innerHTML='<div class="empty">No questions match these filters. Try a broader search.</div>';return;}
  $("questionList").innerHTML=rows.map(q=>{
-  const p=paperFor(q),added=selected.some(item=>item.id===q.id);
-  return '<article class="question-card"><div class="q-top"><div><div class="q-label">'+esc(displayPart(q))+' · '+esc(p.title||"Past paper")+'</div><div class="q-meta">'+esc(p.exam_year||p.academic_year||"Year unknown")+' · '+esc(q.topic||"Topic not tagged")+(q.subtopic?" · "+esc(q.subtopic):"")+'</div></div><span class="pill '+esc(q.review_status)+'">'+esc((q.review_status||"captured").replace("_"," "))+'</span></div><div class="q-prompt">'+esc(q.prompt)+'</div>'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+'<div class="q-footer"><span class="small muted">'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" mark(s)":"Marks not recorded")+'</span><button class="btn '+(added?"ghost":"secondary")+'" type="button" data-add="'+esc(q.id)+'" '+(added?"disabled":"")+'>'+(added?"Added to test":"+ Add to test")+'</button></div></article>';
+  const p=paperFor(q),added=selected.some(item=>item.id===q.id),parts=Array.isArray(q.parts)?q.parts:[];
+  return '<article class="question-card"><div class="q-top"><div><div class="q-label">'+esc(displayPart(q))+' · '+esc(p.title||"Past paper")+'</div><div class="q-meta">'+esc(p.exam_year||p.academic_year||"Year unknown")+' · '+esc(q.topic||"Topic not tagged")+(q.subtopic?" · "+esc(q.subtopic):"")+'</div></div><span class="pill '+esc(q.review_status)+'">'+esc((q.review_status||"captured").replace("_"," "))+'</span></div><div class="q-prompt">'+esc(q.prompt)+'</div>'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol class="question-parts" type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="math-block">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'<div class="q-footer"><span class="small muted">'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" mark(s)":"Marks not recorded")+'</span><button class="btn '+(added?"ghost":"secondary")+'" type="button" data-add="'+esc(q.id)+'" '+(added?"disabled":"")+'>'+(added?"Added to test":"+ Add to test")+'</button></div></article>';
  }).join("");
  typeset($("questionList"));
  $("questionList").querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>addQuestion(btn.dataset.add)));
