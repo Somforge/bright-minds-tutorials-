@@ -53,7 +53,9 @@ $('backButton').addEventListener('click',()=>location.href='./dashboard.html');
 $('copyButton').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(fullText);say('Complete transcription copied.',false)}
  catch(e){const field=document.createElement('textarea');field.value=fullText;document.body.appendChild(field);field.select();const ok=document.execCommand('copy');field.remove();say(ok?'Complete transcription copied.':'Copy is unavailable on this device. Select the text manually.',!ok)}
-});
+}
+const normaliseExtractedLatex=value=>String(value??"").replace(/\\\\(?=(?:left|right|frac|sqrt|text|quad|cap|cup|overline|ldots|star|cdot|mathcal|mathbb|in|ne|leq|geq|circ|alpha|beta|to|times|lim|pi|theta|infty|varnothing|emptyset|subseteq|subset|supseteq|supset|Rightarrow|land|lor|pm|begin|end|notin|det|lambda|partial|sum|prod|int|operatorname)\b|[{}])/g,"\\").trim();
+);
 try{
  if(!resourceId)throw new Error('No document was selected.');
  if(!cfg.SUPABASE_URL||!cfg.SUPABASE_KEY||!window.supabase?.createClient)throw new Error('Bright Minds could not initialise. Refresh the page and try again.');
@@ -70,7 +72,7 @@ try{
  $('meta').textContent=[resource.courses?.title,resource.courses?.course_code,resource.academic_year?'Year '+resource.academic_year:null,'Verified transcription · Version '+record.extraction_version].filter(Boolean).join(' · ');
  const article=$('documentText');
  const pages=Array.isArray(record.pages)?record.pages:[];
- article.innerHTML=pages.length?pages.map(page=>'<section class="extracted-page"><h3>Page '+escapeHTML(page.page??'')+'</h3><div>'+escapeHTML(page.text||'')+'</div>'+(page.latex?'<div class="math-block">\\['+escapeHTML(String(page.latex).replace(/\\\\/g,'\\').trim())+'\\]</div>':'')+'</section>').join(''):'<div>'+escapeHTML(fullText)+'</div>';
+ article.innerHTML=pages.length?pages.map(page=>'<section class="extracted-page"><h3>Page '+escapeHTML(page.page??'')+'</h3><div>'+escapeHTML(page.text||'')+'</div>'+(page.latex?'<div class="math-block">\\['+escapeHTML(normaliseExtractedLatex(page.latex))+'\\]</div>':'')+'</section>').join(''):'<div>'+escapeHTML(fullText)+'</div>';
  article.classList.remove('hidden');
  $('copyButton').disabled=false;
  say('Verified transcription loaded. The original PDF remains available in Tutorial Materials.',false);
