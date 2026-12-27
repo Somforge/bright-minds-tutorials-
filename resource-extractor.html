@@ -75,7 +75,7 @@ async function init(){
   const retry=document.createElement('button');retry.className='btn secondary';retry.type='button';retry.textContent='Retry connection';retry.onclick=()=>{retry.remove();init()};$('docInfo').appendChild(retry);
  }
 }
-function mathTypeset(el){if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([el]).catch(()=>{})}
+async function mathTypeset(el){if(!el||!window.MathJax?.typesetPromise)return;try{if(window.MathJax.startup?.promise)await window.MathJax.startup.promise;window.MathJax.typesetClear([el]);await window.MathJax.typesetPromise([el]);}catch(error){console.warn("Equation preview could not be typeset:",error)}}
 function extractReadableText(tc){
  const items=(tc.items||[]).filter(x=>typeof x.str==='string'&&x.str.trim()).map(x=>({str:x.str.trim(),x:Number(x.transform?.[4]||0),y:Number(x.transform?.[5]||0)}));
  if(!items.length)return '';
