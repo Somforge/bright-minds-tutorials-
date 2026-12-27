@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102A43"><title>Document Studio | Bright Minds Tutorials</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <style>
@@ -19,7 +19,7 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 .selected-list{display:grid;gap:10px}.selected-item{border:1px solid var(--line);border-radius:10px;padding:12px}.selected-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.selected-top strong{font-size:12px;color:var(--navy)}.selected-controls{display:flex;gap:5px}.selected-controls button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 8px;font-size:11px}.selected-prompt{font-size:12px;line-height:1.55;margin:9px 0;white-space:pre-wrap}.selected-item textarea{width:100%;min-height:68px;border:1px solid var(--line);border-radius:7px;padding:9px;font:12px "DM Sans";line-height:1.5}
 .right-stack{display:grid;gap:18px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.notice{padding:11px 13px;border-radius:9px;background:#F0F8FF;color:#345B7A;font-size:11px;line-height:1.5;margin:10px 0}.status{font-size:11px;color:#087F78;min-height:17px;margin-top:8px}
 .preview-shell{background:#EAF0F5;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;min-height:300px}.preview-placeholder{padding:45px 20px;text-align:center;color:var(--muted);font-size:13px}
-#documentPreview{background:#fff;max-width:820px;min-height:600px;margin:0 auto;padding:58px 64px;box-shadow:0 5px 22px #102a4314;color:#172B3A;font-family:Arial,sans-serif;font-size:14pt;line-height:1.8}
+#documentPreview{background:#fff;max-width:820px;min-height:600px;margin:0 auto;padding:58px 64px;box-shadow:0 5px 22px #102a4314;color:#173F6F;font-family:"DM Sans",Arial,sans-serif;font-size:14pt;line-height:1.75}
 #documentPreview .cover{min-height:720px;display:flex;flex-direction:column;justify-content:space-between;page-break-after:always;padding:12px 0 22px}
 #documentPreview .cover-brand{display:flex;align-items:center;gap:12px;color:var(--navy);font:bold 18px Manrope}
 #documentPreview .cover-brand img{max-width:150px;max-height:72px;object-fit:contain}
@@ -29,13 +29,13 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 #documentPreview .cover h1{font:800 34px/1.2 Manrope;color:var(--navy);margin:0 0 14px}
 #documentPreview .cover .subtitle{font-size:16px;color:#526B82;max-width:520px}
 #documentPreview .cover-meta{border-top:1px solid #D9E2EC;padding-top:16px;color:#627D98;font-size:11px}
-#documentPreview h2{font:800 21px Manrope;color:var(--navy);border-bottom:2px solid var(--teal);padding-bottom:8px;margin:28px 0 13px;page-break-after:avoid}
-#documentPreview h3{font:700 15px Manrope;color:var(--navy);margin:22px 0 8px;page-break-after:avoid}
+#documentPreview h2{font:700 25px Kalam,cursive;color:#173F6F;border-bottom:2px solid #00B8A9;padding-bottom:7px;margin:28px 0 13px;page-break-after:avoid}
+#documentPreview h3{font:700 19px Kalam,cursive;color:#245B91;margin:20px 0 8px;page-break-after:avoid}
 #documentPreview p{margin:0 0 11px}
-#documentPreview .doc-question{border:1px solid #D9E2EC;border-left:4px solid var(--teal);padding:13px 15px;margin:14px 0;page-break-inside:avoid}
-#documentPreview .doc-qhead{font-weight:800;color:var(--navy);margin-bottom:7px}
+#documentPreview .doc-question{border:1px solid #D9E2EC;border-left:4px solid #00B8A9;background:#FBFDFF;padding:15px 17px;margin:16px 0;page-break-inside:avoid}
+#documentPreview .doc-qhead{font:700 18px Kalam,cursive;color:#173F6F;margin-bottom:8px}
 #documentPreview .doc-marks{float:right;color:#526B82;font-weight:700}
-#documentPreview .solution{margin-top:12px;padding:13px 15px;background:#FFF7ED;border-left:4px solid #F59E0B;color:#92400E;white-space:pre-wrap;border-radius:0 8px 8px 0}
+#documentPreview .solution{margin-top:12px;padding:13px 15px;background:#FFF5F5;border-left:4px solid #C62828;color:#B42318;white-space:pre-wrap;border-radius:0 8px 8px 0}
 #documentPreview .motivation{margin:28px 0;padding:18px 20px;background:#E6FFFB;border-left:4px solid var(--teal);color:var(--navy);font:600 15px/1.6 Manrope}
 #documentPreview .doc-footer{border-top:1px solid #D9E2EC;margin-top:35px;padding-top:10px;color:#829AB1;font-size:10px}
 #documentPreview .math-block{overflow-wrap:anywhere}
@@ -70,7 +70,7 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 </section>
 <div class="right-stack">
 <section class="panel">
-<h2>2. Plan this teaching part</h2><div class="notice">Build one manageable part of a larger topic. Teach the idea first, then place exam questions where students need to apply it.</div>
+<h2>2. Plan this teaching part</h2><div class="notice"><strong>Bright Minds note standard</strong><br>Organize the lesson by examinable question type. For each type: show how to recognize it, explain the method, work through a clear example, warn about common mistakes, then add around 5–6 varied exam questions where the available papers support that number. Place practice immediately after the method it tests. Keep explanations concise and useful; show complete working. Use properly typeset mathematics throughout.</div>
 <div class="two-col">
 <div class="field"><label for="docTitle">DOCUMENT TITLE</label><input id="docTitle" value="MA110 Mathematics"></div>
 <div class="field"><label for="docSubtitle">MAIN TOPIC</label><input id="docSubtitle" placeholder="e.g. Functions"></div>
@@ -91,8 +91,8 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 <div class="field"><label for="imageUploads">QUOTE IMAGES / DIAGRAMS / ILLUSTRATIONS</label><input type="file" id="imageUploads" accept="image/png,image/jpeg,image/webp" multiple><div class="helper">Upload quote cards, diagrams or illustrations to include in the teaching resource.</div><div id="assetList" class="helper">No images uploaded.</div></div>
 <div class="field"><label for="introText">INTRODUCTION / LESSON OVERVIEW</label><textarea id="introText" placeholder="Briefly introduce the lesson and explain what students will learn."></textarea></div>
 <div class="field"><label for="outcomes">LEARNING OUTCOMES</label><textarea id="outcomes" placeholder="At the end of this lesson, students should be able to…"></textarea></div>
-<div class="field"><label for="teachingNotes">FOUNDATION: START TEACHING THE TOPIC</label><textarea id="teachingNotes" style="min-height:150px" placeholder="Start from the basics. Assume the student is new to this topic. Explain the key ideas in simple English."></textarea><div class="helper">This is the beginning of the actual lesson, not an explanation of an exam question.</div></div>
-<div class="field"><label for="lessonContent">MAIN TEACHING CONTENT</label><textarea id="lessonContent" style="min-height:320px" placeholder="Teach the whole part in a logical order. Separate paragraphs with a blank line. Use ## for a main section heading and ### for a smaller heading.&#10;&#10;Example:&#10;## 1. What is a function?&#10;Explain the idea from the beginning...&#10;&#10;## 2. Inputs and outputs&#10;Build on the first idea...&#10;&#10;## 3. Domain&#10;Explain the meaning, rules, examples and common mistakes..."></textarea><div class="helper">Write complete teaching explanations, definitions, examples and links between ideas. Do not jump straight to exam techniques.</div></div>
+<div class="field"><label for="teachingNotes">ESSENTIAL FOUNDATION (ONLY WHAT STUDENTS NEED)</label><textarea id="teachingNotes" style="min-height:130px" placeholder="Include only prerequisite ideas students genuinely need for this part. Do not spend space explaining familiar basics that do not help solve the questions."></textarea><div class="helper">Avoid padding. Begin with the knowledge needed to understand and apply the methods in this part.</div></div>
+<div class="field"><label for="lessonContent">TEACHING CONTENT — ORGANIZED BY QUESTION TYPE</label><textarea id="lessonContent" style="min-height:360px" placeholder="Use ## for each examinable question type and ### for its smaller steps. For each type, follow this order:&#10;1. How to recognize the question&#10;2. The method and why it works&#10;3. One fully worked teaching example&#10;4. Common mistakes / exam traps&#10;5. Insert the related past-paper practice after this section.&#10;&#10;Keep explanations concise. Use blank lines between paragraphs. Put each equation on its own line using LaTeX, e.g. \\(\\frac{x+1}{x-2}\\leq 3\\)."></textarea><div class="helper">Teach one question type at a time. Do not collect all practice questions at the end if they test different methods. Keep each part focused and readable.</div></div>
 <div class="field"><label for="motivation">MOTIVATIONAL MESSAGE (OPTIONAL)</label><textarea id="motivation" placeholder="A short encouragement or study reminder for students."></textarea></div>
 <div class="field"><label for="sourceNote">SOURCE / REFERENCE NOTE (OPTIONAL)</label><input id="sourceNote" placeholder="e.g. MA110 past papers, 2018–2023"></div>
 <div class="actions"><button class="btn secondary" id="saveDraft">Save local backup</button><button class="btn ghost" id="loadDraft">Load local backup</button></div>
@@ -103,7 +103,7 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 </section>
 <section class="panel">
 <h2>3. Teach, then practise</h2>
-<p class="helper">For each question, add the teaching explanation that leads into it, followed by a clear worked solution. Solutions appear in red in the finished document.</p>
+<p class="helper">Attach each past-paper question to the lesson section that teaches its method. Aim for 5–6 questions per type where the source papers provide enough suitable questions. Include standard, harder and multi-step variations. Every worked solution must show the reasoning and essential algebra, not just the answer.</p>
 <div class="count" id="selectedCount">0 questions selected</div>
 <div class="selected-list" id="selectedList"><div class="preview-placeholder">Choose questions from the bank to begin.</div></div>
 </section>
