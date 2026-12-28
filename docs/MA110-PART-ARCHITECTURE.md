@@ -47,35 +47,6 @@ The bank position is not necessarily the original examination question number. D
 5. Compare patterns and choose the multiplier independently.
 6. Treat the geometric-series question separately when that method is demanded.
 
-### Part 3 — Surds and Rationalising the Denominator
-
-**Working scope**
-- Meaning and simplification of surds.
-- Operations and equivalent forms involving surds.
-- Rationalising denominators with one radical and with products or sums/differences of radicals.
-- Conjugates and final simplified radical forms.
-- Radical equations or inequalities should only be included here if the complete source audit shows they are taught and assessed as part of the same coherent skill sequence; otherwise cross-reference them to the equations/inequalities part.
-
-**Exam patterns already verified**
-- Rationalise a denominator containing a product of binomial surd factors.
-- Rationalise an expression with a difference of square roots and express it in a specified (a+b\\sqrt{xy}) form.
-- Rationalise denominators involving higher roots where required.
-- Simplify expressions to their simplest radical form.
-
-**Verified source occurrences in the current structured bank**
-- MA110 Test One (2013), Question 1(c): rationalise the denominator and express the answer in simplest radical form (the scan's radical expression needs visual transcription verification).\n- MA110 – 2015/2016, bank positions 3 and 7: rationalising denominators involving a fourth root/cube root and products of square-root binomials.
-- Test 1 (2017): topic tag “Surds and rationalization”; exact prompt mapping still required.
-- M110 Test 1 (23 February 2022), bank position 9: rationalise a denominator and express the result in the form (a+b\\sqrt{xy}).
-- Mathematics Test (Year unknown): topic tag “Surds”; exact prompt mapping still required.
-- Mathematical Methods I – Test 1 (2025/2026): topic tag “Surd inequalities”; likely a separate cross-reference unless the complete question shows it belongs naturally in this part.
-
-**Teaching progression**
-1. Understand what a surd represents and when a radical is already simplified.
-2. Simplify radicals using factors and powers.
-3. Recognize denominator structure: single radical, product, or binomial.
-4. Select the suitable multiplier or conjugate and explain why it removes the irrational denominator.
-5. Simplify and check the requested final form.
-
 ### Part 2 — Irrational Numbers and Proof by Contradiction
 
 **Working scope**
@@ -104,6 +75,35 @@ The bank position is not necessarily the original examination question number. D
 4. Work through a direct square-root irrationality proof.
 5. Extend the reasoning to sums or combinations of radicals using a supplied irrationality fact.
 6. Decide what assumption to make and what contradiction to seek in an unfamiliar proof question.
+
+### Part 3 — Surds and Rationalising the Denominator
+
+**Working scope**
+- Meaning and simplification of surds.
+- Operations and equivalent forms involving surds.
+- Rationalising denominators with one radical and with products or sums/differences of radicals.
+- Conjugates and final simplified radical forms.
+- Radical equations or inequalities should only be included here if the complete source audit shows they are taught and assessed as part of the same coherent skill sequence; otherwise cross-reference them to the equations/inequalities part.
+
+**Exam patterns already verified**
+- Rationalise a denominator containing a product of binomial surd factors.
+- Rationalise an expression with a difference of square roots and express it in a specified (a+b\\sqrt{xy}) form.
+- Rationalise denominators involving higher roots where required.
+- Simplify expressions to their simplest radical form.
+
+**Verified source occurrences in the current structured bank**
+- MA110 Test One (2013), Question 1(c): rationalise the denominator and express the answer in simplest radical form (the scan's radical expression needs visual transcription verification).\n- MA110 – 2015/2016, bank positions 3 and 7: rationalising denominators involving a fourth root/cube root and products of square-root binomials.
+- Test 1 (2017): topic tag “Surds and rationalization”; exact prompt mapping still required.
+- M110 Test 1 (23 February 2022), bank position 9: rationalise a denominator and express the result in the form (a+b\\sqrt{xy}).
+- Mathematics Test (Year unknown): topic tag “Surds”; exact prompt mapping still required.
+- Mathematical Methods I – Test 1 (2025/2026): topic tag “Surd inequalities”; likely a separate cross-reference unless the complete question shows it belongs naturally in this part.
+
+**Teaching progression**
+1. Understand what a surd represents and when a radical is already simplified.
+2. Simplify radicals using factors and powers.
+3. Recognize denominator structure: single radical, product, or binomial.
+4. Select the suitable multiplier or conjugate and explain why it removes the irrational denominator.
+5. Simplify and check the requested final form.
 
 ## 3. Other recurring exam-pattern families found in the structured bank
 
