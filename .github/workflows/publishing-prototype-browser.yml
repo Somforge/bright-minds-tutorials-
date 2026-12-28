@@ -1,0 +1,31 @@
+name: Publishing prototype browser test
+on:
+  push:
+    branches: [publishing-engine-prototype]
+    paths:
+      - 'publishing-prototype/**'
+      - '.github/workflows/publishing-prototype-browser.yml'
+  pull_request:
+    paths:
+      - 'publishing-prototype/**'
+  workflow_dispatch:
+jobs:
+  chromium-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Chromium test runner
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Render preview and export PDF
+        run: node publishing-prototype/test-browser.mjs
+      - name: Upload rendered PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: bright-minds-publishing-prototype-pdf
+          path: publishing-prototype-preview.pdf
+          if-no-files-found: error
