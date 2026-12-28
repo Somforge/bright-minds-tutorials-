@@ -29,13 +29,13 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 #documentPreview .cover h1{font:800 34px/1.2 Manrope;color:var(--navy);margin:0 0 14px}
 #documentPreview .cover .subtitle{font-size:16px;color:#526B82;max-width:520px}
 #documentPreview .cover-meta{border-top:1px solid #D9E2EC;padding-top:16px;color:#627D98;font-size:11px}
-#documentPreview h2{font:700 25px Kalam,cursive;color:#173F6F;border-bottom:2px solid #00B8A9;padding-bottom:7px;margin:28px 0 13px;page-break-after:avoid}
-#documentPreview h3{font:700 19px Kalam,cursive;color:#245B91;margin:20px 0 8px;page-break-after:avoid}
+#documentPreview h2{font:800 22px Manrope,sans-serif;color:#173F6F;border-bottom:2px solid #00B8A9;padding-bottom:7px;margin:28px 0 13px;page-break-after:avoid}
+#documentPreview h3{font:700 17px Manrope,sans-serif;color:#245B91;margin:20px 0 8px;page-break-after:avoid}
 #documentPreview p{margin:0 0 11px}
 #documentPreview .doc-question{border:1px solid #D9E2EC;border-left:4px solid #00B8A9;background:#FBFDFF;padding:15px 17px;margin:16px 0;page-break-inside:avoid}
-#documentPreview .doc-qhead{font:700 18px Kalam,cursive;color:#173F6F;margin-bottom:8px}
+#documentPreview .doc-qhead{font:700 16px Manrope,sans-serif;color:#173F6F;margin-bottom:8px}
 #documentPreview .doc-marks{float:right;color:#526B82;font-weight:700}
-#documentPreview .solution{margin-top:12px;padding:13px 15px;background:#FFF5F5;border-left:4px solid #C62828;color:#B42318;white-space:pre-wrap;border-radius:0 8px 8px 0}
+#documentPreview .solution{margin-top:12px;padding:13px 15px;background:#FFF7ED;border-left:4px solid #F59E0B;color:#92400E;white-space:pre-wrap;border-radius:0 8px 8px 0}
 #documentPreview .motivation{margin:28px 0;padding:18px 20px;background:#E6FFFB;border-left:4px solid var(--teal);color:var(--navy);font:600 15px/1.6 Manrope}
 #documentPreview .doc-footer{border-top:1px solid #D9E2EC;margin-top:35px;padding-top:10px;color:#829AB1;font-size:10px}
 #documentPreview .math-block{overflow-wrap:anywhere}
@@ -270,7 +270,7 @@ function printCleanDocument(){if(!generatedHtml)return;const w=window.open("","_
 #documentPreview .title-page-meta{border-top:2px solid #00B8A9;margin-top:55px;padding-top:16px;color:#627D98;font-size:11px}
 #documentPreview .ruled-notes{font-family:Kalam,cursive;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#dce8f1 32px);background-position:0 8px}
 #documentPreview .ruled-notes p{line-height:2.1;margin-bottom:15px}
-#documentPreview .ruled-notes h2,#documentPreview .ruled-notes h3{font-family:Kalam,cursive}
+#documentPreview .ruled-notes h2,#documentPreview .ruled-notes h3,#documentPreview .ruled-notes .doc-qhead{font-family:Kalam,cursive}
 </style></head><body><article id=documentPreview>"+generatedHtml+"</article></body></html>");w.document.close();setTimeout(()=>{w.focus();w.print();},1500);$("exportStatus").textContent="Clean document opened. Choose Save as PDF in the print options.";}
 function collectDraft(){
  return {fields:{docTitle:fieldText("docTitle"),docSubtitle:fieldText("docSubtitle"),docType:$("docType").value,fontSize:$("fontSize").value,courseLabel:fieldText("courseLabel"),preparedBy:fieldText("preparedBy"),introText:fieldText("introText"),outcomes:fieldText("outcomes"),teachingNotes:fieldText("teachingNotes"),lessonContent:fieldText("lessonContent"),motivation:fieldText("motivation"),sourceNote:fieldText("sourceNote"),writingStyle:$("writingStyle")?$("writingStyle").value:"clean"},partNumber:fieldText("partNumber"),partFocus:fieldText("partFocus"),questionIds:selected.map(q=>q.id),teachings:selected.map(q=>q.teaching||""),solutions:selected.map(q=>q.solution||""),placements:selected.map(q=>q.placement||"End of lesson practice"),logoUrl:logoData,coverImageUrl:coverImageData,assets:documentAssets};
