@@ -10,9 +10,9 @@ The structured MA110 question bank currently contains 194 records in nine papers
 
 Additional Library sources have been located: an 81-page past-paper compilation, a 38-page 2021–2022 Test 1 and 2 scan, a two-page 2013 test, a six-page 2026 final sessional exam scan, and a 15-page 2022 marked script. These are scanned documents with no selectable text. They must be inspected page by page, checked for duplicates, and reconciled with the structured bank before the sequence is locked. The two required cover assets have now been visually inspected and confirmed: the front cover carries the Bright Minds Tutorials logo and motto; the back cover carries the contact details and matching brand design. They are present as WebP files with the exact approved base names and can be embedded without redesign.
 
-The user's three examples establish the preferred organization style, but the final part numbers and titles remain subject to the complete audit.
+The user has confirmed the opening sequence: Part 1 — Sets of Numbers and Recurring Decimals; Part 2 — Irrational Numbers and Proof by Contradiction; Part 3 — Surds and Rationalising the Denominator.
 
-## 2. Proposed opening parts
+## 2. Confirmed opening parts
 
 ### Part 1 — Sets of Numbers and Recurring Decimals
 
@@ -47,7 +47,7 @@ The bank position is not necessarily the original examination question number. D
 5. Compare patterns and choose the multiplier independently.
 6. Treat the geometric-series question separately when that method is demanded.
 
-### Part 2 — Surds and Rationalising the Denominator
+### Part 3 — Surds and Rationalising the Denominator
 
 **Working scope**
 - Meaning and simplification of surds.
@@ -76,13 +76,13 @@ The bank position is not necessarily the original examination question number. D
 4. Select the suitable multiplier or conjugate and explain why it removes the irrational denominator.
 5. Simplify and check the requested final form.
 
-### Part 3 — Irrational Numbers and Proof by Contradiction
+### Part 2 — Irrational Numbers and Proof by Contradiction
 
 **Working scope**
 - Rational versus irrational numbers.
 - Proofs that square roots and combinations of radicals are irrational.
 - Proofs using a known irrational quantity, including the use of contradiction and algebraic consequences of assuming rationality.
-- Keep routine surd simplification in Part 2; this part focuses on proof and logical structure.
+- Keep routine surd simplification in Part 3; this part focuses on proof and logical structure.
 
 **Exam patterns already verified**
 - Prove that a square root such as \\(\\sqrt3\\) is irrational.
@@ -152,7 +152,7 @@ Rules:
 
 ## 6. Production gate
 
-This map is not approval to publish or to modify the live website/database. It is a planning artifact. Do not finalize the full part sequence, write all final lessons, or generate final Word/PDF deliverables until the complete source audit and question mapping are reconciled. The recurring-decimal lesson may continue as a working manuscript, subject to final placement in the part sequence.
+This map records the user's confirmed opening part sequence. It is not approval to publish or modify the live website/database. Final lesson content and deliverables still require their own source verification and teaching-method approval. The recurring-decimal lesson may continue as a working manuscript, subject to final placement in the part sequence.
 
 The Library contains the exact-name matching cover assets in WebP format: `IMG-20261128-WA0009.webp` and `IMG-20261128-WA0012.webp`. Both have now been visually inspected and confirmed as the approved Bright Minds front and back covers. Preserve the artwork exactly; convert file format only as technically needed for Word/PDF embedding, with no redesign or content alteration.
 
