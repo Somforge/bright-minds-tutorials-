@@ -58,3 +58,54 @@
 #documentPreview .bm-clinical .bm-callout-title{color:#62449A}
 #documentPreview .bm-summary{background:#EDF7F1;border-left:5px solid #329B65}
 #documentPreview .bm-summary .bm-callout-title{color:#207348}
+
+
+/* Isolate the finished publication from the Document Studio interface. */
+@media print {
+  html, body { width:100%!important; min-width:0!important; margin:0!important; padding:0!important; background:#fff!important; }
+  body.bm-printing > header,
+  body.bm-printing > main > .intro,
+  body.bm-printing > main > .layout > .panel:not(.bm-print-panel),
+  body.bm-printing > main > .layout > .right-stack > .panel:not(.bm-print-panel) {
+    display:none!important;
+  }
+  body.bm-printing > main,
+  body.bm-printing > main > .layout,
+  body.bm-printing > main > .layout > .right-stack,
+  body.bm-printing .bm-print-panel,
+  body.bm-printing #previewShell {
+    display:block!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+    overflow:visible!important;
+    background:#fff!important;
+  }
+  body.bm-printing #previewShell .pagedjs_pages {
+    display:block!important;
+    width:auto!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  body.bm-printing #previewShell .pagedjs_page {
+    display:block!important;
+    margin:0!important;
+    box-shadow:none!important;
+    break-after:page!important;
+    page-break-after:always!important;
+  }
+  body.bm-printing #previewShell .pagedjs_page:last-child {
+    break-after:auto!important;
+    page-break-after:auto!important;
+  }
+  body.bm-printing #previewShell .pagedjs_pagebox,
+  body.bm-printing #previewShell .pagedjs_area,
+  body.bm-printing #previewShell .pagedjs_page_content {
+    overflow:visible!important;
+  }
+}
