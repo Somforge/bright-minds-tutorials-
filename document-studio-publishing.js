@@ -8,9 +8,21 @@ window.BrightMindsPublisher = {
     const images = [...article.querySelectorAll("img")];
     await Promise.all(images.map(img => img.complete ? Promise.resolve() : new Promise(resolve => { img.onload=resolve; img.onerror=resolve; })));
     target.innerHTML = "";
-    const previewer = new window.Paged.Previewer();
-    const flow = await previewer.preview(article, ["./document-studio-print.css"], target);
-    return flow;
+    // Paged.js expects the source tree to have a live DOM parent while it
+    // measures and fragments content. Keep it attached off-screen rather
+    // than passing a detached article (which can trigger null.children).
+    const staging = document.createElement("div");
+    staging.setAttribute("aria-hidden", "true");
+    staging.style.cssText = "position:fixed;left:-100000px;top:0;width:210mm;visibility:hidden;pointer-events:none;z-index:-1;contain:layout style;";
+    staging.appendChild(article);
+    document.body.appendChild(staging);
+    try {
+      const previewer = new window.Paged.Previewer();
+      const flow = await previewer.preview(article, ["./document-studio-print.css"], target);
+      return flow;
+    } finally {
+      if (staging.isConnected) staging.remove();
+    }
   },
   async print(target) {
     const pages = target.querySelector(".pagedjs_pages");
