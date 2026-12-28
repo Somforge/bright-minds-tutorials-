@@ -118,7 +118,7 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 <div class="field"><label for="introText">INTRODUCTION / LESSON OVERVIEW</label><textarea id="introText" placeholder="Briefly introduce the lesson and explain what students will learn."></textarea></div>
 <div class="field"><label for="outcomes">LEARNING OUTCOMES</label><textarea id="outcomes" placeholder="At the end of this lesson, students should be able to…"></textarea></div>
 <div class="field"><label for="teachingNotes">ESSENTIAL FOUNDATION (ONLY WHAT STUDENTS NEED)</label><textarea id="teachingNotes" style="min-height:130px" placeholder="Include only prerequisite ideas students genuinely need for this part. Do not spend space explaining familiar basics that do not help solve the questions."></textarea><div class="helper">Avoid padding. Begin with the knowledge needed to understand and apply the methods in this part.</div></div>
-<div class="field"><label for="lessonContent">TEACHING CONTENT — ORGANIZED BY QUESTION TYPE</label><textarea id="lessonContent" style="min-height:360px" placeholder="Use ## for each examinable question type and ### for its smaller steps. For each type, follow this order:&#10;1. How to recognize the question&#10;2. The method and why it works&#10;3. One fully worked teaching example&#10;4. Common mistakes / exam traps&#10;5. Insert the related past-paper practice after this section.&#10;&#10;Keep explanations concise. Use blank lines between paragraphs. Put each equation on its own line using LaTeX, e.g. \\(\\frac{x+1}{x-2}\\leq 3\\)."></textarea><div class="helper">Teach one question type at a time. Do not collect all practice questions at the end if they test different methods. Keep each part focused and readable.</div></div>
+<div class="field"><label for="lessonContent">TEACHING CONTENT — ORGANIZED BY QUESTION TYPE</label><textarea id="lessonContent" style="min-height:360px" placeholder="Use ## for each examinable question type and ### for smaller steps. Add highlighted blocks with ::: definition, ::: important, ::: exam, ::: example, ::: clinical or ::: summary, then close each block with ::: on its own line. For each type, follow this order:&#10;1. How to recognize the question&#10;2. The method and why it works&#10;3. One fully worked teaching example&#10;4. Common mistakes / exam traps&#10;5. Insert the related past-paper practice after this section.&#10;&#10;Keep explanations concise. Use blank lines between paragraphs. Put each equation on its own line using LaTeX, e.g. \\(\\frac{x+1}{x-2}\\leq 3\\)."></textarea><div class="helper">Teach one question type at a time. Do not collect all practice questions at the end if they test different methods. Keep each part focused and readable.</div></div>
 <div class="field"><label for="motivation">MOTIVATIONAL MESSAGE (OPTIONAL)</label><textarea id="motivation" placeholder="A short encouragement or study reminder for students."></textarea></div>
 <div class="field"><label for="sourceNote">SOURCE / REFERENCE NOTE (OPTIONAL)</label><input id="sourceNote" placeholder="e.g. MA110 past papers, 2018–2023"></div>
 <div class="actions"><button class="btn secondary" id="saveDraft">Save local backup</button><button class="btn ghost" id="loadDraft">Load local backup</button></div>
@@ -210,15 +210,19 @@ function fieldText(id){return $(id).value.trim();}
 function inlineFormat(v){return esc(v).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>");}
 function paragraphs(v){return String(v||"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>'<p>'+x.split("\n").map(inlineFormat).join("<br>")+'</p>').join("");}
 function lessonSections(v){
- let html="",buffer=[];
+ let html="",buffer=[],callout=null,calloutLines=[];
  const flush=()=>{if(buffer.length){html+=paragraphs(buffer.join("\n\n"));buffer=[];}};
+ const closeCallout=()=>{if(!callout)return;const names={definition:"Definition",important:"Important concept",exam:"Exam tip",example:"Worked example",clinical:"Clinical connection",summary:"Key summary"};const title=callout.title||names[callout.type]||"Learning note";html+='<aside class="bm-callout bm-'+esc(callout.type)+'"><strong class="bm-callout-title">'+esc(title)+'</strong>'+paragraphs(calloutLines.join("\n\n"))+'</aside>';callout=null;calloutLines=[];};
  String(v||"").split("\n").forEach(line=>{
-  const t=line.trim();
+  const t=line.trim(),start=t.match(/^::: *(definition|important|exam|example|clinical|summary)(?: +(.*))?$/i);
+  if(start){flush();closeCallout();callout={type:start[1].toLowerCase(),title:(start[2]||"").trim()};return;}
+  if(t===":::"&&callout){closeCallout();return;}
+  if(callout){calloutLines.push(line);return;}
   if(t.startsWith("## ")){flush();html+='<h2>'+esc(t.slice(3))+'</h2>';}
   else if(t.startsWith("### ")){flush();html+='<h3>'+esc(t.slice(4))+'</h3>';}
   else buffer.push(line);
  });
- flush();return html;
+ flush();closeCallout();return html;
 }
 
 function lessonWithQuestions(source){
