@@ -219,7 +219,7 @@ The reason for every multiplier is the same: **make the recurring parts line up 
 
 ## 5. Past-paper practice with worked solutions
 
-The following questions are taken from the current Bright Minds MA110 question bank. The database does not provide official question numbers for all of these records, so the paper title and wording are preserved without inventing question numbers.
+The following questions are drawn from the structured MA110 question bank and the original scanned MA110 papers recovered during the wider source audit. Where the scan's paper year or question number is not visible, that limitation is stated rather than guessed. Some database records provide only a bank position, while some scanned source pages do not show the paper year. Preserve the available source details without inventing missing question numbers or years.
 
 ### Past-paper question A — MA110, 2015/2016
 
@@ -394,6 +394,61 @@ x&=\frac{116}{99}.
 \boxed{1.171717\ldots=\frac{116}{99}}
 \]
 
+
+### Additional source questions recovered from the scanned papers
+
+The first structured-bank review did not contain every recurring-decimal question. The following items were recovered by inspecting the original scan pages. Their source references are retained even where the paper year or question number is not visible.
+
+#### Past-paper question G — MA110 Test 1, scan pages 34–35 (year not visible)
+
+**Original wording:** “Express the following in the form \\(\\frac ab\\), where \\(a,b\\in\\mathbb Z\\) and \\(b\\ne0\\).” The paper gives two items:
+
+1. \\(0.121212\\ldots\\) — already worked above as \\(4/33\\).
+2. \\(1.3121212\\ldots\\) — a mixed recurring decimal.
+
+For the second item, one digit (3) comes before the recurring block (12). Let \\(x=1.3121212\\ldots\\):
+
+\\[
+\\begin{aligned}
+10x&=13.121212\\ldots\\\\
+1000x&=1312.121212\\ldots\\\\
+990x&=1299\\\\
+x&=\\frac{1299}{990}=\\frac{433}{330}.
+\\end{aligned}
+\\]
+
+\\[
+\\boxed{1.3\\overline{12}=\\frac{433}{330}}
+\\]
+
+The same question set appears again at scan page 76. It is a duplicate scan and must not be counted as a second paper occurrence.
+
+#### Past-paper question H — MA110 scan page 63 (paper identity and question number not visible)
+
+**Original wording:** “Express the following in the form of \\(\\frac ab\\), where a and b are integers, \\(b\\ne0\\).”
+
+Given \\(0.5333333\\ldots\\), one digit (5) is non-recurring and the digit 3 repeats:
+
+\\[
+\\begin{aligned}
+x&=0.533333\\ldots\\\\
+10x&=5.333333\\ldots\\\\
+100x&=53.333333\\ldots\\\\
+90x&=48\\\\
+x&=\\frac{48}{90}=\\frac{8}{15}.
+\\end{aligned}
+\\]
+
+\\[
+\\boxed{0.5\\overline3=\\frac{8}{15}}
+\\]
+
+The scan page also contains a separate irrationality proof. Its paper identity and exact question reference must be recovered before the source is cited more specifically.
+
+#### 2013 source cross-check — MA110 Test One, 28 June 2013, Question 1(b)
+
+The paper asks students to express \\(1.171717\\ldots\\) in the form \\(a/b\\), where a and b are integers and \\(b\\ne0\\). This is the same mathematical item as Past-paper question F above, which is listed in the structured bank under a paper with year not recorded. Preserve both source references; do not count the same item twice when calculating the number of unique question patterns.
+
 ## 6. A different method when the question asks for a geometric series
 
 One question in the deferred test explicitly asks for the sum to infinity of a geometric series. That instruction matters: here we should use the geometric-series method rather than silently replacing the requested method with subtraction.
@@ -447,6 +502,16 @@ Now add the whole number:
 \]
 
 This is a separate method. Students should recognise the instruction “using the sum to infinity of a geometric series” and respond accordingly.
+
+### Additional geometric-series past-paper question — MA110 Test Two, 22 July 2022, Question 2(a)
+
+**Original wording:** “Change the repeating decimal 3.7 to its reduced form \\(a/b\\), where a and b are integers and \\(b\\ne0\\), using sum to infinity of a geometric series.” (5 marks.) The recurring bar is over the 7 only, so the number is \\(3.\\overline7\\).
+
+\\[
+3.777\\ldots=3+0.777\\ldots=3+\\frac{0.7}{1-0.1}=3+\\frac79=\\boxed{\\frac{34}{9}}.
+\\]
+
+This question is separate from the deferred-test question (5.\\overline7). Both explicitly request the geometric-series method.
 
 ## 7. Check your understanding
 
