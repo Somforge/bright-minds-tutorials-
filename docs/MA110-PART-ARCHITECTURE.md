@@ -172,3 +172,18 @@ The OCR text contains errors in several mathematical symbols and expressions. Th
 ## 8. 2026 final sessional scan — provisional relevance
 
 The six-page `MATHEMATICS 2026 FINAL SESSIONAL EXAM.pdf` contains additional mathematical question families, including an irrationality proof, binomial expansion, trigonometric equations, polynomial roots, partial fractions, logarithmic inequalities and graphs, optimization, matrices, binary operations, coordinate geometry and trigonometry. Its exact course/paper identity and relation to this MA110 bank must be confirmed before importing these items into the MA110 part map. It is not assumed to be an MA110 paper solely because it is stored with MA110 resources.
+
+
+## 9. Further source findings from the 81-page compilation and 2022 scans
+
+The following page-image checks establish additional question patterns. Page numbers below refer to the PDF scan, not printed exam page numbers.
+
+- **81-page compilation, scan pages 34–35:** MA110 Mathematical Methods I Test 1 (paper header visible on page 34; year not visible in the inspected header). Page 35 Question 3(a)(i) asks to express (0.121212\\ldots) as (a/b); Question 3(a)(ii) asks to express (1.3121212\\ldots) as (a/b). Each is 1.5 marks. The same page asks in Question 3(b) to use the fact that \\(\\sqrt6\\) is irrational to prove that \\(\\sqrt2+\\sqrt3\\) is irrational (4 marks). The question set appears again at scan page 76; treat it as a duplicate scan, not a second paper occurrence.
+- **81-page compilation, scan page 63:** a separate question page contains a request to convert (0.5333333\\ldots) to (a/b), followed by a proof that \\(\\sqrt5+1\\) is irrational given that \\(\\sqrt5\\) is irrational. The paper header/page boundary is not yet recovered; preserve the scan page reference and do not invent a year or question number.
+- **2021–2022 Test 1 and 2 scan, page 2:** MA110 Test One dated 23 February 2022, Question 2(a), asks to express (3.3\\overline{12}) as a fraction in simplest form (5 marks). This matches the structured bank's 2022 recurring-decimal record.
+- **2021–2022 Test 1 and 2 scan, page 4:** MA110 Test Two dated Friday 22 July 2022, Question 2(a), asks to change (3.\\overline7) to a reduced fraction using the sum to infinity of a geometric series (5 marks). This is an additional geometric-series recurring-decimal question and must be represented in the Part 1 index.
+- **MA110 Test One (2013), Question 1(b):** (1.171717\\ldots) to (a/b); Question 1(c) rationalisation of a denominator; Question 3(d) prove \\(\\sqrt5-1\\) irrational.
+
+The recurring-decimal collection is therefore broader than the original eight structured-bank records. The compilation shows a mixed recurring example (1.3121212\\ldots), another mixed example (0.5333333\\ldots), and a geometric-series example (3.\\overline7). The compilation also contains a recurring-decimal page duplicated at scan pages 35 and 76. Before final counts are stated, all scan pages must be grouped by paper and duplicate copies reconciled.
+
+The 2013 paper is a particularly useful cross-check: the (1.171717\\ldots) item in the year-unknown structured paper may be a duplicate of the 2013 Question 1(b). Retain both references until a record-level comparison is complete.
