@@ -8,7 +8,7 @@
 
 The structured MA110 question bank currently contains 194 records in nine papers. Topic tags are inconsistent: 80 questions in three older papers have no topic tags. The remaining tagged papers also use overlapping labels and inconsistent levels of detail. The part map below is therefore a working classification framework, not a completed question-by-question audit.
 
-Additional Library sources have been located: an 81-page past-paper compilation, a 38-page 2021–2022 Test 1 and 2 scan, a two-page 2013 test, a six-page 2026 final sessional exam scan, and a 15-page 2022 marked script. These are scanned documents with no selectable text. They must be inspected page by page, checked for duplicates, and reconciled with the structured bank before the sequence is locked.
+Additional Library sources have been located: an 81-page past-paper compilation, a 38-page 2021–2022 Test 1 and 2 scan, a two-page 2013 test, a six-page 2026 final sessional exam scan, and a 15-page 2022 marked script. These are scanned documents with no selectable text. They must be inspected page by page, checked for duplicates, and reconciled with the structured bank before the sequence is locked. The two required cover assets have now been visually inspected and confirmed: the front cover carries the Bright Minds Tutorials logo and motto; the back cover carries the contact details and matching brand design. They are present as WebP files with the exact approved base names and can be embedded without redesign.
 
 The user's three examples establish the preferred organization style, but the final part numbers and titles remain subject to the complete audit.
 
@@ -63,7 +63,7 @@ The bank position is not necessarily the original examination question number. D
 - Simplify expressions to their simplest radical form.
 
 **Verified source occurrences in the current structured bank**
-- MA110 – 2015/2016, bank positions 3 and 7: rationalising denominators involving a fourth root/cube root and products of square-root binomials.
+- MA110 Test One (2013), Question 1(c): rationalise the denominator and express the answer in simplest radical form (the scan's radical expression needs visual transcription verification).\n- MA110 – 2015/2016, bank positions 3 and 7: rationalising denominators involving a fourth root/cube root and products of square-root binomials.
 - Test 1 (2017): topic tag “Surds and rationalization”; exact prompt mapping still required.
 - M110 Test 1 (23 February 2022), bank position 9: rationalise a denominator and express the result in the form (a+b\\sqrt{xy}).
 - Mathematics Test (Year unknown): topic tag “Surds”; exact prompt mapping still required.
@@ -90,7 +90,7 @@ The bank position is not necessarily the original examination question number. D
 - Prove irrationality using a stated known fact such as \\(\\sqrt6\\notin\\mathbb Q\\) or \\(\\sqrt{10}\\notin\\mathbb Q\\).
 
 **Verified source occurrences in the current structured bank**
-- MA110 – 2015/2016, bank position 14: prove that \\(\\sqrt3\\) is irrational.
+- MA110 Test One (2013), Question 3(d): show that \\(\\sqrt5-1\\) is irrational.\n- MA110 – 2015/2016, bank position 14: prove that \\(\\sqrt3\\) is irrational.
 - M110 Test 1 (23 February 2022), bank position 3: given \\(\\sqrt{10}\\) is irrational, prove \\(\\sqrt2+\\sqrt5\\) is irrational.
 - M110 Mathematical Methods I Deferred Test, bank position 8: prove \\(\\sqrt2+\\sqrt3\\) is irrational, using the fact that \\(\\sqrt6\\) is irrational.
 - Mathematics Test (Year unknown): topic tag “Irrational numbers”; exact prompt mapping still required.
@@ -154,4 +154,21 @@ Rules:
 
 This map is not approval to publish or to modify the live website/database. It is a planning artifact. Do not finalize the full part sequence, write all final lessons, or generate final Word/PDF deliverables until the complete source audit and question mapping are reconciled. The recurring-decimal lesson may continue as a working manuscript, subject to final placement in the part sequence.
 
-The Library contains exact-name matching cover assets in WebP format: `IMG-20261128-WA0009.webp` and `IMG-20261128-WA0012.webp`. Confirm visually that these are the approved supplied front and back covers before using them. If confirmed, convert without redesigning or altering their artwork when embedding in Word/PDF.
+The Library contains the exact-name matching cover assets in WebP format: `IMG-20261128-WA0009.webp` and `IMG-20261128-WA0012.webp`. Both have now been visually inspected and confirmed as the approved Bright Minds front and back covers. Preserve the artwork exactly; convert file format only as technically needed for Word/PDF embedding, with no redesign or content alteration.
+
+
+## 7. Additional source verification completed — MA110 Test One (2013)
+
+The two-page scan `MA 110 Test One 2013.pdf` was OCR-processed and manually checked against its visible question structure. It is clearly headed Copperbelt University, School of Mathematics and Natural Sciences, Department of Mathematics, 2013 Academic Year, MA110 – Mathematical Methods, Test I, dated 28 June 2013. It contains five main questions with lettered subparts.
+
+Newly verified references:
+- **Question 1(b):** convert (1.171717\\ldots) into the form (a/b). This is a recurring-decimal conversion and corresponds mathematically to the “Mathematics Test (Year unknown)” bank item (1.171717...\), but preserve the 2013 original source reference while the duplicate-record match is checked.
+- **Question 1(c):** rationalise a denominator and express the answer in simplest radical form. The expression itself is distorted in OCR and must be transcribed from the page image before being used in a student document.
+- **Question 3(d):** show that (\\sqrt5-1) is irrational.
+- Other visible patterns include disjoint-set simplification (Q1a), a defined binary-operation equation (Q2a), even/odd function classification (Q2c), radical equation solving (Q2d), rational-root theorem (Q2e), complex-number equations (Q3a), function range/domain (Q3b), relationships between quadratic roots (Q3c), interval solution of an inequality (Q3e), function composition/domain (Q4a), quadratic minimum/parameter (Q4b), a set identity proof (Q4c), modulus equation (Q4d), polynomial factor/remainder theorem (Q4e), one-to-one/inverse functions (Q5a), complex square roots (Q5b), binary operation on a set (Q5c), synthetic division (Q5d), rational equation solving (Q5e), and modulus graph/domain/range (Q5f).
+
+The OCR text contains errors in several mathematical symbols and expressions. These records should be treated as discovery leads, not as publication-ready transcriptions. The source scan is authoritative for exact wording and notation.
+
+## 8. 2026 final sessional scan — provisional relevance
+
+The six-page `MATHEMATICS 2026 FINAL SESSIONAL EXAM.pdf` contains additional mathematical question families, including an irrationality proof, binomial expansion, trigonometric equations, polynomial roots, partial fractions, logarithmic inequalities and graphs, optimization, matrices, binary operations, coordinate geometry and trigonometry. Its exact course/paper identity and relation to this MA110 bank must be confirmed before importing these items into the MA110 part map. It is not assumed to be an MA110 paper solely because it is stored with MA110 resources.
