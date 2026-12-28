@@ -73,6 +73,11 @@
   body.bm-printing > main > .layout,
   body.bm-printing > main > .layout > .right-stack,
   body.bm-printing .bm-print-panel,
+  body.bm-printing .bm-print-panel > .actions,
+  body.bm-printing .bm-print-panel > .status,
+  body.bm-printing .bm-print-panel > .pdf-progress {
+    display:none!important;
+  }
   body.bm-printing #previewShell {
     display:block!important;
     width:100%!important;
