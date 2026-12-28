@@ -13,7 +13,7 @@ window.BrightMindsPublisher = {
     // than passing a detached article (which can trigger null.children).
     const staging = document.createElement("div");
     staging.setAttribute("aria-hidden", "true");
-    staging.style.cssText = "position:fixed;left:-100000px;top:0;width:210mm;visibility:hidden;pointer-events:none;z-index:-1;contain:layout style;";
+    staging.style.cssText = "position:absolute;left:-100000px;top:0;width:210mm;visibility:visible;pointer-events:none;z-index:-1;display:block;";
     staging.appendChild(article);
     document.body.appendChild(staging);
     try {
