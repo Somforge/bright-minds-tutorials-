@@ -86,3 +86,39 @@ The list is intentionally conservative. It does not assert that every recurring-
 4. Add scan-only questions as distinct source records in the audit index without modifying the production question bank.
 5. Resolve the year-unknown paper, incomplete expressions, and inconsistent question records before final part architecture is approved.
 6. Only after this reconciliation should final lesson-part boundaries, question selections and document manuscripts be locked.
+
+
+## G. Reconciliation findings added 28 December 2026
+
+### 1. 23 February 2022 Test One: exact source-to-bank match
+
+The two-page file `MA 110 test 1 2022- Bright Minds(2).pdf` was visually inspected. Its cover identifies **MA 110 (Mathematical Methods I), Test One, 23 February 2022**, with three questions and two hours. The two pages show all three questions and their subparts.
+
+The source wording and expressions match the structured bank paper `M110 Test 1 (23 February 2022)` across its 17 flattened records. The bank splits the three subparts of Question 3(a) into separate records, which explains why the bank has 17 records while the printed exam has 15 lettered subparts overall. In particular, Question 2(a) is exactly \\(3.3\\overline{12}\\). Treat this scan and the corresponding pages in the 81-page compilation as duplicate representations of the same sitting, not separate exams.
+
+### 2. 29 August 2022 Sessional Exam: question-level details visually recovered
+
+The five-page paper on scan pages 13–17 is a distinct MA110 Sessional Exam 2021/22 dated 29 August 2022. Its cover states 100 marks, three hours, seven questions, and answer any five. The visible question topics are:
+
+- Question 1: De Morgan's law; transformed quadratic roots; infinite geometric series; middle term of a binomial expansion.
+- Question 2: recurring decimal \\(3.3\\overline{12}\\); rational-function graph; radical equation; complex-number condition involving \\(z+1/z\\).
+- Question 3: logarithmic equation; induction; absolute-value equation; trigonometric graph and transformations.
+- Question 4: irrationality proof; trigonometric identity; polynomial equation by rational root theorem; exponential graph and inverse.
+- Question 5: inverse functions; binomial expansion and validity; circle equation from diameter endpoints; simultaneous equations by Cramer's rule.
+- Question 6: induction divisibility; a binary operation; continuous compound interest; tangent lines to a circle.
+- Question 7: arithmetic progression; partial fractions; logarithmic domain; square roots of a complex number.
+
+This source is not one of the nine current structured-bank papers. The recurring decimal is a new source appearance in a different sitting, even though its numerical expression is the same as the February 2022 Test One question.
+
+### 3. Undated three-question MA110 paper: separate source identity
+
+Scan pages 18–19 begin a new MA110 paper, after the completed 29 August 2022 Sessional Exam ends on page 17. Page 18 has a separate MA110 header, two-hour duration, and instructions for three questions. Page 19 contains Questions Two and Three. The date, year, and complete paper title are absent. Question 1(a) asks for \\(2.07\\overline2\\) as a fraction (5 marks). This is a distinct source paper, not a duplicate of the 2018/19 Test One or the 15 August 2022 Deferred Test.
+
+### 4. 2019 Test II: scan identity confirmed
+
+Pages 67–68 are a separate paper titled **2019 Academic Year MA110 – Mathematical Method Test II**. The scan shows five questions. Topics include series and sequences, partial fractions, mathematical induction, coordinate geometry, logarithms, matrices, binomial expansion, continuous compounding and systems of equations. The full paper is not represented by a separately titled record among the nine structured-bank papers. No recurring-decimal conversion appears in the two pages inspected.
+
+### 5. Additional 89-page file: new archive source, not yet reconciled
+
+The Library file `PAST PAPERS(2).pdf` is an 89-page scanned compilation (5,355,110 bytes), distinct from the 81-page `BM MA 110 past papers .pdf`. A low-resolution contact sheet confirms it contains a mixture of printed exam pages, handwritten working/marked scripts, and additional papers. It cannot be assumed to be a duplicate of the 81-page compilation. It needs its own page inventory, cover/header identification, and duplicate comparison. Do not count all 89 pages as MA110 or treat handwritten solutions as authoritative question statements.
+
