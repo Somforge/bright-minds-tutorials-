@@ -288,7 +288,9 @@ async function generate(){
   $("print").disabled=false;$("word").disabled=false;
   $("exportStatus").textContent="Professional page preview ready · "+(flow.total||flow.pages?.length||"")+" pages. Check the page layout before exporting.";
  }catch(error){
-  $("previewShell").innerHTML='<div class="preview-placeholder">'+esc(error.message||String(error))+'</div>';
+  const message=esc(error&&error.message||String(error));
+  const stack=esc(error&&error.stack||"No stack trace was supplied by the browser.");
+  $("previewShell").innerHTML='<div class="preview-placeholder" style="text-align:left"><strong>Preview could not be paginated.</strong><p>'+message+'</p><details style="text-align:left;margin-top:12px"><summary style="cursor:pointer;font-weight:700">Technical details (for troubleshooting)</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px;line-height:1.45;text-align:left">'+stack+'</pre></details></div>';
   $("exportStatus").textContent="Preview could not be paginated.";
   $("print").disabled=true;
  }finally{$("generate").disabled=false;}
