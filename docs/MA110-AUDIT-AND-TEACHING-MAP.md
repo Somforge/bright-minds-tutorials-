@@ -110,7 +110,7 @@ Final Bright Minds documents must use the exact approved assets:
 - Front cover: `IMG-20261128-WA0009.jpg`
 - Back cover: `IMG-20261128-WA0012.jpg`
 
-These exact filenames were not located in the Library search performed during this audit. Do not replace them with other cover designs. Obtain the exact files before producing final branded Word and PDF deliverables.
+The exact-name matching assets have now been located as `IMG-20261128-WA0009.webp` and `IMG-20261128-WA0012.webp`. Both were visually inspected and confirmed as the approved Bright Minds front and back covers. Preserve the supplied artwork exactly; convert only the file format if required for Word/PDF embedding. Do not replace them with other cover designs.
 
 ## Next steps
 
@@ -144,3 +144,19 @@ A recursive Library listing has now located the following registered MA110 sourc
 The exact-name cover assets are also present in the Library as `IMG-20261128-WA0009.webp` and `IMG-20261128-WA0012.webp`. These appear to be the corresponding supplied front/back assets; their visual contents and fidelity still need confirmation before final production. Do not substitute the unrelated PNG cover designs.
 
 The scanned papers require page-image inspection/OCR and reconciliation against the 194 structured records. Their presence is not evidence that their questions have already been audited. The 81-page compilation should be checked page by page for repeated papers and additional questions before adding records to the index.
+
+
+## Additional scanned-paper evidence — 28 December 2026
+
+The 81-page `BM MA 110 past papers .pdf` compilation has been OCR-processed across all pages, with selected pages visually checked. It contains repeated scans; pages 35 and 76 contain the same MA110 Test 1 question set and must not be counted as separate examination occurrences.
+
+Newly confirmed source details:
+- Scan pages 34–35: MA110 Mathematical Methods I Test 1. Question 3(a)(i) asks for (0.121212\\ldots) as (a/b); Question 3(a)(ii) asks for (1.3121212\\ldots) as (a/b), 1.5 marks each. Question 3(b) asks students to use the irrationality of \\(\\sqrt6\\) to prove \\(\\sqrt2+\\sqrt3\\) irrational (4 marks). The year is not visible in the inspected paper header.
+- Scan page 63: (0.5333333\\ldots) must be expressed as (a/b); the next subpart proves \\(\\sqrt5+1\\) irrational given \\(\\sqrt5\\) irrational. The paper header and question number are not yet known.
+- The 2021–2022 scan, page 2, confirms the 23 February 2022 Test One Question 2(a): (3.3\\overline{12}) as a fraction in simplest form (5 marks), matching the structured-bank record.
+- The same scan, page 4, confirms MA110 Test Two, 22 July 2022, Question 2(a): convert (3.\\overline7) to a reduced fraction using the sum to infinity of a geometric series (5 marks). This additional source occurrence was not in the original eight-record recurring-decimal count.
+- MA110 Test One, 28 June 2013, Question 1(b): (1.171717\\ldots) as (a/b); Question 1(c) rationalise a denominator; Question 3(d) prove \\(\\sqrt5-1\\) irrational.
+
+These findings show that the original eight structured-bank recurring-decimal records are not the full evidence base. The 81-page compilation contains further examples and repeated copies. Do not publish a new total frequency until paper identities and duplicates have been reconciled. OCR-discovered expressions must be checked against the scan image before publication.
+
+The 2026 final sessional scan contains several additional families, but its MA110 course attribution has not yet been confirmed; do not include it in the MA110 map until verified.
