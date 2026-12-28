@@ -8,7 +8,7 @@
   @bottom-right { content: counter(page); color: #173F6F; font: 700 9pt "DM Sans", sans-serif; }
 }
 @page:first { margin: 0; @top-left { content: none } @top-right { content: none } @bottom-left { content: none } @bottom-right { content: none } }
-@page:nth(2) { @top-left { content: none } @top-right { content: none } @bottom-left { content: none } @bottom-right { content: none } }
+@page :nth(2) { @top-left { content: none } @top-right { content: none } @bottom-left { content: none } @bottom-right { content: none } }
 #previewShell { overflow: auto; background: #EAF0F5; padding: 24px; }
 #previewShell .pagedjs_pages { display:flex; flex-direction:column; align-items:center; gap:22px; }
 #previewShell .pagedjs_page { background:#fff; box-shadow:0 8px 28px rgba(16,42,67,.14); margin:0!important; }
