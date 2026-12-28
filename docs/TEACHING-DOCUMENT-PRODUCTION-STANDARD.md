@@ -134,3 +134,58 @@ For every part:
 8. Keep a distinction between the part sequence used to teach students and the source-paper order used to preserve provenance.
 
 The final planning artifact must be a part-by-part examination map containing each part's title, scope, subtopic sequence, recurring exam-question patterns, source-question references, prerequisites and teaching progression. Do not lock the part numbering until the full source audit and question mapping are complete. The structure should be understandable to students and practical for Bright Minds to maintain and search.
+
+
+## 19. Produce documents one at a time, using two instruction layers
+
+Bright Minds must not delay all document production until every topic, paper or subject has been completely audited. Work document by document. Continue improving the wider source audit in parallel, but begin a document as soon as its own scope and source evidence are sufficiently reliable.
+
+Use two instruction layers:
+
+### Layer A — Shared Bright Minds production standard
+
+This applies to every Bright Minds document, across all subjects and fields. It governs the common visual identity, document quality, page design, typography, equation and diagram presentation, question-card conventions, source attribution, editing standards, quality assurance and final file formats.
+
+The shared standard defines **how every document should look and how well it must be produced**. It does not force every subject to teach in the same order or use the same instructional pattern.
+
+### Layer B — Topic-specific document brief
+
+Create a separate brief for each individual document before writing its full manuscript. The brief defines **what this particular document teaches and how this topic should be taught**. It must specify:
+
+1. Working title and document/part number.
+2. Exact scope: what is included and what is deliberately excluded.
+3. Student starting point and assumed prior knowledge.
+4. Concepts, definitions, principles and relationships that must be explained.
+5. Topic-specific teaching sequence, chosen to suit the actual subject rather than copied from a universal template.
+6. Common misconceptions, difficult transitions and likely student errors to address.
+7. The exact verified past-paper questions and source references selected for this document.
+8. Supporting examples, diagrams, tables, graphs, demonstrations or equations required.
+9. Practice progression, including where guidance should be reduced and independent practice begins.
+10. Any unresolved source or academic issue that must be checked before publication.
+11. A completion checklist specific to the topic.
+
+A topic brief must be concise enough to guide production, but specific enough that another writer or future AI assistant can produce the same intended document without guessing.
+
+### Document-by-document workflow
+
+For each document, follow this cycle:
+
+1. **Select one document.** Do not attempt to write several parts simultaneously.
+2. **Prepare its topic-specific brief.** Use the shared standard plus the topic's actual question patterns and source materials.
+3. **Verify the selected source material.** Check the original question wording, expressions, marks and attribution for every question intended for inclusion. If a source detail is unknown, label it honestly rather than inventing it.
+4. **Write the complete teaching manuscript.** Focus on this document alone. Do not wait for unrelated topic audits to finish.
+5. **Review the teaching.** Check conceptual correctness, progression, clarity, worked solutions, exam relevance and whether the student can transfer the method to unfamiliar questions.
+6. **Produce the designed document.** Apply the shared visual standard and all approved brand assets.
+7. **Quality-check the actual files.** Inspect the Word document and PDF page by page; confirm matching content, covers, layout, equations, references and readability.
+8. **Approve and freeze the document.** Once accepted, treat it as the current approved version. Later improvements should be tracked as revisions rather than silently changing its scope.
+9. **Move to the next document.** Reuse the shared standard, but create a new topic-specific brief.
+
+Do not allow incomplete research on unrelated topics to block a document whose own content and sources are sufficiently verified. Conversely, do not fill gaps in the current document with guessed questions or invented source details.
+
+### Shared design does not mean identical teaching
+
+Keep the visual language consistent across subjects and fields, but allow topic-specific differences in the learning experience. Mathematics may need carefully sequenced algebraic working and graphs; Biochemistry may need pathway diagrams and clinical links; Anatomy may need labelled image placeholders, spatial relationships and regional organisation. The common identity remains Bright Minds, while the instructional design serves the topic.
+
+### Start with a usable document, then improve the system
+
+The aim is to establish a repeatable production process by completing real documents. Do not spend excessive time designing a universal framework before producing the first document. Capture improvements discovered during production in the shared standard and in the relevant topic brief.
