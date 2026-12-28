@@ -1,11 +1,11 @@
 # Bright Minds Tutorials — Teaching Document Production Standard
 
-**Status:** Standing content and design requirements  
+**Status:** Standing content, design and delivery requirements  
 **Applies to:** Bright Minds Tutorials teaching documents, especially MA110  
 **Repository:** `Somforge/bright-minds-tutorials-`  
 **Use this document whenever a new teaching document is requested or an existing one is revised.**
 
-This standard complements `docs/QUIZ-AND-TEACHING-STANDARD.md`. It governs the planning, teaching structure, past-paper integration, continuity between parts, and visual presentation of Bright Minds learning documents. It does not replace the separate quiz and assessment requirements.
+This standard complements `docs/QUIZ-AND-TEACHING-STANDARD.md`. It governs the planning, teaching structure, past-paper integration, continuity between parts, visual presentation and final deliverables of Bright Minds learning documents. It does not replace the separate quiz and assessment requirements.
 
 ## 1. Overall purpose
 
@@ -119,7 +119,26 @@ Design requirements:
 
 A beautiful layout is not a substitute for good teaching. Page design must make the mathematics easier to understand.
 
-## 9. Quality control before a part is considered complete
+## 9. Required cover pages and final-page branding
+
+Every completed Bright Minds teaching document must use the approved Bright Minds branded cover assets:
+
+- The official Bright Minds front cover must appear as the **first page** of the document.
+- The official Bright Minds back cover / final-page design must appear as the **last page** of the document.
+- Preserve the approved artwork, layout, branding and visual identity. Do not substitute a generic cover, recreate the logo, or invent a new cover/back-cover design when the official assets are available.
+- Obtain and inspect the actual approved cover and back-cover files when they have not been supplied in the current working materials. Do not guess what they look like.
+- Ensure the teaching content begins after the front cover and ends before the back cover. The back cover is the final page, not an ordinary content page.
+
+## 10. Required final file formats
+
+Every completed document must be delivered in **both** of the following formats:
+
+1. **Editable Microsoft Word (.docx)** — the editable master document, suitable for future corrections and updates.
+2. **PDF (.pdf)** — the polished, fixed-layout reading and distribution copy.
+
+Both files must contain the same final approved content and the same first-page front cover and last-page back cover. Check the Word and PDF versions after export, including page order, equations, images, spacing, fonts and pagination. Do not provide only a PDF when the editable Word document is also required.
+
+## 11. Quality control before a part is considered complete
 
 Check every part for:
 
@@ -130,26 +149,30 @@ Check every part for:
 - Correct continuity with earlier and later parts.
 - Clear, readable equation typesetting and consistent notation.
 - Page balance, spacing, legibility and clean page breaks.
+- Correct official front cover on page one and official back cover on the final page.
+- Matching final content and page order in both the editable Word and PDF deliverables.
 - Consistent Bright Minds branding and question-card styling.
 
 Do not call a document final while source questions remain unchecked, solutions contain unresolved errors, or important pages have not been visually reviewed.
 
-## 10. Efficient production workflow
+## 12. Efficient production workflow
 
 Use a reliable, staged process that protects quality without wasting time:
 
 1. Gather and inspect the source question bank, equation bank and reference notes.
-2. Audit the examinable content and prepare the topic/part map.
-3. Prepare a question-coverage tracker with source details and intended part.
-4. Draft the teaching sequence and solutions in manageable sections.
-5. Review the academic content against the source material.
-6. Assemble and typeset the complete part using the approved visual standard.
-7. Preview the actual pages and correct layout, equation or pagination problems.
-8. Mark the part complete in the tracker and preserve the editable source alongside the final publication file where practical.
+2. Gather and inspect the approved Bright Minds front-cover and back-cover assets.
+3. Audit the examinable content and prepare the topic/part map.
+4. Prepare a question-coverage tracker with source details and intended part.
+5. Draft the teaching sequence and solutions in manageable sections.
+6. Review the academic content against the source material.
+7. Assemble and typeset the complete part using the approved visual standard, placing the official front cover first and the official back cover last.
+8. Export both the editable Word master and the PDF.
+9. Preview the actual pages in both formats and correct layout, equation or pagination problems.
+10. Mark the part complete in the tracker and preserve the editable source alongside the final publication file.
 
 Work in manageable sections when that is more reliable than attempting one enormous draft. Preserve progress and source attribution as work proceeds.
 
-## 11. Publication
+## 13. Publication
 
 These are content-production requirements. Do not change the website, database, publication pipeline or live student experience merely because a document is being drafted.
 
@@ -159,4 +182,4 @@ When publication is requested, use the established Bright Minds production workf
 
 ## Non-negotiable summary
 
-Bright Minds teaching documents must be **exam-led, tightly scoped, divided into coherent parts, simple to understand, and visually excellent**. Explain each concept, add an example when useful, then connect it immediately to relevant past-paper questions with worked answers. Decide deliberately what belongs in each part, make continuations clear, avoid formal learning objectives and unnecessary textbook content, and verify both academic accuracy and page design before calling a document final.
+Bright Minds teaching documents must be **exam-led, tightly scoped, divided into coherent parts, simple to understand, and visually excellent**. Explain each concept, add an example when useful, then connect it immediately to relevant past-paper questions with worked answers. Decide deliberately what belongs in each part, make continuations clear, avoid formal learning objectives and unnecessary textbook content, use the official Bright Minds front cover first and back cover last, and deliver both an editable Word document and a matching PDF. Verify academic accuracy, branding, page order and layout before calling a document final.
