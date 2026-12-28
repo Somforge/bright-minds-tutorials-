@@ -42,3 +42,19 @@
   #previewShell .pagedjs_pages { display:block!important; }
   #previewShell .pagedjs_page { box-shadow:none!important; margin:0!important; break-after:page; }
 }
+
+/* Reusable teaching callouts */
+#documentPreview .bm-callout{break-inside:avoid;margin:17px 0;padding:14px 17px;border-radius:8px;border:1px solid #D9E2EC;background:#F7FAFC;color:#243B53}
+#documentPreview .bm-callout-title{display:block;font:800 9pt "Manrope",sans-serif;letter-spacing:1.1pt;text-transform:uppercase;margin:0 0 7px}
+#documentPreview .bm-definition{background:#EEF5FC;border-left:5px solid #3478B8}
+#documentPreview .bm-definition .bm-callout-title{color:#245B91}
+#documentPreview .bm-important{background:#FFF8E8;border-left:5px solid #E59A28}
+#documentPreview .bm-important .bm-callout-title{color:#925B0A}
+#documentPreview .bm-exam-tip{background:#FFF4F1;border-left:5px solid #D96B50}
+#documentPreview .bm-exam-tip .bm-callout-title{color:#A33D2B}
+#documentPreview .bm-example{background:#F0FAF8;border-left:5px solid #00A99B}
+#documentPreview .bm-example .bm-callout-title{color:#087F78}
+#documentPreview .bm-clinical{background:#F3F0FA;border-left:5px solid #8064B5}
+#documentPreview .bm-clinical .bm-callout-title{color:#62449A}
+#documentPreview .bm-summary{background:#EDF7F1;border-left:5px solid #329B65}
+#documentPreview .bm-summary .bm-callout-title{color:#207348}
