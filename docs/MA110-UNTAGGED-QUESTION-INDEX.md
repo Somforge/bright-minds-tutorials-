@@ -3,15 +3,15 @@
 **Status:** Provisional classification of the 80 records whose topic fields were blank.  
 **Updated:** 28 December 2026  
 **Source:** Supabase MA110 course question bank, full prompt and mathematical-expression review.  
-**Important:** Part numbers are provisional. These records are indexed by stable database ID and bank position. A bank position is not an original examination question number.
+**Important:** The opening part numbers are confirmed; the family codes below follow that sequence. These records are indexed by stable database ID and bank position. A bank position is not an original examination question number.
 
 ## Classification key
 
 | Provisional family | Meaning |
 |---|---|
 | P1 | Sets of numbers / recurring decimals (recurring decimal records only; set operations are kept in a separate candidate family pending final part boundaries) |
-| P2 | Surds and rationalising denominators |
-| P3 | Irrational numbers and proof by contradiction |
+| P2 | Irrational numbers and proof by contradiction |
+| P3 | Surds and rationalising denominators |
 | SET | Set notation, operations, identities and proofs |
 | BIN | Binary operations and algebraic structures |
 | FUN | Functions, domain/range, composition, inverse, parity and piecewise definitions |
@@ -21,7 +21,7 @@
 | QUA | Quadratic equations, roots, completing the square and extrema |
 | CPN | Complex numbers and complex-number proofs |
 
-The codes are working classification labels, not approved student-facing part numbers.
+The codes are internal classification labels aligned to the confirmed student-facing part numbers.
 
 ## MA110 – 2015/2016 (26 untagged records)
 
@@ -29,18 +29,18 @@ The codes are working classification labels, not approved student-facing part nu
 |---:|---|---|---|
 | 1 | `5e3c62f7-86bf-4ca1-b20d-14d5cc19b9fe` | SET | Simplify a complement expression when two sets are disjoint. |
 | 2 | `acd4ff78-46f4-4c8b-b2be-22a1427e4b9b` | P1 | Convert the pure recurring decimal (2.\\overline{143}) to (a/b). |
-| 3 | `2c7aef7c-584f-4bee-9a57-b5a06540e443` | P2 | Rationalise a denominator involving a cube root and a fourth root. |
+| 3 | `2c7aef7c-584f-4bee-9a57-b5a06540e443` | P3 | Rationalise a denominator involving a cube root and a fourth root. |
 | 4 | `d5047cab-6183-4933-9a19-ff7ac0eca356` | GRA | Sketch a rational function and determine domain and range. |
 | 5 | `ebbce530-fd51-46a2-9daf-fb0f14a40160` | SET / proof | Prove the cancellation law (A+C=B+C\\Rightarrow A=B) over the reals. Keep as a proof/algebra cross-reference if the final taxonomy separates abstract set proofs from algebraic laws. |
 | 6 | `0255a954-a80f-4745-a3e2-d9c3fafc462c` | BIN / EQI | Solve an equation involving a defined binary operation and absolute value. |
-| 7 | `b6ab594b-13af-4db5-bf04-01488e2a3e5b` | P2 | Rationalise a product of two binomial surd factors in the denominator. |
+| 7 | `b6ab594b-13af-4db5-bf04-01488e2a3e5b` | P3 | Rationalise a product of two binomial surd factors in the denominator. |
 | 8 | `770c2b32-a5d8-4186-8e0f-9e8a32f5705e` | FUN | Classify a function as even, odd or neither. |
 | 9 | `60e56ec8-86ca-49b3-b389-e0e773ce4750` | EQI | Solve an equation involving several square roots; check domain restrictions and extraneous roots. |
 | 10 | `ea1bf6d0-4ee6-4293-a147-33b19083dd03` | POL | Solve a quartic polynomial equation. |
 | 11 | `d0db41bc-ffc1-464a-82e6-9ea8de43fad9` | CPN | Solve simultaneous real-variable conditions arising from a complex rational equation. |
 | 12 | `6afdaa83-d3bc-44e7-bc47-dc62267d9eef` | GRA | Sketch a radical function and determine its range and domain. |
 | 13 | `8fa8c329-2113-4dae-aed3-1f05498c0566` | QUA | Use the roots of a quadratic to find the difference of its roots. |
-| 14 | `abefb11c-f237-4603-ad43-3996450f1da0` | P3 | Prove that \\(\\sqrt3\\) is irrational. |
+| 14 | `abefb11c-f237-4603-ad43-3996450f1da0` | P2 | Prove that \\(\\sqrt3\\) is irrational. |
 | 15 | `65fb65f4-35d7-459f-94db-50d19ed03f76` | EQI | Solve a rational inequality and express the solution in interval notation. |
 | 16 | `282caa6d-3520-44ee-8be2-ed89daa6ba09` | FUN | Verify that two given functions are inverses. |
 | 17 | `a677ae28-a753-4da4-8bcb-30149d8fcb12` | QUA | Complete the square and find the maximum value and its location. |
@@ -71,14 +71,14 @@ The codes are working classification labels, not approved student-facing part nu
 | 11 | `90eddb96-5ff5-4454-b701-f9922e0e193c` | POL | Complete the factorisation of the quartic from the preceding subpart. |
 | 12 | `0d4fe8e4-dcda-40a2-9a56-2f9b855c2cd9` | P1 | Convert the pure recurring decimal (0.\\overline{12}) to simplest (a/b). |
 | 13 | `4644e499-ba8b-4983-9652-4d44e608aa07` | P1 | Convert (1.\\overline{12}) to simplest (a/b). |
-| 14 | `0a25ca2c-0e06-42fd-9e26-4674e0dcb900` | P3 | Use the irrationality of \\(\\sqrt6\\) to prove \\(\\sqrt2+\\sqrt3\\) irrational. |
+| 14 | `0a25ca2c-0e06-42fd-9e26-4674e0dcb900` | P2 | Use the irrationality of \\(\\sqrt6\\) to prove \\(\\sqrt2+\\sqrt3\\) irrational. |
 | 15 | `caa8f841-4f74-4217-9d27-ab7a3d5f3c6a` | POL | Solve a quartic polynomial equation. |
 | 16 | `6467e904-36e0-45b9-ba0a-08d93cc161ac` | GRA | Sketch a negative modulus function. |
 | 17 | `80acb27f-b640-47f8-9979-3f9717b25e8f` | GRA | Sketch a radical function. |
 | 18 | `211b34d0-3c1e-4798-8d69-f87614bda2e7` | QUA | Find the vertex and intercepts of a quadratic function. |
 | 19 | `cd841d34-1b84-4023-8fad-d4908a85a169` | QUA | Use the original roots of a quadratic to form a new quadratic with transformed roots. |
 | 20 | `efce6b17-cf77-4afd-95c4-33058ca5f991` | BIN / SET | Test whether a power-set expression defines a binary operation on a universal power set. |
-| 21 | `53162baa-18ee-41c1-a357-471f320998af` | P2 | Simplify an expression involving a ratio of surds and a polynomial in that ratio. |
+| 21 | `53162baa-18ee-41c1-a357-471f320998af` | P3 | Simplify an expression involving a ratio of surds and a polynomial in that ratio. |
 | 22 | `f9834acf-e1cc-4baa-8d3c-19bd071641a2` | FUN | Solve an equation involving two compositions of functions. |
 | 23 | `17db6103-0953-4528-a2b3-4f0acdd92b95` | QUA | Complete the square and state the turning point. |
 | 24 | `f163b669-cd13-4e33-9708-53328456cb39` | EQI | Solve an equation involving the absolute value of a rational expression. |
@@ -92,9 +92,9 @@ The codes are working classification labels, not approved student-facing part nu
 | Bank position | Database record ID | Provisional family | Question pattern / mathematical content |
 |---:|---|---|---|
 | 1 | `6da17d0e-5f63-4bbb-97ac-af9acd7549f2` | SET | Simplify a compound set expression involving intersections, unions and complements. |
-| 2 | `405b0de3-add7-442d-8767-21341b60af0d` | P2 | Rationalise a denominator containing products of binomial surds. |
+| 2 | `405b0de3-add7-442d-8767-21341b60af0d` | P3 | Rationalise a denominator containing products of binomial surds. |
 | 3 | `651b1e66-249a-41ce-b7d9-b28f9a506683` | FUN / GRA | Sketch a piecewise-defined function, showing the intervals and endpoint behaviour. |
-| 4 | `24af29f3-cf48-45d6-956c-088f9a9b2440` | P3 | Prove that \\(\\sqrt2\\) is irrational. |
+| 4 | `24af29f3-cf48-45d6-956c-088f9a9b2440` | P2 | Prove that \\(\\sqrt2\\) is irrational. |
 | 5 | `111c832c-db2f-4345-b808-4cd31c3b8ef6` | POL / CPN | Use synthetic division to find quotient and remainder when dividing a polynomial by a complex linear factor. |
 | 6 | `7ea4c436-e261-469d-80b9-3f3ca745e18a` | P1 | Convert (2.07\\overline2) to a fraction; two non-recurring digits precede the recurring digit. |
 | 7 | `9135e65a-2560-410a-80c8-20a2078a8196` | QUA | Complete the square and identify the axis of symmetry and extremum. |
@@ -114,7 +114,7 @@ The codes are working classification labels, not approved student-facing part nu
 | 21 | `71ca0181-e9c2-4b56-bfd3-cb78357c19c6` | CPN | Solve for x and y from a complex equation. |
 | 22 | `92ebe2a0-a036-4493-8d3f-af0ce627bde3` | ALG | Simplify an expression involving powers with variable exponents; exact intended restrictions need checking. |
 | 23 | `7cbacea0-3723-48e2-863d-fb8f6c3786f4` | GRA | Sketch a radical function and determine domain and range. |
-| 24 | `7652e03b-4c2f-4ef4-b171-6d66971dbeaa` | P2 | Rationalise a denominator involving cube and fourth roots. |
+| 24 | `7652e03b-4c2f-4ef4-b171-6d66971dbeaa` | P3 | Rationalise a denominator involving cube and fourth roots. |
 | 25 | `a993ca7e-2099-4dee-a410-179749e52f2b` | QUA / EQI | Determine parameter values for which a quadratic equation has exactly one solution. |
 | 26 | `c349d207-84da-456e-accb-9129fb785cef` | EQI | Use the definition of absolute value to solve an equation. |
 
