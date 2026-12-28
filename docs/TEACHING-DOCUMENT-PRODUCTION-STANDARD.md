@@ -67,6 +67,24 @@ The order can change when the material calls for it. Sometimes the clearest teac
 
 The key rule is: **after a concept has been explained, connect it to relevant examination practice and show the student how to answer it.** Do not collect all questions in a detached block at the end if they can be taught more effectively alongside the relevant concept.
 
+### 5.1 Build understanding progressively: simple to demanding
+
+Within each concept, deliberately scaffold the student's thinking. Do not begin with the hardest examination problem if the student has not yet built the method needed to solve it.
+
+Where the topic supports it, move through a progression such as:
+
+1. **Understand the idea:** explain the principle in plain language and clarify what the student is being asked to do.
+2. **First guided example:** use a straightforward example with small steps, showing the basic operation or rule.
+3. **Develop the method:** introduce a slightly less direct example that requires the student to make a choice, combine steps or recognise a pattern.
+4. **Apply the principle:** work through a representative examination-style question that tests whether the student can use the concept independently.
+5. **Increase the challenge:** introduce more demanding past-paper variations that require deeper reasoning, multiple principles, interpretation, proof or careful decision-making, when those demands occur in the source bank.
+
+This is a teaching progression, not a rigid five-step template. Some concepts need fewer stages; others need more. Do not add artificial easy questions or unnecessary examples just to fill the sequence. Use the actual demands of the examination questions to decide how far and how quickly to progress.
+
+As the questions become harder, make the change in thinking visible. Explain what makes the later question more demanding, which earlier principle is being reused, and how the student should decide on the next step. Gradually reduce the amount of prompting so students move from following a worked method to applying it themselves.
+
+Do not confuse longer calculations with deeper understanding. Progression should reflect the actual mathematical thinking required, not merely the number of lines in a solution.
+
 ## 6. Past-paper questions and worked answers
 
 Past-paper integration is central to the document, not an optional appendix.
@@ -106,7 +124,10 @@ Design requirements:
 
 - Use a consistent Bright Minds visual identity, with navy as the main brand colour and orange as the accent for examination-question cards.
 - Use large, comfortable, highly readable text. Aim for approximately 20–22 pt body text where the page format and content allow; adjust only when necessary to preserve legibility and page balance.
-- Use generous spacing and clear visual hierarchy.
+- Design pages deliberately for reading and study: use a clear hierarchy of section titles, subheadings, body text, examples, question cards and worked solutions. A student should be able to scan a page and immediately understand where the explanation ends, where a question begins and where its solution is shown.
+- Keep text comfortably readable at normal screen and print size. The 20–22 pt body-text target is an aspiration, not a reason to squeeze content or create unnecessarily long documents; choose a practical size that remains genuinely legible and consistent across the page.
+- Keep paragraphs short, avoid dense walls of text, and give equations and multi-line working enough vertical space. Prevent equations, question cards, worked solutions, headings and diagrams from splitting awkwardly across pages.
+- Use page breaks intentionally. Avoid isolated headings at the bottom of a page, cramped final lines, excessive blank pages and content pressed against the margins. Review every page at normal reading size in both Word and PDF.
 - Typeset equations, fractions, roots, indices, powers and symbols accurately and consistently.
 - Align equations and working carefully. Keep multi-step solutions easy to follow.
 - Use diagrams, graphs, tables and number lines when they genuinely improve understanding. Mathematical visuals must be accurate and relevant, not decorative.
