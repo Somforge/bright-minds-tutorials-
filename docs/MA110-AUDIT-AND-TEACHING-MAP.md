@@ -27,6 +27,19 @@ The nine structured papers are:
 
 A database status of “reviewed” indicates a transcription/review workflow state; it does not by itself certify pedagogical suitability, source attribution or correctness of a worked solution.
 
+
+## Record-level indexes and scan reconciliation
+
+The question-level index work is now committed:
+- [Tagged question index — Batch 1](MA110-TAGGED-QUESTION-INDEX-BATCH-1.md): 51 records across three papers.
+- [Tagged question index — Batch 2](MA110-TAGGED-QUESTION-INDEX-BATCH-2.md): 63 records across the remaining three papers.
+- [Untagged question index — record level](MA110-UNTAGGED-QUESTION-INDEX-RECORD-LEVEL.md): 80 records across the three papers with missing tags.
+- [Scanned archive reconciliation](MA110-SCANNED-ARCHIVE-RECONCILIATION.md): current scan-page inventory, known duplicates, scan-only sittings, recurring-decimal evidence and unresolved source identities.
+
+All 194 structured records now have a record-level index. This does **not** mean all questions in the scanned archive have been captured. The scans show additional sittings, including 2022 Test Two, a 2021/22 sessional exam, a 2019 Test II, and a 15 August 2022 deferred test. Duplicate scans and additional standalone PDFs still require full question-level reconciliation. The unidentified final paper on scan pages 78–81 and the 2026 final sessional PDF remain outside the MA110 inventory until course identity is confirmed.
+
+The original Set Theory Part 1 lecture note referenced as DOC-20261208-WA0011.pdf and a separate MA110 equation/formula bank were not located in the current Library search/listing. The rejected generated Sets-of-Numbers draft is not an acceptable substitute.
+
 ## Recurring-decimal findings
 
 A full-prompt and mathematical-expression scan identified **eight recurring-decimal question records across six of the nine structured papers**. Seven are suitable for the alignment-and-subtraction approach; one explicitly asks for a geometric-series solution.
