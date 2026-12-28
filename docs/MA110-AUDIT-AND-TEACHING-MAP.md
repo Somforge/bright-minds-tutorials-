@@ -66,24 +66,30 @@ Keep asking: Where does the recurring block begin? Are there non-recurring digit
 
 Do not teach this as a blind two-equation/three-equation rule. Students should inspect the number and understand why the equation count follows from the position of the recurring block. Teach geometric series separately when the question explicitly requests it.
 
-## Provisional topic map
+## Teaching-part architecture: exam-led, not generic topic-led
 
-The current records support these broad teaching areas. The order and division into parts remain provisional until the other source PDFs and original notes are inspected.
+**The broad list of mathematical topics above must not be treated as the final document structure.** Bright Minds documents should be divided into numbered teaching parts that follow the recurring patterns in the actual MA110 examination questions and the order in which students can understand them. Each part should gather related question types into a coherent unit, even when a conventional syllabus might place them under a different broad heading.
 
-1. Number systems, rational and irrational numbers, recurring decimals, proofs of irrationality.
-2. Surds and radicals: simplification, operations and rationalising denominators.
-3. Sets and intervals: notation, subsets, complements, union, intersection, Cartesian products, De Morgan's laws, set identities and number-line representation.
-4. Binary operations: definition/closure, commutativity, associativity, identity/inverse where assessed, nested operations.
-5. Algebraic manipulation and equations.
-6. Quadratic equations and functions: completing the square, discriminants, roots and transformations of roots, vertices and extrema.
-7. Polynomials: division, synthetic division, factor/remainder theorems, factorisation and polynomial equations.
-8. Functions and mappings: domain/range, composition, inverse, one-to-one, onto, bijections, even/odd functions.
-9. Function graphs: quadratic, modulus, radical, rational and piecewise graphs; intercepts and asymptotes.
-10. Equations and inequalities: modulus, rational, quadratic and radical forms; interval notation, restrictions and checking.
-11. Complex numbers: arithmetic, conjugates, solving for real components and proofs involving complex numbers.
-12. Sequences and series: arithmetic/geometric progressions and sums; geometric-series conversion when explicitly assessed.
-13. Optimisation and applications.
-14. Matrices and coordinate geometry; establish their full scope from original papers.
+The user's proposed structure illustrates the intended approach:
+- **Part 1 — Sets of Numbers and Recurring Decimals**
+- **Part 2 — Surds and Rationalising the Denominator**
+- **Part 3 — Irrational Numbers and Proof by Contradiction**
+
+These are examples of the desired organization, not yet a locked final sequence. The remaining parts must be determined by inspecting all question prompts, subparts, mathematical notation, original papers, notes and any equation bank. Do not force every topic into a generic syllabus outline or assume the provisional list above is the final arrangement.
+
+For each proposed part:
+1. Identify the exact question patterns that belong together across the papers.
+2. Group those patterns into clear subtopics students can recognise.
+3. Arrange subtopics from the prerequisite idea to the more demanding examination application.
+4. Select representative questions from different papers and order them by the mathematical thinking required, not simply by paper year or calculation length.
+5. Preserve each question's original wording, values, source paper, year and question/part number wherever available.
+6. Give every question a stable index entry such as **Part 2 → Rationalising the denominator → conjugate denominator**, with a source reference. This makes questions easy to locate, retrieve, cross-reference and reuse in later lessons, quizzes and website features.
+7. Where the same question type appears in multiple papers, group the pattern and list all verified source occurrences rather than scattering near-identical examples without explanation.
+8. Keep a question in more than one part only when it genuinely tests distinct skills; record the cross-reference rather than duplicating the source record.
+
+The final structure must be a **part-by-part examination map**, not just a list of topic names. Each part should have: part title, scope, subtopic sequence, exam-question patterns, linked source questions, prerequisite links and teaching progression.
+
+Do not finalize part numbering or publish the full sequence until the unextracted source resources have been checked and the 194 structured records have been mapped. The recurring-decimal part can continue to be developed as a working lesson, but its final placement and neighbouring parts must be confirmed in the complete map.
 
 ## Additional source materials awaiting extraction and comparison
 
