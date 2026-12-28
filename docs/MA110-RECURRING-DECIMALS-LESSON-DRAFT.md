@@ -399,7 +399,22 @@ x&=\frac{116}{99}.
 
 The first structured-bank review did not contain every recurring-decimal question. The following items were recovered by inspecting the original scan pages. Their source references are retained even where the paper year or question number is not visible.
 
-#### Past-paper question G — MA110 Test 1, scan pages 34–35 (year not visible)
+#### Past-paper question G — Mathematics Past Paper (2023/2024), bank position 1(ii)
+
+**Original wording:** “Express 2.590, with the recurring bar over 90, as a fraction \\(\\frac ab\\) in its lowest terms.” (2.5 marks.) The full question's part (i) is a set-identity proof; this subpart must also be indexed under recurring decimals.
+
+Let \\(x=2.5\\overline{90}\\):
+
+\\[
+\\begin{aligned}
+10x&=25.909090\\ldots\\\\
+1000x&=2590.909090\\ldots\\\\
+990x&=2565\\\\
+x&=\\frac{2565}{990}=\\boxed{\\frac{57}{22}}.
+\\end{aligned}
+\\]
+
+#### Past-paper question H — MA110 Test 1, scan pages 34–35 (year not visible)
 
 **Original wording:** “Express the following in the form \\(\\frac ab\\), where \\(a,b\\in\\mathbb Z\\) and \\(b\\ne0\\).” The paper gives two items:
 
@@ -423,7 +438,7 @@ x&=\\frac{1299}{990}=\\frac{433}{330}.
 
 The same question set appears again at scan page 76. It is a duplicate scan and must not be counted as a second paper occurrence.
 
-#### Past-paper question H — MA110 scan page 63 (paper identity and question number not visible)
+#### Past-paper question I — MA110 scan page 63 (paper identity and question number not visible)
 
 **Original wording:** “Express the following in the form of \\(\\frac ab\\), where a and b are integers, \\(b\\ne0\\).”
 
