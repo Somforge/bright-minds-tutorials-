@@ -201,7 +201,8 @@ function renderSelected(){
 }
 function move(i,d){const j=i+d;if(j<0||j>=selected.length)return;[selected[i],selected[j]]=[selected[j],selected[i]];renderSelected();}
 function fieldText(id){return $(id).value.trim();}
-function paragraphs(v){return String(v||"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>'<p>'+esc(x).replace(/\n/g,"<br>")+'</p>').join("");}
+function inlineFormat(v){return esc(v).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>");}
+function paragraphs(v){return String(v||"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>'<p>'+x.split("\n").map(inlineFormat).join("<br>")+'</p>').join("");}
 function lessonSections(v){
  let html="",buffer=[];
  const flush=()=>{if(buffer.length){html+=paragraphs(buffer.join("\n\n"));buffer=[];}};
