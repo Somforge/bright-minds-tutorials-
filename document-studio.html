@@ -5,6 +5,10 @@
 <meta name="theme-color" content="#102A43"><title>Document Studio | Bright Minds Tutorials</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./document-studio-print.css">
+<script>window.PagedConfig={auto:false};</script>
+<script defer src="https://unpkg.com/pagedjs@0.5.0/dist/paged.polyfill.js"></script>
+<script defer src="./document-studio-publishing.js"></script>
 <script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <style>
@@ -114,7 +118,7 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 <div class="field"><label for="introText">INTRODUCTION / LESSON OVERVIEW</label><textarea id="introText" placeholder="Briefly introduce the lesson and explain what students will learn."></textarea></div>
 <div class="field"><label for="outcomes">LEARNING OUTCOMES</label><textarea id="outcomes" placeholder="At the end of this lesson, students should be able to…"></textarea></div>
 <div class="field"><label for="teachingNotes">ESSENTIAL FOUNDATION (ONLY WHAT STUDENTS NEED)</label><textarea id="teachingNotes" style="min-height:130px" placeholder="Include only prerequisite ideas students genuinely need for this part. Do not spend space explaining familiar basics that do not help solve the questions."></textarea><div class="helper">Avoid padding. Begin with the knowledge needed to understand and apply the methods in this part.</div></div>
-<div class="field"><label for="lessonContent">TEACHING CONTENT — ORGANIZED BY QUESTION TYPE</label><textarea id="lessonContent" style="min-height:360px" placeholder="Use ## for each examinable question type and ### for its smaller steps. For each type, follow this order:&#10;1. How to recognize the question&#10;2. The method and why it works&#10;3. One fully worked teaching example&#10;4. Common mistakes / exam traps&#10;5. Insert the related past-paper practice after this section.&#10;&#10;Keep explanations concise. Use blank lines between paragraphs. Put each equation on its own line using LaTeX, e.g. \\(\\frac{x+1}{x-2}\\leq 3\\)."></textarea><div class="helper">Teach one question type at a time. Do not collect all practice questions at the end if they test different methods. Keep each part focused and readable.</div></div>
+<div class="field"><label for="lessonContent">TEACHING CONTENT — ORGANIZED BY QUESTION TYPE</label><textarea id="lessonContent" style="min-height:360px" placeholder="Use ## for each examinable question type and ### for smaller steps. Add highlighted blocks with ::: definition, ::: important, ::: exam, ::: example, ::: clinical or ::: summary, then close each block with ::: on its own line. For each type, follow this order:&#10;1. How to recognize the question&#10;2. The method and why it works&#10;3. One fully worked teaching example&#10;4. Common mistakes / exam traps&#10;5. Insert the related past-paper practice after this section.&#10;&#10;Keep explanations concise. Use blank lines between paragraphs. Put each equation on its own line using LaTeX, e.g. \\(\\frac{x+1}{x-2}\\leq 3\\)."></textarea><div class="helper">Teach one question type at a time. Do not collect all practice questions at the end if they test different methods. Keep each part focused and readable.</div></div>
 <div class="field"><label for="motivation">MOTIVATIONAL MESSAGE (OPTIONAL)</label><textarea id="motivation" placeholder="A short encouragement or study reminder for students."></textarea></div>
 <div class="field"><label for="sourceNote">SOURCE / REFERENCE NOTE (OPTIONAL)</label><input id="sourceNote" placeholder="e.g. MA110 past papers, 2018–2023"></div>
 <div class="actions"><button class="btn secondary" id="saveDraft">Save local backup</button><button class="btn ghost" id="loadDraft">Load local backup</button></div>
@@ -206,15 +210,19 @@ function fieldText(id){return $(id).value.trim();}
 function inlineFormat(v){return esc(v).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>");}
 function paragraphs(v){return String(v||"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>'<p>'+x.split("\n").map(inlineFormat).join("<br>")+'</p>').join("");}
 function lessonSections(v){
- let html="",buffer=[];
+ let html="",buffer=[],callout=null,calloutLines=[];
  const flush=()=>{if(buffer.length){html+=paragraphs(buffer.join("\n\n"));buffer=[];}};
+ const closeCallout=()=>{if(!callout)return;const names={definition:"Definition",important:"Important concept",exam:"Exam tip",example:"Worked example",clinical:"Clinical connection",summary:"Key summary"};const title=callout.title||names[callout.type]||"Learning note";html+='<aside class="bm-callout bm-'+esc(callout.type)+'"><strong class="bm-callout-title">'+esc(title)+'</strong>'+paragraphs(calloutLines.join("\n\n"))+'</aside>';callout=null;calloutLines=[];};
  String(v||"").split("\n").forEach(line=>{
-  const t=line.trim();
+  const t=line.trim(),start=t.match(/^::: *(definition|important|exam|example|clinical|summary)(?: +(.*))?$/i);
+  if(start){flush();closeCallout();callout={type:start[1].toLowerCase(),title:(start[2]||"").trim()};return;}
+  if(t===":::"&&callout){closeCallout();return;}
+  if(callout){calloutLines.push(line);return;}
   if(t.startsWith("## ")){flush();html+='<h2>'+esc(t.slice(3))+'</h2>';}
   else if(t.startsWith("### ")){flush();html+='<h3>'+esc(t.slice(4))+'</h3>';}
   else buffer.push(line);
  });
- flush();return html;
+ flush();closeCallout();return html;
 }
 
 function lessonWithQuestions(source){
@@ -267,88 +275,41 @@ function buildDocument(){
  const mode=$("writingStyle")&&$("writingStyle").value==="ruled"?"ruled-notes":"clean-notes";
  return '<div class="document-body '+mode+'" style="font-size:'+font+'pt">'+cover+titlePage+body+'<div class="doc-footer">Bright Minds Tutorials · Learn. Understand. Excel.</div></div>';
 }
-function generate(){
+async function generate(){
  const html=buildDocument();if(!html)return;generatedHtml=html;
- $("previewShell").innerHTML='<article id="documentPreview">'+html+'</article>';
- $("print").disabled=false;$("word").disabled=false;$("exportStatus").textContent="Preview generated. Review it before exporting.";
- $("documentPreview").style.setProperty("--doc-print-size",($("fontSize").value||12)+"pt");typeset($("documentPreview"));
+ const source=document.createElement("article");source.id="documentPreview";source.innerHTML=html;
+ source.style.setProperty("--doc-print-size",($("fontSize").value||14)+"pt");
+ $("previewShell").innerHTML='<div class="preview-placeholder">Laying out your pages…</div>';
+ $("generate").disabled=true;$("exportStatus").textContent="Typesetting content and calculating page breaks…";
+ try{
+  await typeset(source);
+  if(!window.BrightMindsPublisher)throw new Error("The publishing engine has not loaded yet. Wait a moment and try again.");
+  const flow=await window.BrightMindsPublisher.paginate(source,$("previewShell"));
+  $("print").disabled=false;$("word").disabled=false;
+  $("exportStatus").textContent="Professional page preview ready · "+(flow.total||flow.pages?.length||"")+" pages. Check the page layout before exporting.";
+ }catch(error){
+  $("previewShell").innerHTML='<div class="preview-placeholder">'+esc(error.message||String(error))+'</div>';
+  $("exportStatus").textContent="Preview could not be paginated.";
+  $("print").disabled=true;
+ }finally{$("generate").disabled=false;}
 }
 function setPdfProgress(percent,label,detail){const box=$("pdfProgress");if(box)box.hidden=false;$("pdfProgressFill").style.width=Math.max(0,Math.min(100,percent))+"%";$("pdfProgressPercent").textContent=Math.round(percent)+"%";$("pdfProgressLabel").textContent=label;$("pdfProgressDetail").textContent=detail;}
 function formatElapsed(ms){const total=Math.floor(ms/1000);return "Elapsed "+Math.floor(total/60)+":"+String(total%60).padStart(2,"0");}
 async function printCleanDocument(){
  if(!generatedHtml)return;
  const button=$("print"),wordButton=$("word"),started=Date.now();
- let frame=null,cleanupTimer=null;
  button.disabled=true;wordButton.disabled=true;
- setPdfProgress(5,"Preparing print-ready document","Waiting for mathematical typesetting and fonts");
- $("exportStatus").textContent="Preparing a high-quality, selectable-text PDF. Please keep this page open.";
+ setPdfProgress(15,"Preparing paginated PDF","Checking the finished page layout");
+ $("exportStatus").textContent="Preparing your high-quality, paginated PDF…";
  try{
-  const preview=$("documentPreview");
-  await typeset(preview);
-  if(document.fonts?.ready)await document.fonts.ready;
-
-  // Print only the document itself. Never print the Studio controls or preview toolbar.
-  const article=preview.cloneNode(true);
-  article.querySelectorAll("script,button,input,select,textarea").forEach(el=>el.remove());
-
-  // MathJax CHTML needs its generated stylesheet as well as the typeset markup.
-  const styleMarkup=[...document.head.querySelectorAll('style,link[rel="stylesheet"]')]
-    .map(node=>node.outerHTML).join("\n");
-  const printStyles=`
-    @page{size:A4;margin:0}
-    html,body{margin:0!important;padding:0!important;width:210mm!important;background:#fff!important}
-    body{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
-    #documentPreview{display:block!important;width:210mm!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;box-shadow:none!important;overflow:visible!important}
-    #documentPreview .document-body{box-sizing:border-box!important;width:210mm!important;margin:0!important;padding:0 18mm!important}
-    #documentPreview .cover{box-sizing:border-box!important;display:flex!important;width:210mm!important;height:297mm!important;min-height:297mm!important;margin:0 -18mm!important;padding:0!important;break-after:page!important;page-break-after:always!important;overflow:hidden!important}
-    #documentPreview .title-page{box-sizing:border-box!important;display:flex!important;width:auto!important;height:257mm!important;min-height:257mm!important;margin:0!important;padding:18mm 0!important;break-after:page!important;page-break-after:always!important}
-    #documentPreview h2,#documentPreview h3{break-after:avoid-page!important;page-break-after:avoid!important}
-    #documentPreview .doc-question,#documentPreview .solution, #documentPreview figure{break-inside:avoid-page!important;page-break-inside:avoid!important}
-    #documentPreview p{orphans:3;widows:3}
-    #documentPreview .doc-footer{break-inside:avoid}
-    #documentPreview .math-block{overflow:visible!important}
-    #documentPreview mjx-container{max-width:100%!important}
-    img{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
-  `;
-
-  frame=document.createElement("iframe");
-  frame.title="Bright Minds PDF print document";
-  frame.setAttribute("aria-hidden","true");
-  frame.style.cssText="position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0";
-  document.body.appendChild(frame);
-  const doc=frame.contentDocument;
-  doc.open();
-  doc.write('<!doctype html><html lang="en"><head><meta charset="utf-8">'+styleMarkup+'<style>'+printStyles+'</style></head><body></body></html>');
-  doc.close();
-  const printArticle=doc.importNode(article,true);
-  printArticle.id="documentPreview";
-  doc.body.appendChild(printArticle);
-
-  if(doc.fonts?.ready)await doc.fonts.ready;
-  const images=[...doc.images];
-  await Promise.all(images.map(img=>{
-    if(img.complete)return Promise.resolve();
-    return new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;});
-  }));
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-
-  setPdfProgress(85,"Document ready for PDF","The browser will open its print dialog");
-  const title=(fieldText("docTitle")||"Bright Minds Notes")+" - "+(fieldText("partNumber")||"Part 1");
-  const printWindow=frame.contentWindow;
-  const removeFrame=()=>{if(cleanupTimer)clearTimeout(cleanupTimer);if(frame?.isConnected)frame.remove();frame=null;};
-  printWindow.addEventListener("afterprint",removeFrame,{once:true});
-  cleanupTimer=setTimeout(removeFrame,120000);
-  printWindow.focus();
-  printWindow.print();
-  setPdfProgress(100,"Print dialog opened","Choose “Save as PDF” and save your document");
-  $("exportStatus").textContent="The print dialog is open for “"+title+"”. Choose “Save as PDF” as the destination, then save. Text and equations remain selectable and sharp.";
+  await window.BrightMindsPublisher.print($("previewShell"));
+  setPdfProgress(100,"Print dialog opened","Choose Save as PDF. Enable background graphics for the full design.");
+  $("exportStatus").textContent="The paginated document is ready. Choose Save as PDF and enable Background graphics to preserve the designed highlights and cover.";
  }catch(err){
-  $("exportStatus").textContent="PDF preparation failed: "+(err&&err.message?err.message:String(err));
-  setPdfProgress(0,"PDF preparation stopped","Check the document and try again");
-  if(frame?.isConnected)frame.remove();
+  $("exportStatus").textContent="PDF export failed: "+(err?.message||String(err));
+  setPdfProgress(0,"PDF export stopped","Generate a fresh preview and try again");
  }finally{
-  button.disabled=false;
-  wordButton.disabled=false;
+  button.disabled=false;wordButton.disabled=false;
   $("pdfProgressTime").textContent=formatElapsed(Date.now()-started);
  }
 }
@@ -452,7 +413,7 @@ $("saveCloudDraft").addEventListener("click",saveCloudDraft);
 $("refreshCloudDrafts").addEventListener("click",()=>refreshCloudDrafts().catch(e=>$("draftStatus").textContent="Could not refresh drafts: "+e.message));
 $("loadCloudDraft").addEventListener("click",loadCloudDraft);
 $("word").addEventListener("click",async()=>{
- if(!generatedHtml)return;const preview=$("documentPreview");
+ if(!generatedHtml)return;const preview=document.createElement("article");preview.id="documentPreview";preview.innerHTML=generatedHtml;
  try{if(window.MathJax&&window.MathJax.startup&&window.MathJax.startup.promise)await window.MathJax.startup.promise;if(window.MathJax&&window.MathJax.typesetPromise)await window.MathJax.typesetPromise([preview]);}catch(e){}
  let mathCss="";try{const sheet=window.MathJax&&window.MathJax.startup&&window.MathJax.startup.output&&window.MathJax.startup.output.styleSheet?window.MathJax.startup.output.styleSheet():null;mathCss=sheet?(sheet.textContent||""):"";}catch(e){}
  const style=document.querySelector("style").textContent;
