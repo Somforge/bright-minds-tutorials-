@@ -29,8 +29,14 @@ window.BrightMindsPublisher = {
     if (!pages) throw new Error("Generate the paginated preview before exporting.");
     // Print the current document rather than a hidden iframe. Android Chrome
     // can route iframe printing through the parent page and include editor UI.
+    const printPanel = target.closest(".panel");
+    if (!printPanel) throw new Error("The publication preview panel could not be located.");
+    printPanel.classList.add("bm-print-panel");
     document.body.classList.add("bm-printing");
-    const cleanup = () => document.body.classList.remove("bm-printing");
+    const cleanup = () => {
+      document.body.classList.remove("bm-printing");
+      printPanel.classList.remove("bm-print-panel");
+    };
     window.addEventListener("afterprint", cleanup, { once: true });
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     window.focus();
