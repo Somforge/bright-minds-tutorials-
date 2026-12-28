@@ -110,3 +110,27 @@ This standard must be improved as Bright Minds develops its teaching approach an
 - Apply improvements consistently to future documents and, where appropriate, revise work that has not yet been approved.
 - Do not treat this standard as frozen or assume that the first version is perfect.
 - Record meaningful changes in GitHub with a clear commit message so that the evolution of the Bright Minds standard is traceable.
+
+
+## 18. Organize MA110 into exam-led teaching parts
+
+MA110 material must not be organized as a generic list of broad syllabus topics. Build a clear sequence of numbered teaching parts around the recurring question patterns found in the actual examination papers and the prerequisites students need to understand them.
+
+The user's proposed examples show the intended structure:
+- **Part 1 — Sets of Numbers and Recurring Decimals**
+- **Part 2 — Surds and Rationalising the Denominator**
+- **Part 3 — Irrational Numbers and Proof by Contradiction**
+
+These examples communicate the preferred style of organization; they are not automatically the final part titles or order. Determine the complete sequence only after auditing the actual question bank, all paper subparts and mathematical expressions, original source papers, notes and any equation bank.
+
+For every part:
+1. Group related examination question patterns into coherent, student-friendly subtopics.
+2. Order the subtopics from the necessary foundational idea to progressively more demanding exam applications.
+3. Arrange questions within each subtopic by the thinking skill required, with simple recognition and application before more complex variations.
+4. Preserve exact source wording, values, conditions and available paper/year/question/part identifiers.
+5. Maintain a stable question index using a hierarchy such as **Part → Subtopic → Question pattern → Source paper and question reference**. This must make each question easy to locate, retrieve, cross-reference and reuse in notes, quizzes and website tools.
+6. Group repeated question patterns across different papers and list every verified source occurrence. Do not scatter equivalent questions randomly.
+7. Cross-reference questions that genuinely test more than one skill instead of creating unnecessary duplicate records.
+8. Keep a distinction between the part sequence used to teach students and the source-paper order used to preserve provenance.
+
+The final planning artifact must be a part-by-part examination map containing each part's title, scope, subtopic sequence, recurring exam-question patterns, source-question references, prerequisites and teaching progression. Do not lock the part numbering until the full source audit and question mapping are complete. The structure should be understandable to students and practical for Bright Minds to maintain and search.
