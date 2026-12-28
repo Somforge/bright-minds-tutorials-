@@ -227,3 +227,12 @@ A separate authoritative MA110 equation/formula bank has not yet been located in
 A previous provisional note incorrectly stated that the 2023/2024 structured paper did not contain a recurring-decimal conversion. The complete bank record now confirms that Question record at bank position 1 has two subparts: (i) a set identity and (ii) “Express 2.590, with the recurring bar over 90, as a fraction a/b in its lowest terms.” The mathematical notation is (2.5\\overline{90}). This is a genuine mixed recurring decimal with one non-recurring digit before a two-digit recurring block. It must be indexed under the recurring-decimal question pattern and cross-referenced to the set-identity question. The previous exclusion is withdrawn.
 
 For (x=2.5\\overline{90}), the alignment method gives (10x=25.909090\\ldots) and (1000x=2590.909090\\ldots). Subtraction gives (990x=2565), hence (x=2565/990=57/22).
+
+
+## 6. Updated evidence status — 28 December 2026
+
+The structured bank is now fully indexed at record level: 114 tagged records in two tagged-index batches and 80 untagged records in the separate untagged index. See the MA110 audit document for links to all three indexes.
+
+The 81-page scanned compilation and separately registered source PDFs have a dedicated reconciliation register. It confirms additional sittings and scan-only questions beyond the nine-paper database. Known duplicate scans include the 8 December 2017 Test 1 (scan pages 44–46 and 72–74) and a repeated question set at pages 34–35 and 76. The 2022 Test Two geometric-series conversion \(3.\overline7\), 2013 Test One recurring decimal, and several recurring-decimal subparts from an undated Test 1 scan must remain in the source evidence even where the database does not yet have a matching record.
+
+**Important:** all 194 database records being indexed is not the same as completing the full exam-archive audit. The 2022 sessional paper, 2019 Test II, 15 August 2022 deferred paper, unidentified Test 2 and other scan-only material still need full question-level extraction and duplicate matching. The MA110 attribution of the final paper containing trigonometry/calculus remains unconfirmed. The original Set Theory Part 1 note and a separate formula bank have not been located. Therefore, keep the part boundaries and final sequence provisional until those source checks are complete.
