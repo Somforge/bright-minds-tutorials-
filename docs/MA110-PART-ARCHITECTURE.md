@@ -1,0 +1,157 @@
+# MA110 Exam-Led Part Architecture — Working Draft
+
+**Status:** Provisional planning map; not approved as the final part sequence.  
+**Updated:** 28 December 2026  
+**Purpose:** Organize MA110 teaching material around the question patterns actually appearing in the examination collection, while preserving exact source provenance.
+
+## 1. Evidence and boundaries
+
+The structured MA110 question bank currently contains 194 records in nine papers. Topic tags are inconsistent: 80 questions in three older papers have no topic tags. The remaining tagged papers also use overlapping labels and inconsistent levels of detail. The part map below is therefore a working classification framework, not a completed question-by-question audit.
+
+Additional Library sources have been located: an 81-page past-paper compilation, a 38-page 2021–2022 Test 1 and 2 scan, a two-page 2013 test, a six-page 2026 final sessional exam scan, and a 15-page 2022 marked script. These are scanned documents with no selectable text. They must be inspected page by page, checked for duplicates, and reconciled with the structured bank before the sequence is locked.
+
+The user's three examples establish the preferred organization style, but the final part numbers and titles remain subject to the complete audit.
+
+## 2. Proposed opening parts
+
+### Part 1 — Sets of Numbers and Recurring Decimals
+
+**Working scope**
+- Number sets and classification of numbers.
+- Rational and irrational numbers as needed to distinguish number types.
+- Decimal representation and conversion of recurring decimals to fractions.
+- Pure recurring decimals and mixed recurring decimals.
+- Geometric-series treatment only where the source question explicitly requires it; keep it distinct from the alignment-and-subtraction method.
+
+**Exam patterns already verified**
+- Convert a pure recurring decimal into a fraction in simplest form.
+- Convert a mixed recurring decimal, where non-recurring digits precede the recurring block, into a fraction.
+- Identify the correct decimal shift and cancel aligned recurring tails.
+- Convert a recurring decimal by summing a geometric series when explicitly requested.
+
+**Verified source occurrences in the current structured bank**
+- MA110 – 2015/2016, bank position 2: (2.\\overline{143}).
+- MA110 – 2018, bank positions 12 and 13: (0.121212\\ldots) and (1.121212\\ldots).
+- MA110 – Mathematical Methods (2018/2019), bank position 6: (2.07\\overline{2}).
+- M110 Test 1 (23 February 2022), bank position 6: (3.3\\overline{12}).
+- M110 Mathematical Methods I Deferred Test, bank positions 1 and 11: (2.07\\overline{2}) and (5.\\overline{7}) (the latter explicitly requests a geometric series).
+- Mathematics Test (Year unknown), bank position 2: (1.\\overline{17}).
+
+The bank position is not necessarily the original examination question number. Do not relabel it as such. Exact source question numbers, page references and marks must be recovered from the source papers where available.
+
+**Teaching progression**
+1. Understand rational numbers and decimal representation.
+2. Recognize where the recurring block begins.
+3. Pure recurring: align the repeating block using a power of ten and subtract.
+4. Mixed recurring: first move past the non-recurring digits, then align a full recurring cycle and subtract.
+5. Compare patterns and choose the multiplier independently.
+6. Treat the geometric-series question separately when that method is demanded.
+
+### Part 2 — Surds and Rationalising the Denominator
+
+**Working scope**
+- Meaning and simplification of surds.
+- Operations and equivalent forms involving surds.
+- Rationalising denominators with one radical and with products or sums/differences of radicals.
+- Conjugates and final simplified radical forms.
+- Radical equations or inequalities should only be included here if the complete source audit shows they are taught and assessed as part of the same coherent skill sequence; otherwise cross-reference them to the equations/inequalities part.
+
+**Exam patterns already verified**
+- Rationalise a denominator containing a product of binomial surd factors.
+- Rationalise an expression with a difference of square roots and express it in a specified (a+b\\sqrt{xy}) form.
+- Rationalise denominators involving higher roots where required.
+- Simplify expressions to their simplest radical form.
+
+**Verified source occurrences in the current structured bank**
+- MA110 – 2015/2016, bank positions 3 and 7: rationalising denominators involving a fourth root/cube root and products of square-root binomials.
+- Test 1 (2017): topic tag “Surds and rationalization”; exact prompt mapping still required.
+- M110 Test 1 (23 February 2022), bank position 9: rationalise a denominator and express the result in the form (a+b\\sqrt{xy}).
+- Mathematics Test (Year unknown): topic tag “Surds”; exact prompt mapping still required.
+- Mathematical Methods I – Test 1 (2025/2026): topic tag “Surd inequalities”; likely a separate cross-reference unless the complete question shows it belongs naturally in this part.
+
+**Teaching progression**
+1. Understand what a surd represents and when a radical is already simplified.
+2. Simplify radicals using factors and powers.
+3. Recognize denominator structure: single radical, product, or binomial.
+4. Select the suitable multiplier or conjugate and explain why it removes the irrational denominator.
+5. Simplify and check the requested final form.
+
+### Part 3 — Irrational Numbers and Proof by Contradiction
+
+**Working scope**
+- Rational versus irrational numbers.
+- Proofs that square roots and combinations of radicals are irrational.
+- Proofs using a known irrational quantity, including the use of contradiction and algebraic consequences of assuming rationality.
+- Keep routine surd simplification in Part 2; this part focuses on proof and logical structure.
+
+**Exam patterns already verified**
+- Prove that a square root such as \\(\\sqrt3\\) is irrational.
+- Given that one radical is irrational, prove that a related sum of radicals is irrational.
+- Prove irrationality using a stated known fact such as \\(\\sqrt6\\notin\\mathbb Q\\) or \\(\\sqrt{10}\\notin\\mathbb Q\\).
+
+**Verified source occurrences in the current structured bank**
+- MA110 – 2015/2016, bank position 14: prove that \\(\\sqrt3\\) is irrational.
+- M110 Test 1 (23 February 2022), bank position 3: given \\(\\sqrt{10}\\) is irrational, prove \\(\\sqrt2+\\sqrt5\\) is irrational.
+- M110 Mathematical Methods I Deferred Test, bank position 8: prove \\(\\sqrt2+\\sqrt3\\) is irrational, using the fact that \\(\\sqrt6\\) is irrational.
+- Mathematics Test (Year unknown): topic tag “Irrational numbers”; exact prompt mapping still required.
+- Mathematical Methods I – Test 1 (2025/2026): topic tag “Proof of irrationality”; exact prompt mapping still required.
+- Test 1 (2017): topic tag “Irrational numbers”; exact prompt mapping still required.
+
+**Teaching progression**
+1. Distinguish a claim from a proof.
+2. Understand what assuming rationality means: writing a number as a fraction in lowest terms.
+3. Learn the contradiction structure and why lowest terms matter.
+4. Work through a direct square-root irrationality proof.
+5. Extend the reasoning to sums or combinations of radicals using a supplied irrationality fact.
+6. Decide what assumption to make and what contradiction to seek in an unfamiliar proof question.
+
+## 3. Other recurring exam-pattern families found in the structured bank
+
+These are candidate future parts, not final numbering. The complete paper audit may split, merge or reorder them.
+
+| Candidate family | Observed question patterns / subtopics | Initial evidence |
+|---|---|---|
+| Sets and set operations | Set notation, Cartesian products, intervals, complements, intersections, unions, De Morgan's laws, set identities and proofs | Tags and prompts across 2015/16, 2018, 2022, 2023/24, 2025/26 and deferred test. The user's Part 1 title currently groups sets of numbers with recurring decimals; decide whether set operations require a separate part after auditing frequency and teaching sequence. |
+| Algebraic laws and binary operations | Testing whether an operation is binary on a set, evaluating defined operations, solving equations involving a defined operation, algebraic properties | Multiple years, including 2015/16, 2017, 2018 and later tests. |
+| Functions and their properties | Domain and range, composition, inverse functions, one-to-one/bijective functions, even/odd functions, piecewise functions | Repeated across the structured papers. |
+| Function graphs and transformations | Sketching quadratic, modulus, rational and radical functions; transformations; asymptotes; determining domain/range from a graph | Multiple papers; likely needs subtopic separation based on actual question patterns. |
+| Equations and inequalities | Linear/rational inequalities, modulus equations and inequalities, radical equations, quadratic equations, roots and discriminants | Repeated in several papers. Consider separating equation-solving from inequality/sign analysis if the question bank supports a clear student progression. |
+| Polynomials | Remainder and factor theorems, synthetic division, factorisation, polynomial roots and factor tests | Particularly visible in 2017 and 2018, with further later examples. |
+| Complex numbers | Arithmetic, conjugates, reciprocal/equation problems, modulus and argument properties, proof involving real values and unit modulus | Repeated in all or most structured papers. A strong candidate for a dedicated part. |
+| Sequences, series and summation | Sequence patterns, series, sums to infinity, geometric series | Tags in 2023/24 and deferred test; inspect the full questions before deciding the boundary. |
+| Optimization and calculus-related applications | Quadratic maxima/minima, turning points and optimization questions | Appears in older papers and later topic tags; inspect whether the 2023/24 calculus items belong to MA110 scope or a distinct examination unit. |
+| Coordinate geometry and matrices | Coordinate-geometry and matrix questions in the deferred paper | Current evidence is limited; do not create a whole part unless more source papers establish enough coherent material. |
+
+## 4. Stable question-index structure
+
+Every source occurrence must be indexed independently, even when the mathematical pattern is repeated. Use this hierarchy:
+
+**Part → Subtopic → Question pattern → Source paper → Original question number/part → bank record ID and bank position → page → marks → transcription/review status.**
+
+Rules:
+- Preserve the exact question wording and mathematical expression as printed.
+- Keep separate records for repeated occurrences in different papers; link them under the shared pattern.
+- Never treat a bank position as an official question number.
+- Do not infer missing year, paper number, page or marks.
+- Record a cross-reference where one question genuinely tests two different skills.
+- Flag uncertain OCR/transcription for visual verification against the source page.
+- Retain untagged questions and classify from their complete prompt and mathematical expression, not from a search for topic keywords alone.
+
+## 5. Source-audit checklist
+
+- [ ] Inspect all 81 pages of the past-paper compilation, identify each paper, and record page boundaries and duplicate scans.
+- [ ] Inspect all 38 pages of the 2021–2022 Test 1 and 2 scan.
+- [ ] Inspect both pages of the 2013 Test One paper.
+- [ ] Inspect all six pages of the 2026 final sessional exam.
+- [ ] Inspect the 15-page 2022 marked script; use it to verify original questions/answers, not as the sole authority for the question wording.
+- [ ] Compare all additional source questions with the 194 bank records and identify missing/duplicate records.
+- [ ] Reconcile the 80 untagged prompts and all inconsistent existing tags.
+- [ ] Search for and inspect any separate equation/formula bank.
+- [ ] Verify all question numbers, parts, marks and page references from original source images.
+- [ ] Confirm exact front/back cover artwork before final document production.
+
+## 6. Production gate
+
+This map is not approval to publish or to modify the live website/database. It is a planning artifact. Do not finalize the full part sequence, write all final lessons, or generate final Word/PDF deliverables until the complete source audit and question mapping are reconciled. The recurring-decimal lesson may continue as a working manuscript, subject to final placement in the part sequence.
+
+The Library contains exact-name matching cover assets in WebP format: `IMG-20261128-WA0009.webp` and `IMG-20261128-WA0012.webp`. Confirm visually that these are the approved supplied front and back covers before using them. If confirmed, convert without redesigning or altering their artwork when embedding in Word/PDF.
