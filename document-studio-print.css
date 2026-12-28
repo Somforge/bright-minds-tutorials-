@@ -124,3 +124,91 @@
     overflow:visible!important;
   }
 }
+
+
+/* Editorial refinement: deliberate hierarchy and cleaner page composition. */
+#documentPreview .title-page-brand { display:none!important; }
+#documentPreview .title-page {
+  box-sizing:border-box;
+  height:257mm!important;
+  min-height:257mm!important;
+  padding:22mm 9mm 14mm!important;
+  justify-content:center;
+  border-top:1.5mm solid #00A99B;
+}
+#documentPreview .title-page-kicker {
+  display:inline-block;
+  align-self:flex-start;
+  padding:7px 10px;
+  background:#EAF8F6;
+  border-radius:3px;
+  color:#087F78;
+  font-size:8.5pt;
+  letter-spacing:1.6pt;
+}
+#documentPreview .title-page h1 {
+  max-width:165mm;
+  font-size:34pt;
+  line-height:1.13;
+  letter-spacing:-.7pt;
+  margin:18mm 0 7mm;
+  color:#102A43;
+}
+#documentPreview .title-page-subtitle {
+  max-width:145mm;
+  font-size:15pt;
+  line-height:1.55;
+  color:#526B82;
+}
+#documentPreview .title-page-meta {
+  margin-top:22mm;
+  padding-top:7mm;
+  border-top:1px solid #BCCCDC;
+  font-size:9.5pt;
+  line-height:1.9;
+}
+#documentPreview h2 {
+  break-after:avoid-page;
+  page-break-after:avoid;
+  margin-top:22pt;
+  color:#102A43;
+}
+#documentPreview h3 {
+  break-after:avoid-page;
+  page-break-after:avoid;
+}
+#documentPreview p,
+#documentPreview li {
+  orphans:3;
+  widows:3;
+}
+#documentPreview .doc-question,
+#documentPreview .bm-callout,
+#documentPreview .solution,
+#documentPreview figure {
+  break-inside:avoid-page;
+  page-break-inside:avoid;
+}
+#documentPreview .doc-question {
+  border-left-width:4px;
+  border-left-color:#E59A28;
+  background:#FFFCF6;
+  padding:13px 16px;
+}
+#documentPreview .doc-qhead {
+  display:block;
+  padding-bottom:7px;
+  border-bottom:1px solid #F1DFC2;
+  margin-bottom:9px;
+}
+#documentPreview .doc-marks {
+  float:right;
+  color:#925B0A;
+  font-size:9pt;
+}
+#documentPreview .doc-footer {
+  margin-top:30pt;
+  padding-top:9pt;
+  border-top:1px solid #D9E2EC;
+  letter-spacing:.3pt;
+}
