@@ -123,8 +123,10 @@ A beautiful layout is not a substitute for good teaching. Page design must make 
 
 Every completed Bright Minds teaching document must use the approved Bright Minds branded cover assets:
 
-- The official Bright Minds front cover must appear as the **first page** of the document.
-- The official Bright Minds back cover / final-page design must appear as the **last page** of the document.
+- The official Bright Minds front cover must appear as the **first page** of the document. The approved supplied asset is `IMG-20261128-WA0009.jpg` (Bright Minds logo and “Learn. Understand. Excel.” motto, with navy/teal academic styling, books and graduation cap).
+- The official Bright Minds back cover / final-page design must appear as the **last page** of the document. The approved supplied asset is `IMG-20261128-WA0012.jpg` (Bright Minds logo and motto, “Contact Us” panel, and the supplied WhatsApp contact numbers and MTN/Airtel details).
+- Use these exact supplied artworks as the source assets. Preserve their content and proportions; do not redraw, regenerate, crop away important information, alter the logo or invent contact details.
+- If either original asset is unavailable in a later production session, request it again rather than recreating or substituting it.
 - Preserve the approved artwork, layout, branding and visual identity. Do not substitute a generic cover, recreate the logo, or invent a new cover/back-cover design when the official assets are available.
 - Obtain and inspect the actual approved cover and back-cover files when they have not been supplied in the current working materials. Do not guess what they look like.
 - Ensure the teaching content begins after the front cover and ends before the back cover. The back cover is the final page, not an ordinary content page.
