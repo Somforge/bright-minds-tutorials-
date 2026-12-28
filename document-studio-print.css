@@ -212,3 +212,52 @@
   border-top:1px solid #D9E2EC;
   letter-spacing:.3pt;
 }
+
+
+/* Final print isolation: only paginated publication nodes are visible. */
+@media print {
+  body.bm-printing * { visibility:hidden!important; }
+  body.bm-printing #previewShell,
+  body.bm-printing #previewShell * { visibility:visible!important; }
+  body.bm-printing #previewShell {
+    position:absolute!important;
+    inset:0 auto auto 0!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    padding:0!important;
+    margin:0!important;
+    overflow:visible!important;
+  }
+  body.bm-printing #previewShell .pagedjs_pages {
+    display:block!important;
+    width:auto!important;
+    height:auto!important;
+  }
+  body.bm-printing #previewShell .pagedjs_page {
+    position:relative!important;
+    display:block!important;
+    width:210mm!important;
+    height:297mm!important;
+    min-height:297mm!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+    break-after:page!important;
+    page-break-after:always!important;
+    box-shadow:none!important;
+  }
+  body.bm-printing #previewShell .pagedjs_page:last-child {
+    break-after:auto!important;
+    page-break-after:auto!important;
+  }
+  body.bm-printing #previewShell .pagedjs_pagebox {
+    width:210mm!important;
+    height:297mm!important;
+    overflow:hidden!important;
+  }
+  body.bm-printing #previewShell .pagedjs_area,
+  body.bm-printing #previewShell .pagedjs_page_content {
+    overflow:visible!important;
+  }
+}
