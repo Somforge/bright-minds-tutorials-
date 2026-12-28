@@ -187,3 +187,29 @@ The following page-image checks establish additional question patterns. Page num
 The recurring-decimal collection is therefore broader than the original eight structured-bank records. The compilation shows a mixed recurring example (1.3121212\\ldots), another mixed example (0.5333333\\ldots), and a geometric-series example (3.\\overline7). The compilation also contains a recurring-decimal page duplicated at scan pages 35 and 76. Before final counts are stated, all scan pages must be grouped by paper and duplicate copies reconciled.
 
 The 2013 paper is a particularly useful cross-check: the (1.171717\\ldots) item in the year-unknown structured paper may be a duplicate of the 2013 Question 1(b). Retain both references until a record-level comparison is complete.
+
+
+## 10. Paper inventory recovered from the 81-page compilation
+
+The OCR pass identified the following paper headers or paper boundaries. This is a source inventory, not yet a claim that every question on each paper has been transcribed and mapped.
+
+| Scan page where header appears | Paper identity recovered | Audit note |
+|---:|---|---|
+| 1 | MA110 Mathematical Methods I Deferred Test, 9 August 2023 | Appears in the structured bank as the deferred test; verify all subparts against the bank. |
+| 6 | MA110 Mathematical Methods Test 2 | Header visible; date/year still requires closer page-image check. |
+| 11 | MA110 Mathematical Methods I Test Two, 22 July 2022 | Separate 2022 Test Two source; includes a geometric-series recurring-decimal conversion on the following page. |
+| 34 | MA110 Mathematical Methods I Test 1 | Year not visible on the inspected header; pages 34–35 form one paper. |
+| 44 | MA110 Mathematical Methods Test 1, 8 December 2017 | Identified as a 2017 test; compare with structured Test 1 (2017) record. |
+| 50 | MA110 Mathematical Methods, 2017/2018 Sessional Examination, 7 August 2018 | Likely distinct from the 2018 test record; map separately. |
+| 56 | MA110 Mathematical Methods, 2016/2017 academic year, second-term test | Additional paper; verify question coverage against bank. |
+| 58 | MA110 Mathematical Methods, 2015/2016 Academic Year, Test I, 5 September 2015 | Matches the 2015/2016 structured paper. |
+| 65 | MA110 Mathematical Methods, Test One, 2018/19 Academic Year | Likely matches the structured 2018/2019 paper; verify title and contents. |
+| 67 | MA110 Mathematical Methods, 2019 Academic Year, Test II | Additional paper; verify question coverage against bank. |
+| 69 | MA110 Mathematical Methods I Deferred Test, 15 August 2022 | Compare with the structured deferred-test paper; do not confuse with the 2023 deferred test. |
+| 72 | MA110 Mathematical Methods Test 1, 8 December 2017 | Duplicate/alternate scan of the paper whose header appears at page 44; do not double-count. |
+
+The 2021–2022 two-test PDF separately identifies the MA110 Test One of 23 February 2022 and Test Two of 22 July 2022. The 2013 two-page Test One scan is also confirmed. Some paper identities may therefore be duplicated across the two Library source PDFs and the structured bank; reconcile by date, question wording and values before counting them.
+
+### Consequence for the part map
+
+The initial 194-record, nine-paper structured-bank audit is not the full examination collection. The recovered scan contains additional paper identities, including a 2016/17 second-term test, a 2017/18 sessional examination, a 2019 Test II and an August 2022 deferred test. The complete part architecture must be based on this expanded source inventory, not on the original nine-paper count alone.
