@@ -68,6 +68,7 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 #documentPreview .ruled-notes{font-family:Kalam,cursive;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#dce8f1 32px);background-position:0 8px}
 #documentPreview .ruled-notes p{line-height:2.1;margin-bottom:15px}
 #documentPreview .ruled-notes h2,#documentPreview .ruled-notes h3,#documentPreview .ruled-notes .doc-qhead{font-family:Kalam,cursive}
+.pdf-progress{margin:12px 0 4px;padding:13px 14px;border:1px solid #B2F5EA;border-radius:10px;background:#F0FDFA}.pdf-progress[hidden]{display:none}.pdf-progress-top,.pdf-progress-bottom{display:flex;justify-content:space-between;gap:12px;align-items:center}.pdf-progress-top{font-size:12px;color:#102A43}.pdf-progress-bottom{margin-top:7px;font-size:10px;color:#627D98}.pdf-progress-track{height:9px;background:#D9EDEB;border-radius:20px;overflow:hidden;margin-top:10px}.pdf-progress-fill{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#00B8A9,#087F78);transition:width .35s ease;position:relative}.pdf-progress-fill:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 25%,#ffffff70 50%,transparent 75%);animation:pdfShimmer 1.4s linear infinite}@keyframes pdfShimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 </style>
 </head>
 <body>
@@ -131,7 +132,7 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 <section class="panel">
 <div class="actions" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">4. Preview and export</h2><div class="helper">Generate the document before exporting it.</div></div><button class="btn" id="generate">Generate preview</button></div>
 <div class="actions"><button class="btn secondary" id="print" disabled>Print / Save as PDF</button><button class="btn secondary" id="word" disabled>Download editable Word file</button></div>
-<div class="status" id="exportStatus"></div>
+<div class="status" id="exportStatus" aria-live="polite"></div><div id="pdfProgress" class="pdf-progress" hidden role="status" aria-live="polite"><div class="pdf-progress-top"><strong id="pdfProgressLabel">Preparing your PDF…</strong><span id="pdfProgressPercent">0%</span></div><div class="pdf-progress-track"><div id="pdfProgressFill" class="pdf-progress-fill"></div></div><div class="pdf-progress-bottom"><span id="pdfProgressDetail">Getting the document ready</span><span id="pdfProgressTime">Elapsed 0:00</span></div></div>
 <div class="preview-shell" id="previewShell"><div class="preview-placeholder">Your document preview will appear here.</div></div>
 </section>
 </div>
@@ -272,7 +273,35 @@ function generate(){
  $("print").disabled=false;$("word").disabled=false;$("exportStatus").textContent="Preview generated. Review it before exporting.";
  $("documentPreview").style.setProperty("--doc-print-size",($("fontSize").value||12)+"pt");typeset($("documentPreview"));
 }
-async function printCleanDocument(){if(!generatedHtml)return;$("exportStatus").textContent="Preparing your PDF…";try{if(!window.html2pdf){await new Promise((resolve,reject)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";sc.onload=()=>window.html2pdf?resolve():reject(new Error("PDF generator did not load."));sc.onerror=()=>reject(new Error("Could not load the PDF generator. Check your internet connection."));document.head.appendChild(sc);});}const stage=document.createElement("div");stage.style.cssText="position:fixed;left:-12000px;top:0;width:210mm;background:#fff;z-index:-1";stage.innerHTML='<article id="documentPreview" style="width:210mm;max-width:none;min-height:0;margin:0;padding:0;box-shadow:none">'+generatedHtml+'</article>';document.body.appendChild(stage);const css=document.createElement("style");css.textContent='@page{size:A4;margin:0}#documentPreview{width:210mm!important;max-width:none!important;padding:0!important;margin:0!important;box-shadow:none!important}#documentPreview .document-body{padding:0 18mm}#documentPreview .cover{height:297mm!important;min-height:297mm!important;width:210mm!important;margin:0 -18mm!important;padding:0!important;break-after:page;page-break-after:always}#documentPreview .title-page{height:297mm!important;min-height:297mm!important;padding:18mm!important;margin:0 -18mm!important;break-after:page;page-break-after:always}#documentPreview .doc-question,#documentPreview .solution{break-inside:avoid;page-break-inside:avoid}';stage.appendChild(css);const title=(fieldText("docTitle")||"Bright Minds Notes")+" - "+(fieldText("partNumber")||"Part 1");await window.html2pdf().set({margin:0,filename:title.replace(/[^a-z0-9-_ ]/gi,"").replace(/\s+/g,"-")+".pdf",image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:"#ffffff",windowWidth:794},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"]}}).from(stage.querySelector("#documentPreview")).save();stage.remove();$("exportStatus").textContent="PDF downloaded: "+title+".pdf";}catch(err){$("exportStatus").textContent="PDF export failed: "+err.message;}}
+function setPdfProgress(percent,label,detail){const box=$("pdfProgress");if(box)box.hidden=false;$("pdfProgressFill").style.width=Math.max(0,Math.min(100,percent))+"%";$("pdfProgressPercent").textContent=Math.round(percent)+"%";$("pdfProgressLabel").textContent=label;$("pdfProgressDetail").textContent=detail;}
+function formatElapsed(ms){const total=Math.floor(ms/1000);return "Elapsed "+Math.floor(total/60)+":"+String(total%60).padStart(2,"0");}
+async function printCleanDocument(){
+ if(!generatedHtml)return;
+ const button=$("print"),started=Date.now();let timer=null,stage=null;
+ button.disabled=true;$("word").disabled=true;
+ setPdfProgress(2,"Starting PDF export","Preparing the document for export");
+ $("exportStatus").textContent="Please keep this page open while the PDF is being prepared.";
+ timer=setInterval(()=>$("pdfProgressTime").textContent=formatElapsed(Date.now()-started),500);
+ try{
+  if(!window.html2pdf){
+   setPdfProgress(8,"Loading PDF engine","This is usually needed only the first time");
+   await new Promise((resolve,reject)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";sc.onload=()=>window.html2pdf?resolve():reject(new Error("PDF generator did not load."));sc.onerror=()=>reject(new Error("Could not load the PDF generator. Check your internet connection."));document.head.appendChild(sc);});
+  }
+  setPdfProgress(15,"Preparing document pages","Setting page size, images and mathematical content");
+  await document.fonts.ready;
+  stage=document.createElement("div");stage.style.cssText="position:fixed;left:-12000px;top:0;width:210mm;background:#fff;z-index:-1";
+  stage.innerHTML='<article id="documentPreview" style="width:210mm;max-width:none;min-height:0;margin:0;padding:0;box-shadow:none">'+generatedHtml+'</article>';document.body.appendChild(stage);
+  const css=document.createElement("style");css.textContent='@page{size:A4;margin:0}#documentPreview{width:210mm!important;max-width:none!important;padding:0!important;margin:0!important;box-shadow:none!important}#documentPreview .document-body{padding:0 18mm}#documentPreview .cover{height:297mm!important;min-height:297mm!important;width:210mm!important;margin:0 -18mm!important;padding:0!important;break-after:page;page-break-after:always}#documentPreview .title-page{height:297mm!important;min-height:297mm!important;padding:18mm!important;margin:0 -18mm!important;break-after:page;page-break-after:always}#documentPreview .doc-question,#documentPreview .solution{break-inside:avoid;page-break-inside:avoid}';stage.appendChild(css);
+  const target=stage.querySelector("#documentPreview");
+  if(window.MathJax&&window.MathJax.typesetPromise){setPdfProgress(22,"Typesetting mathematics","Formatting equations and mathematical symbols");await window.MathJax.typesetPromise([target]);}
+  const title=(fieldText("docTitle")||"Bright Minds Notes")+" - "+(fieldText("partNumber")||"Part 1");
+  setPdfProgress(30,"Rendering document pages","The time depends on the number of pages and images");
+  const worker=window.html2pdf().set({margin:0,filename:title.replace(/[^a-z0-9-_ ]/gi,"").replace(/\s+/g,"-")+".pdf",image:{type:"jpeg",quality:0.90},html2canvas:{scale:1.35,useCORS:true,allowTaint:false,backgroundColor:"#ffffff",windowWidth:794,logging:false,imageTimeout:12000},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"]}}).from(target);
+  await worker.toContainer().then(()=>setPdfProgress(38,"Building page layout","Arranging the cover, title page and lesson content")).toCanvas().then(()=>setPdfProgress(70,"Rendering pages","Converting the document into page images")).toPdf().then(()=>setPdfProgress(88,"Creating PDF file","Finishing page layout and compression")).save();
+  setPdfProgress(100,"PDF ready","Your download should now be available");$("exportStatus").textContent="PDF downloaded: "+title+".pdf";
+ }catch(err){$("exportStatus").textContent="PDF export failed: "+(err&&err.message?err.message:String(err));setPdfProgress(0,"PDF export stopped","Check your connection and try again");}
+ finally{if(timer)clearInterval(timer);if(stage)stage.remove();button.disabled=false;$("word").disabled=false;$("pdfProgressTime").textContent=formatElapsed(Date.now()-started);}
+}
 function collectDraft(){
  return {fields:{docTitle:fieldText("docTitle"),docSubtitle:fieldText("docSubtitle"),docType:$("docType").value,fontSize:$("fontSize").value,courseLabel:fieldText("courseLabel"),preparedBy:fieldText("preparedBy"),introText:fieldText("introText"),outcomes:fieldText("outcomes"),teachingNotes:fieldText("teachingNotes"),lessonContent:fieldText("lessonContent"),motivation:fieldText("motivation"),sourceNote:fieldText("sourceNote"),writingStyle:$("writingStyle")?$("writingStyle").value:"clean"},partNumber:fieldText("partNumber"),partFocus:fieldText("partFocus"),questionIds:selected.map(q=>q.id),teachings:selected.map(q=>q.teaching||""),solutions:selected.map(q=>q.solution||""),placements:selected.map(q=>q.placement||"End of lesson practice"),logoUrl:logoData,coverImageUrl:coverImageData,assets:documentAssets};
 }
