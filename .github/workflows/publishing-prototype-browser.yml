@@ -1,4 +1,5 @@
 name: Publishing prototype browser test
+# Browser validation is isolated from the production site.
 on:
   push:
     branches: [publishing-engine-prototype]
