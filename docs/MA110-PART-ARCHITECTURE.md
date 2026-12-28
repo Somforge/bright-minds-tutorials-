@@ -213,3 +213,10 @@ The 2021–2022 two-test PDF separately identifies the MA110 Test One of 23 Febr
 ### Consequence for the part map
 
 The initial 194-record, nine-paper structured-bank audit is not the full examination collection. The recovered scan contains additional paper identities, including a 2016/17 second-term test, a 2017/18 sessional examination, a 2019 Test II and an August 2022 deferred test. The complete part architecture must be based on this expanded source inventory, not on the original nine-paper count alone.
+
+
+## 11. Excluded non-authoritative draft and missing equation bank
+
+A Library file named `Sets-of-Numbers---Part-1 (1).pdf` was inspected because its filename resembled the registered original set-theory note. It is a generated Bright Minds lesson-note draft dated 23 December 2026, not the original course lecture note. It reports zero selected questions and contains unverified/incorrect working in its recurring-decimal example. In keeping with the user's instruction not to reuse rejected drafts, it is explicitly excluded from the source audit, question selection, mathematical solutions, teaching model and design reference. It must not be treated as the missing original set-theory note.
+
+A separate authoritative MA110 equation/formula bank has not yet been located in the Library listing or targeted search. Do not assume one exists or reconstruct it from the rejected draft. Continue with the original examination papers and any authentic source notes that can be identified. The original handwritten/lecture-note resource previously described as “Set theory part 1” remains unlocated in its authoritative form and must be recovered or explicitly marked unavailable before claiming that source category has been audited.
