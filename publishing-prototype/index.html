@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43"><title>Bright Minds | Publishing Engine Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./publication.css">
+<script>window.PagedConfig={auto:false};</script>
+<script defer src="https://unpkg.com/pagedjs@0.4.3/dist/paged.polyfill.js"></script>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]'],['$$','$$']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']},startup:{typeset:false}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script defer src="./publication.js"></script>
+</head>
+<body>
+<header class="appbar">
+ <a class="brand" href="./index.html"><span class="brand-mark">B</span><span><b>BRIGHT MINDS</b><small>LEARN. UNDERSTAND. EXCEL.</small></span></a>
+ <div class="app-actions"><span class="prototype-tag">PUBLISHING ENGINE · PROTOTYPE</span><button id="refreshBtn" class="btn secondary">Refresh preview</button><button id="printBtn" class="btn primary">Print / Save PDF</button></div>
+</header>
+<main>
+ <section class="intro"><div><p class="eyebrow">DOCUMENT STUDIO · EXPERIMENTAL BUILD</p><h1>Academic document preview</h1><p>A standalone test of the new page layout and PDF workflow. This does not change the live Document Studio.</p></div><div class="meta"><span id="status" role="status">Preparing document…</span><span id="pageCount">— pages</span></div></section>
+ <section class="workspace"><div id="preview" class="preview" aria-live="polite"><div class="loading">Preparing A4 pages…</div></div></section>
+</main>
+<template id="publication">
+<article class="publication">
+ <section class="cover-page">
+  <div class="cover-top"><div class="cover-logo"><span class="logo-shield">B</span><span>BRIGHT MINDS<br><small>TUTORIALS</small></span></div><span class="cover-edition">MATHEMATICS · MA110</span></div>
+  <div class="cover-main"><div class="cover-kicker">FOUNDATION MATHEMATICS</div><h1>SETS OF<br>NUMBERS</h1><div class="cover-accent"></div><p>Understanding the number system, rational and irrational numbers, recurring decimals and proof by contradiction.</p></div>
+  <div class="cover-bottom"><strong>LEARN. UNDERSTAND. EXCEL.</strong><span>STUDENT LEARNING RESOURCE · PART 1</span></div>
+ </section>
+ <section class="title-page">
+  <p class="section-label">BRIGHT MINDS TUTORIALS · MA110 MATHEMATICS</p>
+  <h1>Sets of Numbers</h1><p class="subtitle">A clear guide to the real number system</p>
+  <div class="title-rule"></div>
+  <p class="title-description">This resource introduces the main groups of numbers and explains how they are related. It also develops the skills needed to work with recurring decimals and prove that selected numbers are irrational.</p>
+  <div class="title-details"><div><small>RESOURCE</small><b>Teaching notes and worked examples</b></div><div><small>PREPARED BY</small><b>Bright Minds Tutorials</b></div><div><small>COURSE</small><b>MA110 Mathematics</b></div></div>
+ </section>
+ <section class="content-page">
+  <h2>Learning outcomes</h2>
+  <p>By the end of this lesson, the student should be able to:</p>
+  <ol class="outcomes"><li>Identify natural, whole, integer, rational, irrational and real numbers.</li><li>Explain how these number groups are related.</li><li>Classify numbers and justify each classification.</li><li>Convert a recurring decimal into a fraction in its simplest form.</li><li>Use proof by contradiction to show that a number is irrational.</li></ol>
+  <div class="callout callout-definition"><span class="callout-label">KEY DEFINITION</span><p>A <strong>number system</strong> is a way of grouping numbers according to their properties. Different groups overlap: one number can belong to several sets at the same time.</p></div>
+  <h2>1. Natural numbers</h2>
+  <p>Natural numbers are the numbers used for counting. In this resource, natural numbers start at 1:</p>
+  <div class="equation">\(\mathbb{N}=\{1,2,3,4,5,\ldots\}\)</div>
+  <p>Examples include 1, 2, 7, 25 and 100. Zero is not included in this convention. Some textbooks include zero, so the convention should always be checked.</p>
+  <h2>2. Whole numbers and integers</h2>
+  <p>Whole numbers are natural numbers together with zero. Integers include negative whole numbers, zero and positive whole numbers. Fractions and decimal parts are not integers.</p>
+  <div class="equation">\(\mathbb{W}=\{0,1,2,3,\ldots\}\qquad \mathbb{Z}=\{\ldots,-2,-1,0,1,2,\ldots\}\)</div>
+  <div class="callout callout-important"><span class="callout-label">IMPORTANT RELATIONSHIP</span><p>Every natural number is a whole number, and every whole number is an integer:</p><div class="equation">\(\mathbb{N}\subset\mathbb{W}\subset\mathbb{Z}\)</div></div>
+  <h2>3. Rational numbers</h2>
+  <p>A rational number is any number that can be written as a fraction of two integers, with a non-zero denominator.</p>
+  <div class="equation">\(\frac{a}{b},\quad a,b\in\mathbb{Z},\quad b\ne0\)</div>
+  <p>Examples include \(\frac{3}{4}\), \(-\frac{7}{2}\), 5, 0 and 0.25. Integers are rational because, for example, \(5=\frac{5}{1}\).</p>
+  <h3>Terminating and recurring decimals</h3>
+  <p>A terminating decimal ends. A recurring decimal has a digit or group of digits that repeats forever.</p>
+  <div class="equation">\(0.5=\frac12\qquad 0.3333\ldots=0.\overline{3}=\frac13\)</div>
+  <div class="callout callout-example"><span class="callout-label">WORKED EXAMPLE · RECURRING DECIMAL</span><p>Express \(0.\overline{27}\) as a fraction.</p><p>Let \(x=0.272727\ldots\). Since two digits repeat, multiply by 100:</p><div class="equation">\(100x=27.272727\ldots\)</div><p>Subtract the original equation:</p><div class="equation">\(100x-x=27\quad\Rightarrow\quad 99x=27\)</div><div class="equation">\(x=\frac{27}{99}=\boxed{\frac{3}{11}}\)</div><p class="answer-note">The recurring decimal is rational because it can be written as a fraction of integers.</p></div>
+  <h2>4. Irrational numbers</h2>
+  <p>An irrational number cannot be expressed as a fraction of two integers. Its decimal expansion neither terminates nor repeats in a fixed pattern.</p>
+  <div class="equation">\(\sqrt2,\quad \sqrt3,\quad \pi\)</div>
+  <p>Not every square root is irrational. For example, \(\sqrt9=3\), which is rational. However, \(\sqrt2\) is irrational because 2 is not a perfect square.</p>
+  <h3>Proof by contradiction: why \(\sqrt2\) is irrational</h3>
+  <p>Assume, for the sake of contradiction, that \(\sqrt2\) is rational. It can then be written in its lowest terms as:</p>
+  <div class="equation">\(\sqrt2=\frac{a}{b}\)</div>
+  <p>where \(a\) and \(b\) are integers, \(b\ne0\), and they have no common factor greater than 1. Squaring both sides gives:</p>
+  <div class="equation">\(2=\frac{a^2}{b^2}\quad\Rightarrow\quad a^2=2b^2\)</div>
+  <p>Therefore \(a^2\) is even, so \(a\) must be even. Let \(a=2k\), where \(k\) is an integer. Substituting:</p>
+  <div class="equation">\((2k)^2=2b^2\quad\Rightarrow\quad b^2=2k^2\)</div>
+  <p>Thus \(b\) is also even. Both \(a\) and \(b\) are divisible by 2, contradicting the statement that the fraction was in its lowest terms.</p>
+  <div class="callout callout-conclusion"><span class="callout-label">CONCLUSION</span><p>The assumption is false. Therefore, \(\boxed{\sqrt2\text{ is irrational}}\).</p></div>
+  <h2>5. Real numbers and the complete relationship</h2>
+  <p>Real numbers include all rational and irrational numbers. They can all be represented on the ordinary number line.</p>
+  <div class="equation">\(\mathbb{N}\subset\mathbb{W}\subset\mathbb{Z}\subset\mathbb{Q}\subset\mathbb{R}\)</div>
+  <p>Irrational numbers also belong to the real numbers, but they are not rational. The two groups sit alongside one another within the real number system.</p>
+  <table class="comparison"><thead><tr><th>Number</th><th>Smallest relevant set</th><th>Other sets it belongs to</th></tr></thead><tbody><tr><td>\(7\)</td><td>Natural</td><td>Whole, integer, rational, real</td></tr><tr><td>\(-4\)</td><td>Integer</td><td>Rational, real</td></tr><tr><td>\(\frac35\)</td><td>Rational</td><td>Real</td></tr><tr><td>\(\sqrt2\)</td><td>Irrational</td><td>Real</td></tr><tr><td>\(0.25\)</td><td>Rational</td><td>Real</td></tr></tbody></table>
+  <div class="callout callout-exam"><span class="callout-label">EXAM TECHNIQUE</span><p>When classifying a number, identify the smallest set it belongs to first. Then state the larger sets that also contain it. Give a reason whenever the question asks for an explanation.</p></div>
+  <h2>6. Quick recap</h2>
+  <ul><li><strong>Natural numbers:</strong> counting numbers beginning at 1.</li><li><strong>Whole numbers:</strong> natural numbers together with zero.</li><li><strong>Integers:</strong> negative and positive whole numbers, including zero.</li><li><strong>Rational numbers:</strong> numbers expressible as a fraction of integers with a non-zero denominator.</li><li><strong>Irrational numbers:</strong> numbers that cannot be expressed as such a fraction.</li><li><strong>Real numbers:</strong> all rational and irrational numbers.</li></ul>
+  <div class="end-note"><strong>BRIGHT MINDS TUTORIALS</strong><br>Learn. Understand. Excel.</div>
+ </section>
+</article>
+</template>
+</body></html>
