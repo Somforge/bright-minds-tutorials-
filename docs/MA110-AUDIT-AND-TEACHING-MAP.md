@@ -85,10 +85,10 @@ Do not teach this as a blind two-equation/three-equation rule. Students should i
 
 The user's proposed structure illustrates the intended approach:
 - **Part 1 — Sets of Numbers and Recurring Decimals**
-- **Part 2 — Surds and Rationalising the Denominator**
-- **Part 3 — Irrational Numbers and Proof by Contradiction**
+- **Part 3 — Surds and Rationalising the Denominator**
+- **Part 2 — Irrational Numbers and Proof by Contradiction**
 
-These are examples of the desired organization, not yet a locked final sequence. The remaining parts must be determined by inspecting all question prompts, subparts, mathematical notation, original papers, notes and any equation bank. Do not force every topic into a generic syllabus outline or assume the provisional list above is the final arrangement.
+This is the confirmed opening sequence. The remaining parts must be determined by inspecting all question prompts, subparts, mathematical notation, original papers, notes and any equation bank. Do not force every topic into a generic syllabus outline or assume the provisional list above is the final arrangement.
 
 For each proposed part:
 1. Identify the exact question patterns that belong together across the papers.
