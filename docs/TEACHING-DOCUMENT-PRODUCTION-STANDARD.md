@@ -1,0 +1,162 @@
+# Bright Minds Tutorials — Teaching Document Production Standard
+
+**Status:** Standing content and design requirements  
+**Applies to:** Bright Minds Tutorials teaching documents, especially MA110  
+**Repository:** `Somforge/bright-minds-tutorials-`  
+**Use this document whenever a new teaching document is requested or an existing one is revised.**
+
+This standard complements `docs/QUIZ-AND-TEACHING-STANDARD.md`. It governs the planning, teaching structure, past-paper integration, continuity between parts, and visual presentation of Bright Minds learning documents. It does not replace the separate quiz and assessment requirements.
+
+## 1. Overall purpose
+
+Create focused, high-quality tutorial documents that help students understand the exact material they are expected to handle in examinations. These are teaching resources, not comprehensive textbooks or collections of unexplained answers.
+
+The complete available examination question bank, equation bank, lecture/source notes and other supplied course materials must guide the scope. Do not decide the content of a part from a topic title alone.
+
+## 2. Audit the source material before planning
+
+Before drafting a topic:
+
+1. Review the complete relevant examination question bank and equation bank, not just a few examples.
+2. Identify the examinable concepts, methods, recurring patterns, variations in wording, and level of difficulty.
+3. Record the year, paper/source, question number and page where available.
+4. Identify which concepts are prerequisites and which have already been taught in earlier parts.
+5. Build a coverage plan so every relevant question is allocated to an appropriate part.
+6. Flag unreadable, incomplete or uncertain source material instead of guessing or silently repairing it.
+
+The supplied sources are authoritative for the questions and course-specific scope. Preserve their terminology, mathematical conditions and original meaning. Do not invent missing source details.
+
+## 3. Divide topics into focused parts
+
+Divide a broad topic into manageable parts according to the actual examination content and the natural order in which students need to learn it.
+
+For example, a Number Systems sequence might separate recurring decimals, surds and rationalisation, and proof by contradiction into different parts. This is only an illustration; the actual division must come from the MA110 source-bank audit.
+
+- Each part should have a clear, narrow focus.
+- Teach only the concepts and methods needed for that part's relevant questions, plus any essential explanation needed to understand them.
+- Do not turn a focused tutorial into a broad textbook chapter.
+- Do not force all of a topic into Part 1.
+- Deliberately reserve suitable material for Part 2 or later parts when that creates a better learning sequence.
+- Keep a topic/part plan and a question-coverage tracker so questions are not accidentally omitted.
+- Avoid unnecessary repetition between parts.
+
+## 4. Continuity between parts
+
+Treat the parts as connected stages of one course, not unrelated handouts.
+
+When a part continues earlier work, make that clear in a short, natural opening. Briefly indicate what the student has already covered and what this part now develops. Where useful, point forward to the concept reserved for the next part.
+
+Assume students have studied the earlier part. Do not reteach its full content. Give only a short reminder when it is genuinely needed to follow the current explanation.
+
+A continuation note should orient the student, not become a long introduction. Do not use formal learning objectives or intimidating lists of outcomes.
+
+## 5. Teaching flow inside each part
+
+Use a flexible, concept-led teaching sequence. Do not force every section into an identical template.
+
+A typical sequence is:
+
+1. Introduce the specific idea in simple, natural language.
+2. Explain the principle and any new terms the student needs.
+3. Show the method carefully, one step at a time.
+4. Include a short supporting example when it helps make the principle clear.
+5. Bring in one or more relevant past-paper questions and immediately provide their worked answers/solutions.
+6. Continue to the next concept and its questions.
+
+The order can change when the material calls for it. Sometimes the clearest teaching move is to go directly from the explanation to a past-paper question without adding a separate invented example. At other times, a simple example first will prepare the student for the examination question. Use judgement.
+
+The key rule is: **after a concept has been explained, connect it to relevant examination practice and show the student how to answer it.** Do not collect all questions in a detached block at the end if they can be taught more effectively alongside the relevant concept.
+
+## 6. Past-paper questions and worked answers
+
+Past-paper integration is central to the document, not an optional appendix.
+
+- Include multiple relevant past-paper questions where the source bank contains them. Do not limit a concept to one question merely for convenience.
+- Include different forms and levels of difficulty when they test the material taught.
+- Place each question after the explanation needed to solve it.
+- Immediately follow the question with a clear, complete worked answer or solution.
+- Preserve the original wording, values, conditions and mathematical meaning. Do not silently simplify or rewrite an examination question.
+- Retain the correct year and available source details, such as course, paper, question number and page.
+- Label adapted questions honestly as adapted; never present them as verbatim past-paper questions.
+- Do not invent a year, question number, mark allocation or source.
+- Avoid needless repetition, but do not omit a relevant or challenging question simply because a similar question has appeared.
+- If several questions test the same method, use them to show meaningful variations and explain what changes and what stays the same.
+
+Worked solutions should be educational. Show the steps in a logical order and explain why each important step is taken. Do not jump straight to the final answer when the student needs to learn the method. Use correct notation and state the final answer clearly.
+
+## 7. Language and teaching voice
+
+- Use simple, warm, conversational English, as though a tutor is personally guiding the student.
+- Keep explanations direct and focused.
+- Explain unfamiliar terms when they first matter.
+- Avoid unnecessarily formal textbook language, long introductions, filler paragraphs and excessive verbosity.
+- Do not assume a concept is understood just because a formula has been stated.
+- Explain the reasoning behind important steps, especially in calculations and proofs.
+- Do not include formal learning objectives. They are not part of this document style.
+
+Simple language must never come at the expense of mathematical accuracy or completeness.
+
+## 8. Visual and page-design standard
+
+The finished document must look polished, professional, calm and easy to study from.
+
+Use the user's supplied Endocrine System notes as the principal visual reference and the supplied Quantum notes as a reference for the clarity and feel of the teaching approach. Inspect the actual reference files when they are supplied; do not guess at unseen details.
+
+Design requirements:
+
+- Use a consistent Bright Minds visual identity, with navy as the main brand colour and orange as the accent for examination-question cards.
+- Use large, comfortable, highly readable text. Aim for approximately 20–22 pt body text where the page format and content allow; adjust only when necessary to preserve legibility and page balance.
+- Use generous spacing and clear visual hierarchy.
+- Typeset equations, fractions, roots, indices, powers and symbols accurately and consistently.
+- Align equations and working carefully. Keep multi-step solutions easy to follow.
+- Use diagrams, graphs, tables and number lines when they genuinely improve understanding. Mathematical visuals must be accurate and relevant, not decorative.
+- Give past-paper questions a consistent, clearly recognisable orange card treatment, with accurate year/source labels.
+- Distinguish explanations, examples, key notes and worked solutions without overcrowding the page.
+- Use consistent margins, headers/footers and page numbering where appropriate.
+- Avoid cramped pages, awkward page breaks, excessive boxes, decorative clutter and inconsistent typography.
+- Do not add motivational quote pages unless specifically requested.
+- Do not use AI-generated illustrations. Where a non-mathematical illustration is needed but no approved source image is available, insert a clearly labelled image placeholder instead.
+
+A beautiful layout is not a substitute for good teaching. Page design must make the mathematics easier to understand.
+
+## 9. Quality control before a part is considered complete
+
+Check every part for:
+
+- Correctness of mathematical explanations, calculations and final answers.
+- Accurate transcription and attribution of every past-paper question.
+- Coverage of all questions assigned to that part in the tracker.
+- Appropriate scope: no unnecessary textbook expansion and no missing examinable method.
+- Correct continuity with earlier and later parts.
+- Clear, readable equation typesetting and consistent notation.
+- Page balance, spacing, legibility and clean page breaks.
+- Consistent Bright Minds branding and question-card styling.
+
+Do not call a document final while source questions remain unchecked, solutions contain unresolved errors, or important pages have not been visually reviewed.
+
+## 10. Efficient production workflow
+
+Use a reliable, staged process that protects quality without wasting time:
+
+1. Gather and inspect the source question bank, equation bank and reference notes.
+2. Audit the examinable content and prepare the topic/part map.
+3. Prepare a question-coverage tracker with source details and intended part.
+4. Draft the teaching sequence and solutions in manageable sections.
+5. Review the academic content against the source material.
+6. Assemble and typeset the complete part using the approved visual standard.
+7. Preview the actual pages and correct layout, equation or pagination problems.
+8. Mark the part complete in the tracker and preserve the editable source alongside the final publication file where practical.
+
+Work in manageable sections when that is more reliable than attempting one enormous draft. Preserve progress and source attribution as work proceeds.
+
+## 11. Publication
+
+These are content-production requirements. Do not change the website, database, publication pipeline or live student experience merely because a document is being drafted.
+
+When publication is requested, use the established Bright Minds production workflow, verify the resulting document in the actual student-facing experience, and confirm that the published version is the intended final file. Do not claim that a document is live until that has been checked.
+
+---
+
+## Non-negotiable summary
+
+Bright Minds teaching documents must be **exam-led, tightly scoped, divided into coherent parts, simple to understand, and visually excellent**. Explain each concept, add an example when useful, then connect it immediately to relevant past-paper questions with worked answers. Decide deliberately what belongs in each part, make continuations clear, avoid formal learning objectives and unnecessary textbook content, and verify both academic accuracy and page design before calling a document final.
