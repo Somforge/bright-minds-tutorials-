@@ -129,3 +129,18 @@ These exact filenames were not located in the Library search performed during th
 - Do not use rejected Document Studio drafts or PDF-generation tests as templates, content sources or teaching references.
 - Do not publish to the live website unless explicitly requested.
 - Keep this audit current as further source materials are inspected and verified.
+
+
+## Verified Library recovery update — 28 December 2026
+
+A recursive Library listing has now located the following registered MA110 source files:
+
+- `BM MA 110 past papers .pdf` — 81 pages; scanned, no selectable text.
+- `2021-2022 Test 1 and 2.pdf` — 38 pages; scanned, no selectable text.
+- `MA 110 Test One 2013.pdf` — 2 pages; scanned, no selectable text.
+- `MATHEMATICS 2026 FINAL SESSIONAL EXAM.pdf` — 6 pages; scanned, no selectable text.
+- `MA test one 2022 marked script.pdf` — 15 pages; scanned, no selectable text.
+
+The exact-name cover assets are also present in the Library as `IMG-20261128-WA0009.webp` and `IMG-20261128-WA0012.webp`. These appear to be the corresponding supplied front/back assets; their visual contents and fidelity still need confirmation before final production. Do not substitute the unrelated PNG cover designs.
+
+The scanned papers require page-image inspection/OCR and reconciliation against the 194 structured records. Their presence is not evidence that their questions have already been audited. The 81-page compilation should be checked page by page for repeated papers and additional questions before adding records to the index.
