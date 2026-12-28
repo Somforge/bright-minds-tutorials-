@@ -14,7 +14,7 @@ async function render(){
   const fragment=document.getElementById("publication").content.cloneNode(true);
   const source=document.createElement("div");source.appendChild(fragment);
   document.body.appendChild(source);
-  source.style.cssText="position:absolute;left:-12000px;top:0;width:172mm;visibility:hidden;pointer-events:none";
+  source.style.cssText="position:absolute;left:-12000px;top:0;width:172mm;opacity:0;pointer-events:none";
   await window.MathJax.typesetPromise([source]);
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   target.innerHTML="";
