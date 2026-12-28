@@ -1,0 +1,27 @@
+name: Publishing prototype checks
+on:
+  push:
+    branches:
+      - publishing-engine-prototype
+    paths:
+      - 'publishing-prototype/**'
+      - '.github/workflows/publishing-prototype-check.yml'
+  pull_request:
+    paths:
+      - 'publishing-prototype/**'
+      - '.github/workflows/publishing-prototype-check.yml'
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check publishing JavaScript syntax
+        run: node --check publishing-prototype/publication.js
+      - name: Confirm prototype assets exist
+        run: |
+          test -s publishing-prototype/index.html
+          test -s publishing-prototype/publication.css
+          test -s publishing-prototype/publication.js
