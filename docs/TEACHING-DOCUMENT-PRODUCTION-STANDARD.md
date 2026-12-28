@@ -111,6 +111,8 @@ Design requirements:
 - Align equations and working carefully. Keep multi-step solutions easy to follow.
 - Use diagrams, graphs, tables and number lines when they genuinely improve understanding. Mathematical visuals must be accurate and relevant, not decorative.
 - Give past-paper questions a consistent, clearly recognisable orange card treatment, with accurate year/source labels.
+- Make worked solutions visually distinct using red and/or orange styling. Use red/orange solution headings, labels, borders or lightly tinted solution panels so students can immediately distinguish the answer and working from the question and the main teaching explanation.
+- Keep the solution treatment coordinated with the orange question cards and the navy Bright Minds identity. Use strong, readable contrast; do not make large blocks of text harsh or difficult to read.
 - Distinguish explanations, examples, key notes and worked solutions without overcrowding the page.
 - Use consistent margins, headers/footers and page numbering where appropriate.
 - Avoid cramped pages, awkward page breaks, excessive boxes, decorative clutter and inconsistent typography.
