@@ -220,3 +220,10 @@ The initial 194-record, nine-paper structured-bank audit is not the full examina
 A Library file named `Sets-of-Numbers---Part-1 (1).pdf` was inspected because its filename resembled the registered original set-theory note. It is a generated Bright Minds lesson-note draft dated 23 December 2026, not the original course lecture note. It reports zero selected questions and contains unverified/incorrect working in its recurring-decimal example. In keeping with the user's instruction not to reuse rejected drafts, it is explicitly excluded from the source audit, question selection, mathematical solutions, teaching model and design reference. It must not be treated as the missing original set-theory note.
 
 A separate authoritative MA110 equation/formula bank has not yet been located in the Library listing or targeted search. Do not assume one exists or reconstruct it from the rejected draft. Continue with the original examination papers and any authentic source notes that can be identified. The original handwritten/lecture-note resource previously described as “Set theory part 1” remains unlocated in its authoritative form and must be recovered or explicitly marked unavailable before claiming that source category has been audited.
+
+
+## 12. Correction from full structured-question review
+
+A previous provisional note incorrectly stated that the 2023/2024 structured paper did not contain a recurring-decimal conversion. The complete bank record now confirms that Question record at bank position 1 has two subparts: (i) a set identity and (ii) “Express 2.590, with the recurring bar over 90, as a fraction a/b in its lowest terms.” The mathematical notation is (2.5\\overline{90}). This is a genuine mixed recurring decimal with one non-recurring digit before a two-digit recurring block. It must be indexed under the recurring-decimal question pattern and cross-referenced to the set-identity question. The previous exclusion is withdrawn.
+
+For (x=2.5\\overline{90}), the alignment method gives (10x=25.909090\\ldots) and (1000x=2590.909090\\ldots). Subtraction gives (990x=2565), hence (x=2565/990=57/22).
