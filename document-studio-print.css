@@ -72,7 +72,17 @@
   body.bm-printing > main,
   body.bm-printing > main > .layout,
   body.bm-printing > main > .layout > .right-stack,
-  body.bm-printing .bm-print-panel,
+  body.bm-printing .bm-print-panel {
+    display:block!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    box-shadow:none!important;
+    background:#fff!important;
+  }
   body.bm-printing .bm-print-panel > .actions,
   body.bm-printing .bm-print-panel > .status,
   body.bm-printing .bm-print-panel > .pdf-progress {
