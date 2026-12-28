@@ -118,10 +118,10 @@ MA110 material must not be organized as a generic list of broad syllabus topics.
 
 The user's proposed examples show the intended structure:
 - **Part 1 — Sets of Numbers and Recurring Decimals**
-- **Part 2 — Surds and Rationalising the Denominator**
-- **Part 3 — Irrational Numbers and Proof by Contradiction**
+- **Part 3 — Surds and Rationalising the Denominator**
+- **Part 2 — Irrational Numbers and Proof by Contradiction**
 
-These examples communicate the preferred style of organization; they are not automatically the final part titles or order. Determine the complete sequence only after auditing the actual question bank, all paper subparts and mathematical expressions, original source papers, notes and any equation bank.
+These are the confirmed part titles and order. Determine the complete sequence only after auditing the actual question bank, all paper subparts and mathematical expressions, original source papers, notes and any equation bank.
 
 For every part:
 1. Group related examination question patterns into coherent, student-friendly subtopics.
@@ -133,7 +133,7 @@ For every part:
 7. Cross-reference questions that genuinely test more than one skill instead of creating unnecessary duplicate records.
 8. Keep a distinction between the part sequence used to teach students and the source-paper order used to preserve provenance.
 
-The final planning artifact must be a part-by-part examination map containing each part's title, scope, subtopic sequence, recurring exam-question patterns, source-question references, prerequisites and teaching progression. Do not lock the part numbering until the full source audit and question mapping are complete. The structure should be understandable to students and practical for Bright Minds to maintain and search.
+The final planning artifact must be a part-by-part examination map containing each part's title, scope, subtopic sequence, recurring exam-question patterns, source-question references, prerequisites and teaching progression. The opening part numbering is confirmed; continue the full source audit for question selection and provenance. The structure should be understandable to students and practical for Bright Minds to maintain and search.
 
 
 ## 19. Produce documents one at a time, using two instruction layers
