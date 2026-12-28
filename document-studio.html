@@ -409,7 +409,7 @@ $("saveCloudDraft").addEventListener("click",saveCloudDraft);
 $("refreshCloudDrafts").addEventListener("click",()=>refreshCloudDrafts().catch(e=>$("draftStatus").textContent="Could not refresh drafts: "+e.message));
 $("loadCloudDraft").addEventListener("click",loadCloudDraft);
 $("word").addEventListener("click",async()=>{
- if(!generatedHtml)return;const preview=$("documentPreview");
+ if(!generatedHtml)return;const preview=document.createElement("article");preview.id="documentPreview";preview.innerHTML=generatedHtml;
  try{if(window.MathJax&&window.MathJax.startup&&window.MathJax.startup.promise)await window.MathJax.startup.promise;if(window.MathJax&&window.MathJax.typesetPromise)await window.MathJax.typesetPromise([preview]);}catch(e){}
  let mathCss="";try{const sheet=window.MathJax&&window.MathJax.startup&&window.MathJax.startup.output&&window.MathJax.startup.output.styleSheet?window.MathJax.startup.output.styleSheet():null;mathCss=sheet?(sheet.textContent||""):"";}catch(e){}
  const style=document.querySelector("style").textContent;
