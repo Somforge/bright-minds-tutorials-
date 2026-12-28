@@ -50,7 +50,25 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
  #documentPreview .cover{min-height:245mm!important;page-break-after:always!important}
  #documentPreview .doc-question{break-inside:avoid}.solution{break-inside:avoid}
 }
-</style></head>
+</style>
+#documentPreview .cover{height:1120px;min-height:1120px;margin:-58px -64px 0;width:calc(100% + 128px);padding:0;page-break-after:always;background:linear-gradient(145deg,#102A43,#173F5F 65%,#00A99B);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+#documentPreview .cover-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#documentPreview .cover-default{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;text-align:center}
+#documentPreview .cover-logo{max-width:72%;max-height:58%;object-fit:contain}
+#documentPreview .cover-mark-large{width:190px;height:190px;border-radius:42px;background:white;color:#102A43;display:grid;place-items:center;font:bold 120px Manrope}
+#documentPreview .cover-brand-name{font:800 36px Manrope;margin-top:28px}.cover-brand-name span{color:#00B8A9}
+#documentPreview .cover-tagline{font-size:13px;letter-spacing:4px;margin-top:8px}
+#documentPreview .title-page{min-height:980px;page-break-after:always;padding:70px 20px 40px;display:flex;flex-direction:column;justify-content:center}
+#documentPreview .title-page-brand{display:flex;align-items:center;gap:12px;margin-bottom:55px;font:800 20px Manrope}
+#documentPreview .title-page-brand img{max-width:145px;max-height:70px;object-fit:contain}
+#documentPreview .title-page-kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:#00A99B;text-transform:uppercase}
+#documentPreview .title-page h1{font:800 38px/1.2 Manrope;color:#102A43;margin:18px 0}
+#documentPreview .title-page-subtitle{font-size:17px;color:#526B82}
+#documentPreview .title-page-meta{border-top:2px solid #00B8A9;margin-top:55px;padding-top:16px;color:#627D98;font-size:11px}
+#documentPreview .ruled-notes{font-family:Kalam,cursive;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#dce8f1 32px);background-position:0 8px}
+#documentPreview .ruled-notes p{line-height:2.1;margin-bottom:15px}
+#documentPreview .ruled-notes h2,#documentPreview .ruled-notes h3{font-family:Kalam,cursive}
+</head>
 <body>
 <header><div class="brand"><div class="brand-mark">B</div><div><div class="brand-name">Bright <span>Minds</span></div><div class="brand-sub">DOCUMENT STUDIO · LEARN. UNDERSTAND. EXCEL.</div></div></div><div class="header-actions"><a href="./dashboard.html">Dashboard</a><a href="./question-bank.html">Question Bank</a></div></header>
 <main>
@@ -88,6 +106,8 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 <div class="field"><label for="preparedBy">PREPARED BY</label><input id="preparedBy" value="Bright Minds Tutorials"></div>
 </div>
 <div class="field"><label for="logoUpload">BRIGHT MINDS LOGO</label><input type="file" id="logoUpload" accept="image/png,image/jpeg,image/webp"><div class="helper">Stored with this document draft and reused when reopened.</div></div>
+<div class="field"><label for="coverUpload">FULL-PAGE COVER IMAGE (OPTIONAL)</label><input type="file" id="coverUpload" accept="image/png,image/jpeg,image/webp"><div class="helper">Fills page one. The lesson title and details move to page two.</div></div>
+<div class="field"><label for="writingStyle">NOTE PAGE STYLE</label><select id="writingStyle"><option value="clean">Clean professional notes</option><option value="ruled">Handwritten-style ruled notes</option></select></div>
 <div class="field"><label for="imageUploads">QUOTE IMAGES / DIAGRAMS / ILLUSTRATIONS</label><input type="file" id="imageUploads" accept="image/png,image/jpeg,image/webp" multiple><div class="helper">Upload quote cards, diagrams or illustrations to include in the teaching resource.</div><div id="assetList" class="helper">No images uploaded.</div></div>
 <div class="field"><label for="introText">INTRODUCTION / LESSON OVERVIEW</label><textarea id="introText" placeholder="Briefly introduce the lesson and explain what students will learn."></textarea></div>
 <div class="field"><label for="outcomes">LEARNING OUTCOMES</label><textarea id="outcomes" placeholder="At the end of this lesson, students should be able to…"></textarea></div>
@@ -123,7 +143,7 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 const COURSE_ID="36777cba-43e3-4a0b-b76d-9737c33d207e";
 const $=id=>document.getElementById(id);
 const cfg=window.BRIGHT_MINDS_CONFIG||{};
-let db=null,papers=[],questions=[],selected=[],logoData="",generatedHtml="",currentUserId="",activeDraftId=null,documentAssets=[];
+let db=null,papers=[],questions=[],selected=[],logoData="",coverImageData="",generatedHtml="",currentUserId="",activeDraftId=null,documentAssets=[];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cleanLatex=value=>String(value??"").replace(/\\\\(?=(?:left|right|frac|sqrt|text|quad|cap|cup|overline|ldots|star|cdot|mathcal|mathbb|in|ne|leq|geq|circ|alpha|beta|to|times|lim|pi|theta|infty|varnothing|emptyset|subseteq|subset|supseteq|supset|Rightarrow|land|lor|pm|begin|end|notin|det|lambda|partial|sum|prod|int|operatorname)\b|[{}])/g,"\\");
 const paperOf=q=>papers.find(p=>p.id===q.paper_id)||{};
@@ -239,8 +259,10 @@ function buildDocument(){
  if(fieldText("sourceNote"))body+='<h2>References</h2><p>'+esc(fieldText("sourceNote"))+'</p>';
  const brand=logoData?'<img src="'+logoData+'" alt="Bright Minds logo">':'<div class="cover-mark">B</div><div>Bright <span style="color:#00B8A9">Minds</span><div style="font:500 9px Arial;color:#627D98;letter-spacing:1px">LEARN. UNDERSTAND. EXCEL.</div></div>';
  const date=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
- const cover='<section class="cover"><div><div class="cover-brand">'+brand+'</div><div class="cover-rule"></div><div style="color:#00A99B;font:bold 11px Arial;letter-spacing:2px;text-transform:uppercase">'+esc(typeLabel)+' · '+esc(part)+'</div><h1>'+esc(title)+'</h1><div class="subtitle">'+esc(focus||subtitle||course)+'</div></div><div class="cover-meta"><strong>'+esc(course)+'</strong><br>'+esc(author)+'<br>'+date+'<br>'+selected.length+' selected questions · '+topics.length+' topic areas</div></section>';
- return '<div style="font-size:'+font+'pt">'+cover+body+'<div class="doc-footer">Bright Minds Tutorials · Learn. Understand. Excel.</div></div>';
+ const cover='<section class="cover">'+(coverImageData?'<img class="cover-photo" src="'+esc(coverImageData)+'" alt="Bright Minds cover image">':'<div class="cover-default">'+(logoData?'<img class="cover-logo" src="'+esc(logoData)+'" alt="Bright Minds logo">':'<div class="cover-mark cover-mark-large">B</div>')+'<div class="cover-brand-name">Bright <span>Minds</span></div><div class="cover-tagline">LEARN. UNDERSTAND. EXCEL.</div></div>')+'</section>';
+ const titlePage='<section class="title-page"><div class="title-page-brand">'+brand+'</div><div class="title-page-kicker">'+esc(typeLabel)+' · '+esc(part)+'</div><h1>'+esc(title)+'</h1><div class="title-page-subtitle">'+esc(focus||subtitle||course)+'</div><div class="title-page-meta"><strong>'+esc(course)+'</strong><br>'+esc(author)+'<br>'+date+'<br>'+selected.length+' selected questions · '+topics.length+' topic areas</div></section>';
+ const mode=$("writingStyle")&&$("writingStyle").value==="ruled"?"ruled-notes":"clean-notes";
+ return '<div class="document-body '+mode+'" style="font-size:'+font+'pt">'+cover+titlePage+body+'<div class="doc-footer">Bright Minds Tutorials · Learn. Understand. Excel.</div></div>';
 }
 function generate(){
  const html=buildDocument();if(!html)return;generatedHtml=html;
@@ -248,8 +270,9 @@ function generate(){
  $("print").disabled=false;$("word").disabled=false;$("exportStatus").textContent="Preview generated. Review it before exporting.";
  $("documentPreview").style.setProperty("--doc-print-size",($("fontSize").value||12)+"pt");typeset($("documentPreview"));
 }
+function printCleanDocument(){if(!generatedHtml)return;const w=window.open("","_blank");if(!w){$("exportStatus").textContent="Allow pop-ups for this site, then retry PDF export.";return;}const title=(fieldText("docTitle")||"Bright Minds Notes")+" - "+(fieldText("partNumber")||"Part 1");const css=document.querySelector("style").textContent;w.document.open();w.document.write("<!doctype html><html><head><meta charset=utf-8><title>"+esc(title)+"</title><link href=https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap rel=stylesheet><style>"+css+"</style></head><body><article id=documentPreview>"+generatedHtml+"</article></body></html>");w.document.close();setTimeout(()=>{w.focus();w.print();},1200);$("exportStatus").textContent="Clean document opened. Choose Save as PDF in the print options.";}
 function collectDraft(){
- return {fields:{docTitle:fieldText("docTitle"),docSubtitle:fieldText("docSubtitle"),docType:$("docType").value,fontSize:$("fontSize").value,courseLabel:fieldText("courseLabel"),preparedBy:fieldText("preparedBy"),introText:fieldText("introText"),outcomes:fieldText("outcomes"),teachingNotes:fieldText("teachingNotes"),lessonContent:fieldText("lessonContent"),motivation:fieldText("motivation"),sourceNote:fieldText("sourceNote")},partNumber:fieldText("partNumber"),partFocus:fieldText("partFocus"),questionIds:selected.map(q=>q.id),teachings:selected.map(q=>q.teaching||""),solutions:selected.map(q=>q.solution||""),placements:selected.map(q=>q.placement||"End of lesson practice"),logoUrl:logoData,assets:documentAssets};
+ return {fields:{docTitle:fieldText("docTitle"),docSubtitle:fieldText("docSubtitle"),docType:$("docType").value,fontSize:$("fontSize").value,courseLabel:fieldText("courseLabel"),preparedBy:fieldText("preparedBy"),introText:fieldText("introText"),outcomes:fieldText("outcomes"),teachingNotes:fieldText("teachingNotes"),lessonContent:fieldText("lessonContent"),motivation:fieldText("motivation"),sourceNote:fieldText("sourceNote")},partNumber:fieldText("partNumber"),partFocus:fieldText("partFocus"),questionIds:selected.map(q=>q.id),teachings:selected.map(q=>q.teaching||""),solutions:selected.map(q=>q.solution||""),placements:selected.map(q=>q.placement||"End of lesson practice"),logoUrl:logoData,coverImageUrl:coverImageData,assets:documentAssets};
 }
 function saveDraft(){
  const d=collectDraft();
@@ -304,7 +327,7 @@ async function loadCloudDraft(){
   Object.entries(d.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});
   $("partNumber").value=d.partNumber||r.data.part_label||"Part 1";$("partFocus").value=d.partFocus||"";
   selected=(d.questionIds||[]).map((qid,i)=>{const q=questions.find(x=>x.id===qid);return q?{...q,teaching:(d.teachings||[])[i]||"",solution:(d.solutions||[])[i]||"",placement:(d.placements||[])[i]||"End of lesson practice"}:null;}).filter(Boolean);
-  logoData=d.logoUrl||"";documentAssets=d.assets||r.data.assets||[];renderAssets();renderSelected();renderBank();$("draftStatus").textContent="Website draft opened. Generate a preview when ready.";
+  logoData=d.logoUrl||"";coverImageData=d.coverImageUrl||"";if($("writingStyle"))$("writingStyle").value=(d.fields||{}).writingStyle||"clean";documentAssets=d.assets||r.data.assets||[];renderAssets();renderSelected();renderBank();$("draftStatus").textContent="Website draft opened. Generate a preview when ready.";
  }catch(e){$("draftStatus").textContent="Could not open website draft: "+e.message;}
 }
 
@@ -342,7 +365,7 @@ $("search").addEventListener("input",renderBank);$("topicFilter").addEventListen
 $("lessonContent").addEventListener("input",renderSelected);
 $("addVisible").addEventListener("click",()=>{filtered().forEach(q=>{if(!selected.some(x=>x.id===q.id))selected.push({...q,teaching:"",solution:"",placement:"End of lesson practice"});});renderSelected();renderBank();});
 $("clearSelection").addEventListener("click",()=>{selected=[];renderSelected();renderBank();});
-$("generate").addEventListener("click",generate);$("print").addEventListener("click",async()=>{if(!generatedHtml)return;await typeset($("documentPreview"));window.print();});
+$("generate").addEventListener("click",generate);$("print").addEventListener("click",printCleanDocument);
 $("saveDraft").addEventListener("click",saveDraft);$("loadDraft").addEventListener("click",loadDraft);
 $("saveCloudDraft").addEventListener("click",saveCloudDraft);
 $("refreshCloudDrafts").addEventListener("click",()=>refreshCloudDrafts().catch(e=>$("draftStatus").textContent="Could not refresh drafts: "+e.message));
@@ -356,6 +379,7 @@ $("word").addEventListener("click",async()=>{
  const blob=new Blob(["\\ufeff",doc],{type:"application/msword"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=(fieldText("docTitle")||"Bright-Minds-document").replace(/[^a-z0-9-_]+/gi,"-")+".doc";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
  $("exportStatus").textContent="Word-compatible document downloaded. Open it in Word and save as .docx if required.";
 });
+$("coverUpload").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];if(!file){coverImageData="";return;}try{$("exportStatus").textContent="Uploading cover image…";coverImageData=await uploadDocumentImage(file,"covers");$("exportStatus").textContent="Cover image uploaded. Save the draft to retain it.";}catch(err){$("exportStatus").textContent="Cover upload failed: "+err.message;}});
 $("logoUpload").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];if(!file){logoData="";return;}try{$("exportStatus").textContent="Uploading logo…";logoData=await uploadDocumentImage(file,"logos");$("exportStatus").textContent="Logo uploaded and linked to this document.";}catch(err){$("exportStatus").textContent="Logo upload failed: "+err.message;}});
 $("imageUploads").addEventListener("change",async e=>{const files=[...(e.target.files||[])];if(!files.length)return;$("exportStatus").textContent="Uploading images…";for(const file of files){try{const url=await uploadDocumentImage(file,"lesson-images");documentAssets.push({url,name:file.name,caption:file.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ")});}catch(err){$("exportStatus").textContent="Upload stopped: "+err.message;break;}}renderAssets();if(documentAssets.length)$("exportStatus").textContent="Images uploaded. Save the website draft to retain them.";e.target.value="";});
 renderSelected();load().catch(e=>showError(e.message||String(e)));
