@@ -86,6 +86,6 @@ Do not assign a year based on similarity to another paper. Keep the source year 
 ## Completion status
 
 - Indexed in this batch: 51 records across 3 papers.
-- Remaining tagged papers: Test 1 (2017), M110 Test 1 (23 February 2022), and MA110 – Mathematical Methods (2018/2019) is not one of the tagged papers; verify the exact six-paper tagged inventory before choosing the remaining set. The known tagged inventory from the database audit identifies three additional papers: Test 1 (2017), M110 Test 1 (23 February 2022), and Mathematics Test (Year unknown) — the latter is included above. Thus, this index must be reconciled against the current database paper list before declaring completion.
+- Remaining tagged papers: Test 1 (2017), M110 Test 1 (23 February 2022), and Mathematics Past Paper (2023/2024). The year-unknown paper, deferred test, and 2025/2026 paper are included above. Together, these make the six tagged papers identified in the database audit.
 - The 80 untagged questions remain in the separate untagged index and require source-level verification.
 - Scanned paper collection and other registered PDFs remain a separate reconciliation task; this database index alone is not the complete MA110 exam archive.
