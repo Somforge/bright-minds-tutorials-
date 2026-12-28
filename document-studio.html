@@ -51,23 +51,6 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
  #documentPreview .doc-question{break-inside:avoid}.solution{break-inside:avoid}
 }
 </style>
-#documentPreview .cover{height:1120px;min-height:1120px;margin:-58px -64px 0;width:calc(100% + 128px);padding:0;page-break-after:always;background:linear-gradient(145deg,#102A43,#173F5F 65%,#00A99B);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
-#documentPreview .cover-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#documentPreview .cover-default{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;text-align:center}
-#documentPreview .cover-logo{max-width:72%;max-height:58%;object-fit:contain}
-#documentPreview .cover-mark-large{width:190px;height:190px;border-radius:42px;background:white;color:#102A43;display:grid;place-items:center;font:bold 120px Manrope}
-#documentPreview .cover-brand-name{font:800 36px Manrope;margin-top:28px}.cover-brand-name span{color:#00B8A9}
-#documentPreview .cover-tagline{font-size:13px;letter-spacing:4px;margin-top:8px}
-#documentPreview .title-page{min-height:980px;page-break-after:always;padding:70px 20px 40px;display:flex;flex-direction:column;justify-content:center}
-#documentPreview .title-page-brand{display:flex;align-items:center;gap:12px;margin-bottom:55px;font:800 20px Manrope}
-#documentPreview .title-page-brand img{max-width:145px;max-height:70px;object-fit:contain}
-#documentPreview .title-page-kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:#00A99B;text-transform:uppercase}
-#documentPreview .title-page h1{font:800 38px/1.2 Manrope;color:#102A43;margin:18px 0}
-#documentPreview .title-page-subtitle{font-size:17px;color:#526B82}
-#documentPreview .title-page-meta{border-top:2px solid #00B8A9;margin-top:55px;padding-top:16px;color:#627D98;font-size:11px}
-#documentPreview .ruled-notes{font-family:Kalam,cursive;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#dce8f1 32px);background-position:0 8px}
-#documentPreview .ruled-notes p{line-height:2.1;margin-bottom:15px}
-#documentPreview .ruled-notes h2,#documentPreview .ruled-notes h3{font-family:Kalam,cursive}
 </head>
 <body>
 <header><div class="brand"><div class="brand-mark">B</div><div><div class="brand-name">Bright <span>Minds</span></div><div class="brand-sub">DOCUMENT STUDIO · LEARN. UNDERSTAND. EXCEL.</div></div></div><div class="header-actions"><a href="./dashboard.html">Dashboard</a><a href="./question-bank.html">Question Bank</a></div></header>
@@ -271,16 +254,33 @@ function generate(){
  $("print").disabled=false;$("word").disabled=false;$("exportStatus").textContent="Preview generated. Review it before exporting.";
  $("documentPreview").style.setProperty("--doc-print-size",($("fontSize").value||12)+"pt");typeset($("documentPreview"));
 }
-function printCleanDocument(){if(!generatedHtml)return;const w=window.open("","_blank");if(!w){$("exportStatus").textContent="Allow pop-ups for this site, then retry PDF export.";return;}const title=(fieldText("docTitle")||"Bright Minds Notes")+" - "+(fieldText("partNumber")||"Part 1");const css=document.querySelector("style").textContent+' @page{size:A4;margin:0} body{margin:0} #documentPreview{padding:0!important} #documentPreview .document-body{padding:0 18mm} #documentPreview .cover{height:297mm!important;min-height:297mm!important;width:210mm!important;margin:0 -18mm!important;padding:0!important;break-after:page;page-break-after:always} #documentPreview .title-page{min-height:297mm!important;padding:18mm!important;margin:0 -18mm!important;break-after:page;page-break-after:always}';w.document.open();w.document.write("<!doctype html><html><head><meta charset=utf-8><title>"+esc(title)+"</title><link href=https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap rel=stylesheet><style>"+css+"</style></head><body><article id=documentPreview>"+generatedHtml+"</article></body></html>");w.document.close();setTimeout(()=>{w.focus();w.print();},1500);$("exportStatus").textContent="Clean document opened. Choose Save as PDF in the print options.";}
+function printCleanDocument(){if(!generatedHtml)return;const w=window.open("","_blank");if(!w){$("exportStatus").textContent="Allow pop-ups for this site, then retry PDF export.";return;}const title=(fieldText("docTitle")||"Bright Minds Notes")+" - "+(fieldText("partNumber")||"Part 1");const css=document.querySelector("style").textContent+' @page{size:A4;margin:0} body{margin:0} #documentPreview{padding:0!important} #documentPreview .document-body{padding:0 18mm} #documentPreview .cover{height:297mm!important;min-height:297mm!important;width:210mm!important;margin:0 -18mm!important;padding:0!important;break-after:page;page-break-after:always} #documentPreview .title-page{min-height:297mm!important;padding:18mm!important;margin:0 -18mm!important;break-after:page;page-break-after:always}';w.document.open();w.document.write("<!doctype html><html><head><meta charset=utf-8><title>"+esc(title)+"</title><link href=https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap rel=stylesheet><style>"+css+"#documentPreview .cover{height:1120px;min-height:1120px;margin:-58px -64px 0;width:calc(100% + 128px);padding:0;page-break-after:always;background:linear-gradient(145deg,#102A43,#173F5F 65%,#00A99B);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+#documentPreview .cover-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#documentPreview .cover-default{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;text-align:center}
+#documentPreview .cover-logo{max-width:72%;max-height:58%;object-fit:contain}
+#documentPreview .cover-mark-large{width:190px;height:190px;border-radius:42px;background:white;color:#102A43;display:grid;place-items:center;font:bold 120px Manrope}
+#documentPreview .cover-brand-name{font:800 36px Manrope;margin-top:28px}.cover-brand-name span{color:#00B8A9}
+#documentPreview .cover-tagline{font-size:13px;letter-spacing:4px;margin-top:8px}
+#documentPreview .title-page{min-height:980px;page-break-after:always;padding:70px 20px 40px;display:flex;flex-direction:column;justify-content:center}
+#documentPreview .title-page-brand{display:flex;align-items:center;gap:12px;margin-bottom:55px;font:800 20px Manrope}
+#documentPreview .title-page-brand img{max-width:145px;max-height:70px;object-fit:contain}
+#documentPreview .title-page-kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:#00A99B;text-transform:uppercase}
+#documentPreview .title-page h1{font:800 38px/1.2 Manrope;color:#102A43;margin:18px 0}
+#documentPreview .title-page-subtitle{font-size:17px;color:#526B82}
+#documentPreview .title-page-meta{border-top:2px solid #00B8A9;margin-top:55px;padding-top:16px;color:#627D98;font-size:11px}
+#documentPreview .ruled-notes{font-family:Kalam,cursive;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#dce8f1 32px);background-position:0 8px}
+#documentPreview .ruled-notes p{line-height:2.1;margin-bottom:15px}
+#documentPreview .ruled-notes h2,#documentPreview .ruled-notes h3{font-family:Kalam,cursive}
+</style></head><body><article id=documentPreview>"+generatedHtml+"</article></body></html>");w.document.close();setTimeout(()=>{w.focus();w.print();},1500);$("exportStatus").textContent="Clean document opened. Choose Save as PDF in the print options.";}
 function collectDraft(){
- return {fields:{docTitle:fieldText("docTitle"),docSubtitle:fieldText("docSubtitle"),docType:$("docType").value,fontSize:$("fontSize").value,courseLabel:fieldText("courseLabel"),preparedBy:fieldText("preparedBy"),introText:fieldText("introText"),outcomes:fieldText("outcomes"),teachingNotes:fieldText("teachingNotes"),lessonContent:fieldText("lessonContent"),motivation:fieldText("motivation"),sourceNote:fieldText("sourceNote")},partNumber:fieldText("partNumber"),partFocus:fieldText("partFocus"),questionIds:selected.map(q=>q.id),teachings:selected.map(q=>q.teaching||""),solutions:selected.map(q=>q.solution||""),placements:selected.map(q=>q.placement||"End of lesson practice"),logoUrl:logoData,coverImageUrl:coverImageData,assets:documentAssets};
+ return {fields:{docTitle:fieldText("docTitle"),docSubtitle:fieldText("docSubtitle"),docType:$("docType").value,fontSize:$("fontSize").value,courseLabel:fieldText("courseLabel"),preparedBy:fieldText("preparedBy"),introText:fieldText("introText"),outcomes:fieldText("outcomes"),teachingNotes:fieldText("teachingNotes"),lessonContent:fieldText("lessonContent"),motivation:fieldText("motivation"),sourceNote:fieldText("sourceNote"),writingStyle:$("writingStyle")?$("writingStyle").value:"clean"},partNumber:fieldText("partNumber"),partFocus:fieldText("partFocus"),questionIds:selected.map(q=>q.id),teachings:selected.map(q=>q.teaching||""),solutions:selected.map(q=>q.solution||""),placements:selected.map(q=>q.placement||"End of lesson practice"),logoUrl:logoData,coverImageUrl:coverImageData,assets:documentAssets};
 }
 function saveDraft(){
  const d=collectDraft();
  try{localStorage.setItem("brightMindsDocumentStudioDraft",JSON.stringify(d));$("draftStatus").textContent="Local backup saved on this device.";}catch(e){$("draftStatus").textContent="Browser storage is unavailable on this device.";}
 }
 function loadDraft(){
- try{const raw=localStorage.getItem("brightMindsDocumentStudioDraft");if(!raw){$("draftStatus").textContent="No saved work found on this device.";return;}const d=JSON.parse(raw);Object.entries(d.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});if($("partNumber"))$("partNumber").value=d.partNumber||"Part 1";if($("partFocus"))$("partFocus").value=d.partFocus||"";selected=(d.questionIds||[]).map((id,i)=>{const q=questions.find(x=>x.id===id);return q?{...q,teaching:(d.teachings||[])[i]||"",solution:(d.solutions||[])[i]||"",placement:(d.placements||[])[i]||"End of lesson practice"}:null;}).filter(Boolean);renderSelected();renderBank();$("draftStatus").textContent="Local backup loaded.";}catch(e){$("draftStatus").textContent="Could not load saved work.";}
+ try{const raw=localStorage.getItem("brightMindsDocumentStudioDraft");if(!raw){$("draftStatus").textContent="No saved work found on this device.";return;}const d=JSON.parse(raw);Object.entries(d.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});if($("partNumber"))$("partNumber").value=d.partNumber||"Part 1";if($("partFocus"))$("partFocus").value=d.partFocus||"";if($("writingStyle"))$("writingStyle").value=(d.fields||{}).writingStyle||"clean";selected=(d.questionIds||[]).map((id,i)=>{const q=questions.find(x=>x.id===id);return q?{...q,teaching:(d.teachings||[])[i]||"",solution:(d.solutions||[])[i]||"",placement:(d.placements||[])[i]||"End of lesson practice"}:null;}).filter(Boolean);renderSelected();renderBank();$("draftStatus").textContent="Local backup loaded.";}catch(e){$("draftStatus").textContent="Could not load saved work.";}
 }
 
 async function uploadDocumentImage(file,folder){
