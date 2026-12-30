@@ -52,7 +52,7 @@ header{background:var(--navy);color:white;padding:15px max(16px,calc((100vw - 12
 <h2>2. Capture a question</h2>
 <div class="notice">Keep the original PDF as the source of truth. Transcribe readable wording, and attach a clean crop whenever a diagram, graph, circuit or original layout carries information that must not be lost. Each question keeps its paper and page reference.</div>
 <div class="grid">
- <div class="field"><label for="questionPaper">SOURCE PAPER</label><select id="questionPaper"><option value="">Register a paper first</option></select></div>
+ <div class="field"><label for="questionPaper">SOURCE PAPER</label><select id="questionPaper"><option value="">Register a paper first</option></select><button class="btn ghost" id="openQuestionSourceBtn" type="button" disabled style="margin-top:7px">Open original PDF</button></div>
  <div class="field"><label for="sourcePage">SOURCE PDF PAGE</label><input id="sourcePage" type="number" min="1" placeholder="Page number"></div>
  <div class="field"><label for="questionNumber">QUESTION NUMBER</label><input id="questionNumber" type="number" min="1" value="1"></div>
  <div class="field"><label for="partLabel">PART / SUBQUESTION (OPTIONAL)</label><input id="partLabel" placeholder="e.g. (a)(ii)"></div>
@@ -143,10 +143,12 @@ async function loadPapers(){
  if(r.error)throw r.error;papers=r.data||[];
  const opts='<option value="">Choose a registered paper…</option>'+papers.map(p=>'<option value="'+p.id+'">'+esc((p.exam_year||p.academic_year||"Year unknown")+" · "+p.title)+'</option>').join("");
  $("questionPaper").innerHTML=opts;$("listPaper").innerHTML=opts;
- $("paperCount").textContent=String(papers.length);
+ $("paperCount").textContent=String(papers.length);syncQuestionSourceButton();
  await loadResources();
 }
 function paperById(id){return papers.find(p=>p.id===id)||null}
+function syncQuestionSourceButton(){const p=paperById($("questionPaper").value);$("openQuestionSourceBtn").disabled=!(p&&p.source_resource_id);}
+async function openQuestionSource(){const p=paperById($("questionPaper").value);if(!p?.source_resource_id)throw new Error("This paper has no linked original PDF.");await openResourcePdf(p.source_resource_id);}
 async function loadQuestions(paperId){
  if(!paperId){questions=[];$("questionList").innerHTML='<div class="small muted">Choose a registered paper to see its questions.</div>';updateStats();return;}
  const r=await db.from("question_bank_questions").select("id,paper_id,question_number,part_label,prompt,math_latex,marks,topic,subtopic,review_status,position,source_page,question_format,assets,method_tags").eq("paper_id",paperId).order("question_number",{ascending:true}).order("position",{ascending:true});
@@ -253,8 +255,9 @@ async function saveQuestion(){
 $("resourceSelect").addEventListener("change",fillResource);
 $("openPdfBtn").addEventListener("click",()=>openResourcePdf($("resourceSelect").value).catch(e=>say("paperStatus","Could not open PDF: "+e.message,"bad")));
 $("registerPaperBtn").addEventListener("click",registerPaper);
-$("questionPaper").addEventListener("change",()=>{$("listPaper").value=$("questionPaper").value;loadQuestions($("questionPaper").value).catch(e=>say("questionStatus",e.message,"bad"));});
-$("listPaper").addEventListener("change",()=>{$("questionPaper").value=$("listPaper").value;loadQuestions($("listPaper").value).catch(e=>say("questionStatus",e.message,"bad"));});
+$("questionPaper").addEventListener("change",()=>{syncQuestionSourceButton();$("listPaper").value=$("questionPaper").value;loadQuestions($("questionPaper").value).catch(e=>say("questionStatus",e.message,"bad"));});
+$("listPaper").addEventListener("change",()=>{$("questionPaper").value=$("listPaper").value;syncQuestionSourceButton();loadQuestions($("listPaper").value).catch(e=>say("questionStatus",e.message,"bad"));});
+$("openQuestionSourceBtn").addEventListener("click",()=>openQuestionSource().catch(e=>say("questionStatus","Could not open PDF: "+e.message,"bad")));
 $("saveQuestionBtn").addEventListener("click",saveQuestion);
 $("resetQuestionBtn").addEventListener("click",resetForm);
 $("refreshBtn").addEventListener("click",()=>loadPapers().then(()=>loadQuestions($("listPaper").value)).catch(e=>say("status",e.message,"bad")));
