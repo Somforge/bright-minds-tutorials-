@@ -42,10 +42,10 @@ header{background:var(--navy);color:white;padding:15px max(16px,calc((100vw - 12
  <div class="field"><label for="paperTitle">PAPER TITLE</label><input id="paperTitle" maxlength="180" placeholder="e.g. PH110 Test 1 — 2019"></div>
  <div class="field"><label for="examYear">EXAMINATION YEAR</label><input id="examYear" type="number" min="1900" max="2200" placeholder="e.g. 2019"></div>
  <div class="field"><label for="academicYear">ACADEMIC YEAR (OPTIONAL)</label><input id="academicYear" placeholder="e.g. 2018/2019"></div>
- <div class="field"><label for="examType">PAPER TYPE</label><select id="examType"><option>Test 1</option><option>Test 2</option><option>Mid-semester test</option><option>Final examination</option><option>Deferred examination</option><option>Past paper</option><option>Other</option></select></div>
+ <div class="field"><label for="examType">PAPER TYPE</label><select id="examType"><option>Test 1</option><option>Test 2</option><option>Mid-semester test</option><option>Final examination</option><option>Deferred examination</option><option>Past paper</option><option>Solutions / marking guide</option><option>Other</option></select></div>
 </div>
 <div class="actions"><button class="btn" id="registerPaperBtn" type="button">Register paper</button><button class="btn secondary" id="openPdfBtn" type="button" disabled>Open original PDF</button></div>
-<div id="paperStatus" class="small muted" style="margin-top:8px"></div>
+<div id="paperStatus" class="small muted" style="margin-top:8px"></div><div id="resourceWarning" class="notice hidden" style="margin-top:10px"></div>
 </section>
 
 <section class="panel">
@@ -119,8 +119,14 @@ async function loadResources(){
 }
 function resourceById(id){return resources.find(r=>r.id===id)||null}
 function fillResource(){
- const r=resourceById($("resourceSelect").value);$("paperTitle").value=r?(r.title||r.original_file_name||"").replace(/\.pdf$/i,""):"";
- $("openPdfBtn").disabled=!r;$("paperStatus").textContent=r?"Selected original: "+(r.original_file_name||r.title):"";
+ const r=resourceById($("resourceSelect").value),name=String(r?.original_file_name||r?.title||"");
+ $("paperTitle").value=r?(r.title||name).replace(/\.pdf$/i,""):"";
+ $("openPdfBtn").disabled=!r;$("paperStatus").textContent=r?"Selected original: "+name:"";
+ const warnings=[];
+ if(/physiology/i.test(name))warnings.push("This filename contains “Physiology” although the file is stored under PH110. Check that it is genuinely a Physics paper before registering it.");
+ if(/solution|marking/i.test(name)){warnings.push("This appears to be a solutions or marking-guide document. Register it as “Solutions / marking guide” rather than an examination paper.");$("examType").value="Solutions / marking guide";}
+ if(/2019/i.test(name)&&resources.filter(x=>/2019/i.test(x.original_file_name||x.title||"")).length>1)warnings.push("Several 2019 PDFs are uploaded. Compare their contents before registering what may be duplicate copies.");
+ $("resourceWarning").textContent=warnings.join(" ");$("resourceWarning").classList.toggle("hidden",!warnings.length);
 }
 async function openResourcePdf(resourceId){
  const r=resourceById(resourceId);if(!r)return;
