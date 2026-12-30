@@ -2271,15 +2271,16 @@ window.MathJax = {
           for (const file of files) {
             const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
             if (isPdf) {
-              // PDF files may legally contain a short preamble before the header
-              // and trailing bytes after %%EOF. Avoid rejecting valid PDFs merely
-              // because the markers are not at the exact first/last byte positions.
-              const pdfHeader = new TextDecoder().decode(await file.slice(0, Math.min(file.size, 1024)).arrayBuffer());
-              const pdfTail = new TextDecoder().decode(await file.slice(Math.max(0, file.size - 4096)).arrayBuffer());
-              const hasPdfHeader = /%PDF-\\d\\.\\d/.test(pdfHeader);
-              const hasPdfEndMarker = /%%EOF/.test(pdfTail);
-              if (file.size < 100 || !hasPdfHeader || !hasPdfEndMarker) {
-                showAlert(file.name + " does not appear to be a complete PDF. It may be damaged or only partially downloaded. Try opening it in a PDF reader first.");
+              // Keep pre-upload validation deliberately permissive. Some valid PDFs
+              // contain unusual headers, incremental updates, or trailing data that
+              // make an EOF-marker check unreliable. Confirm the PDF signature only;
+              // let storage accept the original bytes without rewriting the file.
+              const pdfHeader = new TextDecoder().decode(
+                await file.slice(0, Math.min(file.size, 1024)).arrayBuffer()
+              );
+              const hasPdfHeader = pdfHeader.includes("%PDF-");
+              if (file.size < 8 || !hasPdfHeader) {
+                showAlert(file.name + " does not contain a recognisable PDF header. Please check that the selected file is actually a PDF.");
                 return;
               }
             }
