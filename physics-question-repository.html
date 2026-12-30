@@ -7,6 +7,7 @@
 <title>Physics Question Repository | Bright Minds</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <style>
@@ -53,7 +54,7 @@ header{background:var(--navy);color:white;padding:15px max(16px,calc((100vw - 12
 <div class="notice">Keep the original PDF as the source of truth. Transcribe readable wording, and attach a clean crop whenever a diagram, graph, circuit or original layout carries information that must not be lost. Each question keeps its paper and page reference.</div>
 <div class="grid">
  <div class="field"><label for="questionPaper">SOURCE PAPER</label><select id="questionPaper"><option value="">Register a paper first</option></select><button class="btn ghost" id="openQuestionSourceBtn" type="button" disabled style="margin-top:7px">Open original PDF</button></div>
- <div class="field"><label for="sourcePage">SOURCE PDF PAGE</label><input id="sourcePage" type="number" min="1" placeholder="Page number"></div>
+ <div class="field"><label for="sourcePage">SOURCE PDF PAGE</label><input id="sourcePage" type="number" min="1" placeholder="Page number"><button class="btn ghost" id="loadPdfPageBtn" type="button" disabled style="margin-top:7px">Load this page from the PDF</button></div>
  <div class="field"><label for="questionNumber">QUESTION NUMBER</label><input id="questionNumber" type="number" min="1" value="1"></div>
  <div class="field"><label for="partLabel">PART / SUBQUESTION (OPTIONAL)</label><input id="partLabel" placeholder="e.g. (a)(ii)"></div>
  <div class="field"><label for="topic">TOPIC</label><input id="topic" list="physicsTopicSuggestions" placeholder="Choose or enter a topic"><datalist id="physicsTopicSuggestions"><option value="Introduction to Physics"><option value="Dimensional Analysis"><option value="One-dimensional Motion"><option value="Projectile Motion"><option value="Vectors"><option value="Newton's Laws"></datalist></div>
@@ -153,8 +154,31 @@ async function loadPapers(){
  await loadResources();
 }
 function paperById(id){return papers.find(p=>p.id===id)||null}
-function syncQuestionSourceButton(){const p=paperById($("questionPaper").value);$("openQuestionSourceBtn").disabled=!(p&&p.source_resource_id);}
+function syncQuestionSourceButton(){const p=paperById($("questionPaper").value),enabled=!!(p&&p.source_resource_id);$("openQuestionSourceBtn").disabled=!enabled;$("loadPdfPageBtn").disabled=!enabled;}
 async function openQuestionSource(){const p=paperById($("questionPaper").value);if(!p?.source_resource_id)throw new Error("This paper has no linked original PDF.");await openResourcePdf(p.source_resource_id);}
+function showSourceImage(img,name){
+ sourceImage=img;sourceImageName=name;const maxWidth=1400,scale=Math.min(1,maxWidth/img.naturalWidth),canvas=$("cropCanvas");
+ canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);canvasScale=scale;selection=null;drawCrop();$("cropArea").classList.remove("hidden");$("addCropBtn").disabled=true;
+}
+async function loadPdfPageIntoCropper(){
+ const p=paperById($("questionPaper").value),pageNumber=Number($("sourcePage").value);
+ if(!p?.source_resource_id)throw new Error("Choose a registered paper with an original PDF.");
+ if(!Number.isInteger(pageNumber)||pageNumber<1)throw new Error("Enter the page number you want to crop first.");
+ const resource=resourceById(p.source_resource_id);if(!resource)throw new Error("The original PDF resource could not be found.");
+ const button=$("loadPdfPageBtn");button.disabled=true;button.textContent="Loading page…";
+ try{
+  if(!window.pdfjsLib)throw new Error("The PDF page renderer did not load. Refresh and try again.");
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+  const signed=await db.storage.from("course-resources").createSignedUrl(resource.resource_path,600);if(signed.error)throw signed.error;
+  const pdf=await window.pdfjsLib.getDocument({url:signed.data.signedUrl}).promise;
+  if(pageNumber>pdf.numPages)throw new Error("This PDF has only "+pdf.numPages+" page(s).");
+  const page=await pdf.getPage(pageNumber),base=page.getViewport({scale:1.5}),scale=Math.min(1,1400/base.width),viewport=page.getViewport({scale:1.5*scale});
+  const temp=document.createElement("canvas");temp.width=Math.ceil(viewport.width);temp.height=Math.ceil(viewport.height);
+  await page.render({canvasContext:temp.getContext("2d"),viewport}).promise;
+  const img=new Image();img.onload=()=>showSourceImage(img,(resource.original_file_name||resource.title)+" · page "+pageNumber);img.onerror=()=>say("questionStatus","Could not prepare the PDF page image.","bad");img.src=temp.toDataURL("image/png");
+  say("questionStatus","Original PDF page "+pageNumber+" loaded. Drag over the question or diagram you want to preserve.","ok");
+ }finally{button.disabled=false;button.textContent="Load this page from the PDF";}
+}
 async function loadQuestions(paperId){
  if(!paperId){questions=[];$("questionList").innerHTML='<div class="small muted">Choose a registered paper to see its questions.</div>';updateStats();return;}
  const r=await db.from("question_bank_questions").select("id,paper_id,question_number,part_label,prompt,math_latex,marks,topic,subtopic,review_status,position,source_page,question_format,assets,method_tags").eq("paper_id",paperId).order("question_number",{ascending:true}).order("position",{ascending:true});
@@ -210,7 +234,7 @@ function drawCrop(){
 }
 $("imageInput").addEventListener("change",e=>{
  const file=e.target.files?.[0];if(!file)return;const url=URL.createObjectURL(file),img=new Image();
- img.onload=()=>{sourceImage=img;sourceImageName=file.name;const maxWidth=1400,scale=Math.min(1,maxWidth/img.naturalWidth);const c=$("cropCanvas");c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);canvasScale=scale;selection=null;drawCrop();$("cropArea").classList.remove("hidden");$("addCropBtn").disabled=true;URL.revokeObjectURL(url);};
+ img.onload=()=>{showSourceImage(img,file.name);URL.revokeObjectURL(url);};
  img.onerror=()=>{URL.revokeObjectURL(url);say("questionStatus","Could not open that image. Try a JPG or PNG.","bad");};img.src=url;
 });
 $("cropCanvas").addEventListener("pointerdown",e=>{if(!sourceImage)return;$("cropCanvas").setPointerCapture(e.pointerId);dragStart=pointerPoint(e);selection={x:dragStart.x,y:dragStart.y,w:0,h:0};drawCrop();});
@@ -264,6 +288,7 @@ $("registerPaperBtn").addEventListener("click",registerPaper);
 $("questionPaper").addEventListener("change",()=>{syncQuestionSourceButton();$("listPaper").value=$("questionPaper").value;loadQuestions($("questionPaper").value).catch(e=>say("questionStatus",e.message,"bad"));});
 $("listPaper").addEventListener("change",()=>{$("questionPaper").value=$("listPaper").value;syncQuestionSourceButton();loadQuestions($("listPaper").value).catch(e=>say("questionStatus",e.message,"bad"));});
 $("openQuestionSourceBtn").addEventListener("click",()=>openQuestionSource().catch(e=>say("questionStatus","Could not open PDF: "+e.message,"bad")));
+$("loadPdfPageBtn").addEventListener("click",()=>loadPdfPageIntoCropper().catch(e=>say("questionStatus","Could not load PDF page: "+e.message,"bad")));
 $("saveQuestionBtn").addEventListener("click",saveQuestion);
 $("resetQuestionBtn").addEventListener("click",resetForm);
 $("refreshBtn").addEventListener("click",()=>loadPapers().then(()=>loadQuestions($("listPaper").value)).catch(e=>say("status",e.message,"bad")));
