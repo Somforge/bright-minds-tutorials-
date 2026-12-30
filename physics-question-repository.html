@@ -177,8 +177,12 @@ function editQuestion(id){
  $("saveQuestionBtn").textContent="Update question";say("questionStatus","Editing Q"+q.question_number+". Existing image assets will be retained.","ok");$("prompt").scrollIntoView({behavior:"smooth",block:"center"});
 }
 async function verifyQuestion(id){
+ const question=questions.find(q=>q.id===id);if(!question)return;
  const r=await db.from("question_bank_questions").update({review_status:"reviewed"}).eq("id",id);if(r.error){say("questionStatus","Could not verify question: "+r.error.message,"bad");return;}
- await loadQuestions($("listPaper").value);say("questionStatus","Question marked as verified.","ok");
+ const remaining=await db.from("question_bank_questions").select("id",{count:"exact",head:true}).eq("paper_id",question.paper_id).neq("review_status","reviewed");
+ if(remaining.error)throw remaining.error;
+ if((remaining.count||0)===0)await db.from("question_bank_papers").update({transcription_status:"reviewed"}).eq("id",question.paper_id);
+ await loadQuestions($("listPaper").value);say("questionStatus","Question marked as verified. Paper verification status has been updated where appropriate.","ok");
 }
 function renderPending(){
  $("pendingAssets").innerHTML=pendingAssets.map((a,i)=>'<div class="pending-item"><img src="'+URL.createObjectURL(a.file)+'" alt=""><span>'+esc(a.caption)+' · '+esc(a.file.name)+'</span><button class="btn ghost" type="button" data-remove-asset="'+i+'">Remove</button></div>').join("");
@@ -231,9 +235,9 @@ async function saveQuestion(){
  const paperId=$("questionPaper").value;if(!paperId){say("questionStatus","Select a registered source paper first.","bad");return;}
  const n=Number($("questionNumber").value);if(!Number.isInteger(n)||n<1){say("questionStatus","Enter a valid question number.","bad");return;}
  const fmt=$("questionFormat").value,text=$("prompt").value.trim();
- if(!text&&!pendingAssets.length&&!editingId){say("questionStatus","Enter the question wording or attach an original question image.","bad");return;}
- if(fmt==="image"&&!pendingAssets.length&&!editingId){say("questionStatus","Image-only questions need an attached original question image.","bad");return;}
  const existing=editingId?questions.find(q=>q.id===editingId):null;
+ if(!text&&!pendingAssets.length&&!(existing?.assets?.length)){say("questionStatus","Enter the question wording or attach an original question image.","bad");return;}
+ if(fmt==="image"&&!pendingAssets.length&&!(existing?.assets?.length)){say("questionStatus","Image-only questions need an attached original question image.","bad");return;}
  const assets=[...(existing?.assets||[])];
  const btn=$("saveQuestionBtn");btn.disabled=true;btn.textContent="Saving…";
  try{
@@ -241,6 +245,7 @@ async function saveQuestion(){
   const payload={paper_id:paperId,question_number:n,part_label:$("partLabel").value.trim()||"—",prompt:text||"Original question preserved in attached image.",math_latex:$("mathLatex").value.trim()||null,marks:$("marks").value===""?null:Number($("marks").value),topic:$("topic").value||null,subtopic:$("subtopic").value.trim()||null,review_status:"captured",position:existing?.position||questions.length+1,source_page:Number($("sourcePage").value)||null,question_format:fmt,assets:[...assets,...newAssets],method_tags:$("methodTags").value.split(",").map(x=>x.trim()).filter(Boolean)};
   let r;if(editingId)r=await db.from("question_bank_questions").update(payload).eq("id",editingId).select("id").single();else r=await db.from("question_bank_questions").insert(payload).select("id").single();
   if(r.error)throw r.error;
+  await db.from("question_bank_papers").update({transcription_status:"needs_review"}).eq("id",paperId);
   await loadQuestions(paperId);$("listPaper").value=paperId;resetForm();say("questionStatus","Question saved. It remains unverified until checked against the original paper.","ok");
  }catch(e){say("questionStatus","Could not save question: "+e.message,"bad");}
  finally{btn.disabled=false;btn.textContent=editingId?"Update question":"Save question";}
