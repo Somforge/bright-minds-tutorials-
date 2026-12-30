@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102A43">
+<title>Physics Question Repository | Bright Minds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<style>
+:root{--navy:#102A43;--teal:#00B8A9;--ink:#243B53;--muted:#627D98;--bg:#F4F7FA;--line:#D9E2EC;--white:#fff;--shadow:0 10px 28px rgba(16,42,67,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px "DM Sans",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{background:var(--navy);color:white;padding:15px max(16px,calc((100vw - 1240px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}.mark{width:38px;height:38px;background:white;color:var(--navy);border-radius:10px;display:grid;place-items:center;font:800 23px Manrope;position:relative}.mark:after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:var(--teal);right:4px;top:4px}.brand strong{font:800 15px Manrope}.brand small{display:block;color:#BCCCDC;font-size:10px;margin-top:3px}.back{color:#D9E2EC;text-decoration:none;font-weight:700;font-size:13px}
+.wrap{max-width:1240px;margin:auto;padding:24px 18px 50px}.intro h1{margin:0;color:var(--navy);font:800 25px Manrope}.intro p{color:var(--muted);line-height:1.55;margin:7px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}.stat,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:var(--shadow)}.stat span{display:block;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.4px}.stat strong{display:block;color:var(--navy);font:800 25px Manrope;margin-top:6px}
+.panel{box-shadow:none;margin-bottom:16px}.panel h2{font:800 17px Manrope;color:var(--navy);margin:0 0 13px}.muted{color:var(--muted)}.small{font-size:12px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:6px}.field input,.field select,.field textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}.field textarea{min-height:110px;resize:vertical;line-height:1.55}.field.full{grid-column:1/-1}
+.btn{border:0;border-radius:9px;background:var(--teal);color:#fff;font-weight:800;padding:10px 14px}.btn.secondary{background:#E6FFFB;color:#087F78;border:1px solid #C5F0EB}.btn.ghost{background:#F0F4F8;color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.notice{padding:12px 14px;border:1px solid #B8D8EB;background:#F1F8FC;border-radius:10px;color:#315A73;line-height:1.5;margin:12px 0}.status{padding:11px 13px;border-radius:9px;background:#F0F4F8;color:var(--muted);margin:12px 0}.status.ok{background:#E8F7EE;color:#18794E}.status.bad{background:#FFF0F0;color:#A52A2A}
+.list{display:grid;gap:9px}.paper,.question{border:1px solid var(--line);border-radius:10px;padding:13px;background:#fff}.paper-top,.q-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.paper strong,.q-title{color:var(--navy);font-weight:800}.pill{display:inline-flex;border-radius:99px;padding:4px 8px;background:#F0F4F8;color:#52677D;font-size:10px;font-weight:800}.pill.reviewed{background:#E8F7EE;color:#18794E}.pill.needs_review{background:#FFF5DB;color:#916100}
+.question-list{display:grid;gap:10px}.q-body{white-space:pre-wrap;line-height:1.6;margin:10px 0}.asset-grid{display:flex;gap:8px;flex-wrap:wrap}.asset-grid img{width:130px;height:90px;object-fit:contain;background:#F7FAFC;border:1px solid var(--line);border-radius:7px}.q-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.crop-wrap{border:1px dashed #9FB3C8;border-radius:10px;padding:12px;margin-top:10px}.crop-wrap canvas{display:block;max-width:100%;max-height:480px;width:auto;height:auto;touch-action:none;border:1px solid var(--line);border-radius:6px;background:#F8FAFC}.crop-help{font-size:12px;color:var(--muted);line-height:1.5;margin:7px 0}
+.pending{display:grid;gap:7px;margin-top:9px}.pending-item{display:flex;align-items:center;gap:9px;padding:7px;border:1px solid var(--line);border-radius:8px}.pending-item img{width:58px;height:46px;object-fit:contain;background:#F7FAFC;border-radius:5px}.pending-item span{flex:1;font-size:12px}.hidden{display:none!important}
+@media(max-width:760px){.wrap{padding:18px 12px 36px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}.intro h1{font-size:21px}header{padding:12px}.back{font-size:11px}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">B</div><div><strong>Bright Minds</strong><small>PHYSICS · QUESTION REPOSITORY</small></div></div><a class="back" href="./dashboard.html">← Administrator dashboard</a></header>
+<main class="wrap">
+<section class="intro"><h1>Physics question repository</h1><p>Register uploaded PH110 papers, capture individual questions, preserve diagrams and verify every question against its original source.</p></section>
+<div class="stats"><div class="stat"><span>REGISTERED PAPERS</span><strong id="paperCount">—</strong></div><div class="stat"><span>SAVED QUESTIONS</span><strong id="questionCount">—</strong></div><div class="stat"><span>AWAITING VERIFICATION</span><strong id="reviewCount">—</strong></div></div>
+<div id="status" class="status">Checking administrator access…</div>
+
+<section class="panel">
+<h2>1. Register an uploaded examination paper</h2>
+<p class="small muted">The original PDF is already in the Bright Minds resource library. Select it here to connect it to the Physics question bank. This does not upload the PDF again.</p>
+<div class="grid" style="margin-top:12px">
+ <div class="field full"><label for="resourceSelect">UPLOADED PHYSICS PDF</label><select id="resourceSelect"><option value="">Loading uploaded PDFs…</option></select></div>
+ <div class="field"><label for="paperTitle">PAPER TITLE</label><input id="paperTitle" maxlength="180" placeholder="e.g. PH110 Test 1 — 2019"></div>
+ <div class="field"><label for="examYear">EXAMINATION YEAR</label><input id="examYear" type="number" min="1900" max="2200" placeholder="e.g. 2019"></div>
+ <div class="field"><label for="academicYear">ACADEMIC YEAR (OPTIONAL)</label><input id="academicYear" placeholder="e.g. 2018/2019"></div>
+ <div class="field"><label for="examType">PAPER TYPE</label><select id="examType"><option>Test 1</option><option>Test 2</option><option>Mid-semester test</option><option>Final examination</option><option>Deferred examination</option><option>Past paper</option><option>Other</option></select></div>
+</div>
+<div class="actions"><button class="btn" id="registerPaperBtn" type="button">Register paper</button><button class="btn secondary" id="openPdfBtn" type="button" disabled>Open original PDF</button></div>
+<div id="paperStatus" class="small muted" style="margin-top:8px"></div>
+</section>
+
+<section class="panel">
+<h2>2. Capture a question</h2>
+<div class="notice">Keep the original PDF as the source of truth. Transcribe readable wording, and attach a clean crop whenever a diagram, graph, circuit or original layout carries information that must not be lost. Each question keeps its paper and page reference.</div>
+<div class="grid">
+ <div class="field"><label for="questionPaper">SOURCE PAPER</label><select id="questionPaper"><option value="">Register a paper first</option></select></div>
+ <div class="field"><label for="sourcePage">SOURCE PDF PAGE</label><input id="sourcePage" type="number" min="1" placeholder="Page number"></div>
+ <div class="field"><label for="questionNumber">QUESTION NUMBER</label><input id="questionNumber" type="number" min="1" value="1"></div>
+ <div class="field"><label for="partLabel">PART / SUBQUESTION (OPTIONAL)</label><input id="partLabel" placeholder="e.g. (a)(ii)"></div>
+ <div class="field"><label for="topic">TOPIC</label><select id="topic"><option value="">Choose a topic…</option><option>Introduction to Physics</option><option>Dimensional Analysis</option><option>One-dimensional Motion</option><option>Projectile Motion</option><option>Vectors</option><option>Newton's Laws</option><option>Other / not yet classified</option></select></div>
+ <div class="field"><label for="subtopic">SUBTOPIC</label><input id="subtopic" placeholder="Enter the specific concept"></div>
+ <div class="field"><label for="marks">MARKS (OPTIONAL)</label><input id="marks" type="number" min="0" step="0.5" placeholder="e.g. 5"></div>
+ <div class="field"><label for="questionFormat">QUESTION FORMAT</label><select id="questionFormat"><option value="transcribed">Editable transcription</option><option value="hybrid">Text + original image/diagram</option><option value="image">Original image only</option></select></div>
+ <div class="field full"><label for="prompt">QUESTION WORDING</label><textarea id="prompt" placeholder="Preserve the original wording, values, units, signs and subquestion labels. For image-only questions, the original image will be the main question record."></textarea></div>
+ <div class="field full"><label for="mathLatex">MATHEMATICAL EXPRESSION / LATEX (OPTIONAL)</label><textarea id="mathLatex" style="min-height:70px" placeholder="Enter only expressions that need precise mathematical formatting."></textarea></div>
+ <div class="field full"><label for="methodTags">QUESTION-SOLVING METHOD TAGS (OPTIONAL)</label><input id="methodTags" placeholder="e.g. numerical calculation, diagram-based, derivation"></div>
+</div>
+<div class="crop-wrap">
+ <strong style="color:var(--navy)">Question image and diagram cropper</strong>
+ <p class="crop-help">Upload a screenshot or image of the original question page. Drag across the area you want to preserve, then add the crop. You can repeat this for separate diagrams. The source PDF remains unchanged.</p>
+ <div class="grid">
+  <div class="field"><label for="imageInput">PAGE SCREENSHOT / IMAGE</label><input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp"></div>
+  <div class="field"><label for="assetKind">WHAT ARE YOU CROPPING?</label><select id="assetKind"><option value="question">Whole question / original layout</option><option value="diagram">Diagram, graph or illustration</option></select></div>
+ </div>
+ <div id="cropArea" class="hidden" style="margin-top:10px">
+  <canvas id="cropCanvas"></canvas>
+  <p class="crop-help">Drag to select a rectangular area. The crop is made locally in your browser before upload.</p>
+  <div class="actions"><button class="btn secondary" id="addCropBtn" type="button" disabled>Add selected crop</button><button class="btn ghost" id="useWholeImageBtn" type="button">Use whole image</button><button class="btn ghost" id="clearCropBtn" type="button">Clear image</button></div>
+ </div>
+ <div id="pendingAssets" class="pending"></div>
+</div>
+<div class="actions"><button class="btn" id="saveQuestionBtn" type="button">Save question</button><button class="btn secondary" id="resetQuestionBtn" type="button">Clear form</button></div>
+<div id="questionStatus" class="small muted" style="margin-top:8px"></div>
+</section>
+
+<section class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">3. Questions in this paper</h2><button class="btn secondary" id="refreshBtn" type="button">Refresh</button></div>
+<div class="field" style="margin:12px 0"><label for="listPaper">SHOW QUESTIONS FROM</label><select id="listPaper"><option value="">Choose a paper…</option></select></div>
+<div id="questionList" class="question-list"><div class="small muted">Choose a registered paper to see its questions.</div></div>
+</section>
+</main>
+<script>
+(function(){
+"use strict";
+const COURSE_ID="4edb36db-9381-4070-a32c-6d93d6fcfd33";
+const cfg=window.BRIGHT_MINDS_CONFIG||{},$=id=>document.getElementById(id);
+let db=null,userId=null,resources=[],papers=[],questions=[],pendingAssets=[],editingId=null;
+let sourceImage=null,sourceImageName="",selection=null,dragStart=null,canvasScale=1;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function say(id,message,type=""){const el=$(id);el.textContent=message;el.className="small "+(type==="ok"?"status ok":type==="bad"?"status bad":"muted");}
+function slugFile(name){return String(name||"image.png").replace(/[^a-z0-9._-]+/gi,"-").slice(-100)||"image.png";}
+async function init(){
+ try{
+  if(!cfg.SUPABASE_URL||!cfg.SUPABASE_KEY)throw new Error("Bright Minds Supabase configuration is missing.");
+  db=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const sr=await db.auth.getSession();if(sr.error)throw sr.error;if(!sr.data.session){location.replace("./login.html");return;}userId=sr.data.session.user.id;
+  const pr=await db.from("profiles").select("role").eq("id",userId).single();if(pr.error||pr.data?.role!=="admin"){location.replace("./dashboard.html");return;}
+  const assurance=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(assurance.error)throw assurance.error;if(assurance.data.currentLevel!=="aal2"){location.replace("./dashboard.html");return;}
+  await loadResources();await loadPapers();say("status","Administrator access confirmed. Uploaded PH110 papers are ready to register.","ok");
+ }catch(e){say("status",e.message||String(e),"bad");}
+}
+async function loadResources(){
+ const r=await db.from("course_resources").select("id,title,original_file_name,resource_path,mime_type,academic_year,created_at").eq("course_id",COURSE_ID).order("created_at",{ascending:false}).limit(200);
+ if(r.error)throw r.error;resources=(r.data||[]).filter(x=>(x.mime_type||"").toLowerCase()==="application/pdf"||/\.pdf$/i.test(x.original_file_name||""));
+ const registered=new Set(papers.map(p=>p.source_resource_id).filter(Boolean));
+ const available=resources.filter(x=>!registered.has(x.id));
+ $("resourceSelect").innerHTML='<option value="">Choose an uploaded PH110 PDF…</option>'+available.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.original_file_name||x.title)+'</option>').join("");
+ if(!available.length)$("resourceSelect").innerHTML='<option value="">All uploaded PDFs are registered</option>';
+ $("resourceSelect").disabled=!available.length;
+}
+function resourceById(id){return resources.find(r=>r.id===id)||null}
+function fillResource(){
+ const r=resourceById($("resourceSelect").value);$("paperTitle").value=r?(r.title||r.original_file_name||"").replace(/\.pdf$/i,""):"";
+ $("openPdfBtn").disabled=!r;$("paperStatus").textContent=r?"Selected original: "+(r.original_file_name||r.title):"";
+}
+async function openResourcePdf(resourceId){
+ const r=resourceById(resourceId);if(!r)return;
+ const signed=await db.storage.from("course-resources").createSignedUrl(r.resource_path,600);if(signed.error)throw signed.error;
+ window.open(signed.data.signedUrl,"_blank","noopener");
+}
+async function registerPaper(){
+ const resource=resourceById($("resourceSelect").value),title=$("paperTitle").value.trim();
+ if(!resource){say("paperStatus","Choose an uploaded PDF first.","bad");return;}
+ if(!title){say("paperStatus","Enter a paper title.","bad");$("paperTitle").focus();return;}
+ const year=Number($("examYear").value)||null;
+ const payload={course_id:COURSE_ID,title,exam_year:year,academic_year:$("academicYear").value.trim()||null,exam_type:$("examType").value,institution:"Copperbelt University",source_resource_id:resource.id,transcription_status:"captured",status:"draft",created_by:userId};
+ const btn=$("registerPaperBtn");btn.disabled=true;btn.textContent="Registering…";
+ try{const r=await db.from("question_bank_papers").insert(payload).select("id").single();if(r.error)throw r.error;await loadPapers();$("questionPaper").value=r.data.id;$("listPaper").value=r.data.id;await loadQuestions(r.data.id);say("paperStatus","Paper registered and linked to its original PDF.","ok");}
+ catch(e){say("paperStatus","Could not register paper: "+e.message,"bad");}
+ finally{btn.disabled=false;btn.textContent="Register paper";}
+}
+async function loadPapers(){
+ const r=await db.from("question_bank_papers").select("id,title,exam_year,academic_year,exam_type,source_resource_id,transcription_status,status").eq("course_id",COURSE_ID).order("exam_year",{ascending:false,nullsFirst:false}).order("created_at",{ascending:false});
+ if(r.error)throw r.error;papers=r.data||[];
+ const opts='<option value="">Choose a registered paper…</option>'+papers.map(p=>'<option value="'+p.id+'">'+esc((p.exam_year||p.academic_year||"Year unknown")+" · "+p.title)+'</option>').join("");
+ $("questionPaper").innerHTML=opts;$("listPaper").innerHTML=opts;
+ $("paperCount").textContent=String(papers.length);
+ await loadResources();
+}
+function paperById(id){return papers.find(p=>p.id===id)||null}
+async function loadQuestions(paperId){
+ if(!paperId){questions=[];$("questionList").innerHTML='<div class="small muted">Choose a registered paper to see its questions.</div>';updateStats();return;}
+ const r=await db.from("question_bank_questions").select("id,paper_id,question_number,part_label,prompt,math_latex,marks,topic,subtopic,review_status,position,source_page,question_format,assets,method_tags").eq("paper_id",paperId).order("question_number",{ascending:true}).order("position",{ascending:true});
+ if(r.error)throw r.error;questions=r.data||[];renderQuestions();updateStats();
+}
+function updateStats(){
+ $("questionCount").textContent=String(questions.length);
+ $("reviewCount").textContent=String(questions.filter(q=>q.review_status!=="reviewed").length);
+}
+async function signedAsset(path){const r=await db.storage.from("course-resources").createSignedUrl(path,600);if(r.error)return "";return r.data.signedUrl;}
+async function renderQuestions(){
+ if(!questions.length){$("questionList").innerHTML='<div class="small muted">No questions have been captured from this paper yet.</div>';return;}
+ $("questionList").innerHTML='<div class="small muted">Loading saved questions and images…</div>';
+ const cards=await Promise.all(questions.map(async q=>{
+  const assets=Array.isArray(q.assets)?q.assets:[],imgs=await Promise.all(assets.map(async a=>({a,url:await signedAsset(a.path)})));
+  return '<article class="question"><div class="q-top"><div><div class="q-title">Q'+q.question_number+(q.part_label?" "+esc(q.part_label):"")+'</div><div class="q-meta">'+esc(q.topic||"Unclassified")+(q.subtopic?" · "+esc(q.subtopic):"")+(q.source_page?" · Source page "+q.source_page:"")+'</div></div><span class="pill '+(q.review_status==="reviewed"?"reviewed":q.review_status==="needs_review"?"needs_review":"")+'">'+esc((q.review_status||"captured").replace("_"," "))+'</span></div><div class="q-body">'+esc(q.prompt||"Original question preserved in attached image.")+'</div>'+(q.math_latex?'<div class="q-body"><strong>Expression:</strong> '+esc(q.math_latex)+'</div>':"")+(imgs.some(x=>x.url)?'<div class="asset-grid">'+imgs.filter(x=>x.url).map(x=>'<img src="'+esc(x.url)+'" alt="'+esc(x.a.caption||x.a.kind||"Question image")+'">').join("")+'</div>':"")+'<div class="q-meta">Format: '+esc(q.question_format||"transcribed")+(q.method_tags?.length?" · Methods: "+esc(q.method_tags.join(", ")):"")+'</div><div class="actions"><button class="btn secondary" data-edit="'+q.id+'">Edit</button>'+(q.review_status!=="reviewed"?'<button class="btn ghost" data-verify="'+q.id+'">Mark verified</button>':'')+'</div></article>';
+ }));
+ $("questionList").innerHTML=cards.join("");
+ $("questionList").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editQuestion(b.dataset.edit)));
+ $("questionList").querySelectorAll("[data-verify]").forEach(b=>b.addEventListener("click",()=>verifyQuestion(b.dataset.verify)));
+}
+function resetForm(){
+ editingId=null;$("questionNumber").value="1";$("partLabel").value="";$("sourcePage").value="";$("topic").value="";$("subtopic").value="";$("marks").value="";$("questionFormat").value="transcribed";$("prompt").value="";$("mathLatex").value="";$("methodTags").value="";pendingAssets=[];renderPending();clearCropper();$("saveQuestionBtn").textContent="Save question";say("questionStatus","");
+}
+function editQuestion(id){
+ const q=questions.find(x=>x.id===id);if(!q)return;editingId=id;
+ $("questionPaper").value=q.paper_id;$("questionNumber").value=q.question_number;$("partLabel").value=q.part_label||"";$("sourcePage").value=q.source_page||"";$("topic").value=q.topic||"";$("subtopic").value=q.subtopic||"";$("marks").value=q.marks??"";$("questionFormat").value=q.question_format||"transcribed";$("prompt").value=q.prompt||"";$("mathLatex").value=q.math_latex||"";$("methodTags").value=(q.method_tags||[]).join(", ");pendingAssets=[];renderPending();
+ $("saveQuestionBtn").textContent="Update question";say("questionStatus","Editing Q"+q.question_number+". Existing image assets will be retained.","ok");$("prompt").scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function verifyQuestion(id){
+ const r=await db.from("question_bank_questions").update({review_status:"reviewed"}).eq("id",id);if(r.error){say("questionStatus","Could not verify question: "+r.error.message,"bad");return;}
+ await loadQuestions($("listPaper").value);say("questionStatus","Question marked as verified.","ok");
+}
+function renderPending(){
+ $("pendingAssets").innerHTML=pendingAssets.map((a,i)=>'<div class="pending-item"><img src="'+URL.createObjectURL(a.file)+'" alt=""><span>'+esc(a.caption)+' · '+esc(a.file.name)+'</span><button class="btn ghost" type="button" data-remove-asset="'+i+'">Remove</button></div>').join("");
+ $("pendingAssets").querySelectorAll("[data-remove-asset]").forEach(b=>b.addEventListener("click",()=>{pendingAssets.splice(Number(b.dataset.removeAsset),1);renderPending();}));
+}
+function clearCropper(){
+ sourceImage=null;sourceImageName="";selection=null;dragStart=null;$("cropArea").classList.add("hidden");$("imageInput").value="";$("addCropBtn").disabled=true;
+ const c=$("cropCanvas");const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);
+}
+function pointerPoint(e){
+ const c=$("cropCanvas"),r=c.getBoundingClientRect();
+ return {x:Math.max(0,Math.min(c.width,(e.clientX-r.left)*c.width/r.width)),y:Math.max(0,Math.min(c.height,(e.clientY-r.top)*c.height/r.height))};
+}
+function drawCrop(){
+ if(!sourceImage)return;const c=$("cropCanvas"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(sourceImage,0,0,c.width,c.height);
+ if(selection){ctx.save();ctx.fillStyle="rgba(16,42,67,.35)";ctx.fillRect(0,0,c.width,c.height);ctx.clearRect(selection.x,selection.y,selection.w,selection.h);ctx.strokeStyle="#00B8A9";ctx.lineWidth=Math.max(3,c.width/500);ctx.strokeRect(selection.x,selection.y,selection.w,selection.h);ctx.restore();}
+}
+$("imageInput").addEventListener("change",e=>{
+ const file=e.target.files?.[0];if(!file)return;const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{sourceImage=img;sourceImageName=file.name;const maxWidth=1400,scale=Math.min(1,maxWidth/img.naturalWidth);const c=$("cropCanvas");c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);canvasScale=scale;selection=null;drawCrop();$("cropArea").classList.remove("hidden");$("addCropBtn").disabled=true;URL.revokeObjectURL(url);};
+ img.onerror=()=>{URL.revokeObjectURL(url);say("questionStatus","Could not open that image. Try a JPG or PNG.","bad");};img.src=url;
+});
+$("cropCanvas").addEventListener("pointerdown",e=>{if(!sourceImage)return;$("cropCanvas").setPointerCapture(e.pointerId);dragStart=pointerPoint(e);selection={x:dragStart.x,y:dragStart.y,w:0,h:0};drawCrop();});
+$("cropCanvas").addEventListener("pointermove",e=>{if(!dragStart)return;const p=pointerPoint(e);selection={x:Math.min(dragStart.x,p.x),y:Math.min(dragStart.y,p.y),w:Math.abs(p.x-dragStart.x),h:Math.abs(p.y-dragStart.y)};drawCrop();});
+function endCrop(){if(!dragStart)return;dragStart=null;$("addCropBtn").disabled=!(selection&&selection.w>8&&selection.h>8);}
+$("cropCanvas").addEventListener("pointerup",endCrop);$("cropCanvas").addEventListener("pointercancel",endCrop);
+async function addCrop(whole){
+ if(!sourceImage)return;const c=document.createElement("canvas");
+ const rect=whole?{x:0,y:0,w:$("cropCanvas").width,h:$("cropCanvas").height}:selection;
+ if(!rect||rect.w<8||rect.h<8){say("questionStatus","Drag to select the image area you want to preserve.","bad");return;}
+ const ratio=sourceImage.naturalWidth/$("cropCanvas").width;c.width=Math.round(rect.w*ratio);c.height=Math.round(rect.h*ratio);
+ c.getContext("2d").drawImage(sourceImage,Math.round(rect.x*ratio),Math.round(rect.y*ratio),c.width,c.height,0,0,c.width,c.height);
+ const blob=await new Promise(resolve=>c.toBlob(resolve,"image/png",.95));if(!blob)throw new Error("Could not create the crop.");
+ const file=new File([blob],(sourceImageName.replace(/\.[^.]+$/,"")||"question-crop")+(whole?"-full": "-crop")+".png",{type:"image/png"});
+ pendingAssets.push({file,kind:$("assetKind").value,caption:$("assetKind").value==="diagram"?"Original diagram / graph":"Original question image"});renderPending();clearCropper();say("questionStatus","Image crop added. It will be stored with the question when you save.","ok");
+}
+$("addCropBtn").addEventListener("click",()=>addCrop(false).catch(e=>say("questionStatus",e.message,"bad")));
+$("useWholeImageBtn").addEventListener("click",()=>addCrop(true).catch(e=>say("questionStatus",e.message,"bad")));
+$("clearCropBtn").addEventListener("click",clearCropper);
+async function uploadAssets(paperId){
+ const out=[];
+ for(const item of pendingAssets){
+  const safe=slugFile(item.file.name),path=COURSE_ID+"/physics-question-assets/"+paperId+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safe;
+  const up=await db.storage.from("course-resources").upload(path,item.file,{upsert:false,contentType:item.file.type});
+  if(up.error)throw up.error;out.push({path,kind:item.kind,caption:item.caption,filename:item.file.name});
+ }
+ return out;
+}
+async function saveQuestion(){
+ const paperId=$("questionPaper").value;if(!paperId){say("questionStatus","Select a registered source paper first.","bad");return;}
+ const n=Number($("questionNumber").value);if(!Number.isInteger(n)||n<1){say("questionStatus","Enter a valid question number.","bad");return;}
+ const fmt=$("questionFormat").value,text=$("prompt").value.trim();
+ if(!text&&!pendingAssets.length&&!editingId){say("questionStatus","Enter the question wording or attach an original question image.","bad");return;}
+ if(fmt==="image"&&!pendingAssets.length&&!editingId){say("questionStatus","Image-only questions need an attached original question image.","bad");return;}
+ const existing=editingId?questions.find(q=>q.id===editingId):null;
+ const assets=[...(existing?.assets||[])];
+ const btn=$("saveQuestionBtn");btn.disabled=true;btn.textContent="Saving…";
+ try{
+  const newAssets=await uploadAssets(paperId);
+  const payload={paper_id:paperId,question_number:n,part_label:$("partLabel").value.trim()||"—",prompt:text||"Original question preserved in attached image.",math_latex:$("mathLatex").value.trim()||null,marks:$("marks").value===""?null:Number($("marks").value),topic:$("topic").value||null,subtopic:$("subtopic").value.trim()||null,review_status:"captured",position:existing?.position||questions.length+1,source_page:Number($("sourcePage").value)||null,question_format:fmt,assets:[...assets,...newAssets],method_tags:$("methodTags").value.split(",").map(x=>x.trim()).filter(Boolean)};
+  let r;if(editingId)r=await db.from("question_bank_questions").update(payload).eq("id",editingId).select("id").single();else r=await db.from("question_bank_questions").insert(payload).select("id").single();
+  if(r.error)throw r.error;
+  await loadQuestions(paperId);$("listPaper").value=paperId;resetForm();say("questionStatus","Question saved. It remains unverified until checked against the original paper.","ok");
+ }catch(e){say("questionStatus","Could not save question: "+e.message,"bad");}
+ finally{btn.disabled=false;btn.textContent=editingId?"Update question":"Save question";}
+}
+$("resourceSelect").addEventListener("change",fillResource);
+$("openPdfBtn").addEventListener("click",()=>openResourcePdf($("resourceSelect").value).catch(e=>say("paperStatus","Could not open PDF: "+e.message,"bad")));
+$("registerPaperBtn").addEventListener("click",registerPaper);
+$("questionPaper").addEventListener("change",()=>{$("listPaper").value=$("questionPaper").value;loadQuestions($("questionPaper").value).catch(e=>say("questionStatus",e.message,"bad"));});
+$("listPaper").addEventListener("change",()=>{$("questionPaper").value=$("listPaper").value;loadQuestions($("listPaper").value).catch(e=>say("questionStatus",e.message,"bad"));});
+$("saveQuestionBtn").addEventListener("click",saveQuestion);
+$("resetQuestionBtn").addEventListener("click",resetForm);
+$("refreshBtn").addEventListener("click",()=>loadPapers().then(()=>loadQuestions($("listPaper").value)).catch(e=>say("status",e.message,"bad")));
+init();
+})();
+</script>
+</body>
+</html>
