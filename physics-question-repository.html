@@ -134,7 +134,7 @@ async function registerPaper(){
  const year=Number($("examYear").value)||null;
  const payload={course_id:COURSE_ID,title,exam_year:year,academic_year:$("academicYear").value.trim()||null,exam_type:$("examType").value,institution:"Copperbelt University",source_resource_id:resource.id,transcription_status:"captured",status:"draft",created_by:userId};
  const btn=$("registerPaperBtn");btn.disabled=true;btn.textContent="Registering…";
- try{const r=await db.from("question_bank_papers").insert(payload).select("id").single();if(r.error)throw r.error;await loadPapers();$("questionPaper").value=r.data.id;$("listPaper").value=r.data.id;await loadQuestions(r.data.id);say("paperStatus","Paper registered and linked to its original PDF.","ok");}
+ try{const r=await db.from("question_bank_papers").insert(payload).select("id").single();if(r.error)throw r.error;await loadPapers();$("questionPaper").value=r.data.id;$("listPaper").value=r.data.id;syncQuestionSourceButton();await loadQuestions(r.data.id);say("paperStatus","Paper registered and linked to its original PDF.","ok");}
  catch(e){say("paperStatus","Could not register paper: "+e.message,"bad");}
  finally{btn.disabled=false;btn.textContent="Register paper";}
 }
