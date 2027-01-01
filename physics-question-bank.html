@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102A43">
+<title>Question Bank & Test Builder | Bright Minds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(','\\)'], ['$','$']],
+    displayMath: [['\\[','\\]'], ['$$','$$']]
+  },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root{--navy:#102A43;--teal:#00B8A9;--ink:#243B53;--muted:#627D98;--bg:#F4F7FA;--white:#fff;--border:#D9E2EC;--shadow:0 10px 28px rgba(16,42,67,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #00b8a955;outline-offset:2px}
+.topbar{background:var(--navy);color:#fff;padding:17px max(18px,calc((100vw - 1380px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:11px}.brand-mark{width:40px;height:40px;border-radius:11px;background:#fff;color:var(--navy);display:grid;place-items:center;font:800 23px Manrope;position:relative}.brand-mark:after{content:"";position:absolute;width:9px;height:9px;right:5px;top:5px;background:var(--teal);border-radius:50%}.brand-name{font:800 16px Manrope}.brand-name span{color:var(--teal)}.brand-sub{font-size:10px;color:#BCCCDC;margin-top:3px}
+.top-actions{display:flex;gap:9px;align-items:center}.top-actions a{color:#D9E2EC;text-decoration:none;font-size:13px;font-weight:700}
+.wrap{max-width:1380px;margin:auto;padding:26px 22px 50px}.welcome{margin-bottom:20px}.welcome h1{font:800 25px Manrope;color:var(--navy);margin:0 0 6px}.welcome p{margin:0;color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}.stat,.panel,.question-card,.topic-row{background:#fff;border:1px solid var(--border);border-radius:13px;box-shadow:var(--shadow)}.stat{padding:16px}.stat-label{font-size:12px;color:var(--muted);font-weight:700}.stat-value{font:800 25px Manrope;color:var(--navy);margin-top:7px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 16px;border-bottom:1px solid var(--border);padding-bottom:10px}.tab{border:1px solid transparent;background:transparent;color:var(--muted);font-weight:700;padding:10px 14px;border-radius:9px}.tab.active{background:#E6FFFB;border-color:#B8EEE8;color:#087F78}
+.panel{padding:18px;margin-bottom:16px;box-shadow:none}.panel h2{font:800 17px Manrope;color:var(--navy);margin:0 0 12px}.filters{display:grid;grid-template-columns:2fr repeat(3,minmax(140px,1fr));gap:10px}.field label{display:block;font-size:11px;color:var(--muted);font-weight:800;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--ink);min-width:0}.field textarea{resize:vertical}
+.btn{border:0;border-radius:9px;background:var(--teal);color:#fff;font-weight:800;padding:10px 14px}.btn:hover{filter:brightness(.96)}.btn.secondary{background:#E6FFFB;color:#087F78;border:1px solid #C5F0EB}.btn.ghost{background:#F0F4F8;color:var(--ink);border:1px solid var(--border)}.btn.danger{background:#FFF0F0;color:#A52A2A;border:1px solid #F2CCCC}.btn:disabled{opacity:.5;cursor:not-allowed}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}.muted{color:var(--muted)}.small{font-size:12px}
+.question-list{display:grid;gap:10px}.question-card{padding:15px;box-shadow:none}.q-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.q-label{font:800 13px Manrope;color:var(--navy)}.q-meta{font-size:11px;color:var(--muted);margin-top:4px}.q-prompt{font-size:13px;line-height:1.6;margin:12px 0 6px}.math-block{overflow-x:auto;padding:5px 0;color:#102A43}.question-inline-image,.question-inline-question-image,.print-inline-question-image{display:block;max-width:100%;height:auto;max-height:440px;object-fit:contain;object-position:left center;margin:10px 0;border:1px solid var(--border);border-radius:8px}.print-inline-question-image{max-height:500px}.q-footer{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.pill{display:inline-flex;padding:4px 8px;border-radius:99px;background:#F0F4F8;color:#52677D;font-size:10px;font-weight:800}.pill.reviewed{background:#E8F7EE;color:#18794E}.pill.needs_review{background:#FFF5DB;color:#916100}
+.empty{padding:30px 15px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px;background:#FBFCFE}
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:16px;align-items:start}.selected-list{display:grid;gap:8px;margin-top:12px}.selected-item{display:flex;gap:9px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:9px;background:#FBFCFE}.selected-main{min-width:0;flex:1}.selected-main strong{display:block;color:var(--navy);font-size:12px}.selected-main span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.mini-actions{display:flex;gap:4px}.mini-actions button{border:1px solid var(--border);background:#fff;border-radius:6px;padding:5px 7px;color:var(--ink)}
+.summary-line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #edf1f5;font-size:13px}.summary-line strong{color:var(--navy)}
+.topic-list{display:grid;gap:9px}.topic-row{padding:12px 14px;box-shadow:none}.topic-head{display:flex;justify-content:space-between;gap:10px;font-size:13px}.bar{height:7px;background:#EDF2F7;border-radius:99px;overflow:hidden;margin-top:9px}.bar span{display:block;height:100%;background:var(--teal);border-radius:99px}
+.hidden{display:none!important}
+#printSheet{display:none}.print-header{text-align:center;border-bottom:2px solid #102A43;padding-bottom:13px;margin-bottom:20px}.print-header h1{font:800 20px Manrope;color:#102A43;margin:0 0 4px}.print-header p{margin:0;font-size:11px;color:#52677D}.student-lines{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 13px;font-size:12px}.student-lines span{border-bottom:1px solid #555;padding-bottom:5px}.print-instructions{font-size:12px;margin:12px 0 20px}.print-question{margin:0 0 20px;break-inside:avoid}.print-question-head{display:flex;justify-content:space-between;gap:15px;font-weight:700;font-size:13px}.print-question-prompt{font-size:12px;line-height:1.6;margin:7px 0}.print-math{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:900px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}}
+@media(max-width:580px){.wrap{padding:19px 13px 35px}.topbar{padding:13px}.brand-sub{display:none}.top-actions a{font-size:11px}.welcome h1{font-size:21px}.stats{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}.stat-value{font-size:22px}.panel{padding:14px}}
+@media print{
+ @page{size:A4;margin:18mm}
+ body{background:#fff;color:#111}
+ .topbar,.wrap>*:not(#printSheet),#printSheet .no-print{display:none!important}
+ #printSheet{display:block!important}
+ .print-question{break-inside:avoid}
+ .print-header,.student-lines,.print-instructions{color:#111}
+ .print-header h1{color:#102A43}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">B</div><div><div class="brand-name">Bright <span>Minds</span></div><div class="brand-sub">QUESTION BANK · RESOURCE STUDIO</div></div></div>
+ <div class="top-actions"><a href="./dashboard.html">← Administrator dashboard</a></div>
+</header>
+<main class="wrap">
+ <section class="welcome"><h1>Question Bank &amp; Test Builder</h1><p>Search the saved PH110 papers, assemble assessments and review topic coverage.</p></section>
+ <div class="stats">
+  <div class="stat"><div class="stat-label">SAVED PAPERS</div><div class="stat-value" id="paperCount">—</div></div>
+  <div class="stat"><div class="stat-label">SAVED QUESTIONS</div><div class="stat-value" id="questionCount">—</div></div>
+  <div class="stat"><div class="stat-label">SELECTED TEST MARKS</div><div class="stat-value" id="selectedMarks">0</div></div>
+ </div>
+ <nav class="tabs" aria-label="Resource Studio sections">
+  <button class="tab active" data-tab="bank">Question Bank</button>
+  <button class="tab" data-tab="builder">Test Builder <span id="selectionBadge">(0)</span></button>
+  <button class="tab" data-tab="analytics">Topic Analytics</button>
+ </nav>
+ <section id="bankTab">
+  <div class="panel">
+   <h2>Find questions</h2>
+   <div class="filters">
+    <div class="field"><label for="searchInput">SEARCH</label><input id="searchInput" type="search" placeholder="Search a topic, question or expression…"></div>
+    <div class="field"><label for="paperFilter">PAST PAPER</label><select id="paperFilter"><option value="">All papers</option></select></div>
+    <div class="field"><label for="yearFilter">YEAR</label><select id="yearFilter"><option value="">All years</option></select></div>
+    <div class="field"><label for="topicFilter">TOPIC</label><select id="topicFilter"><option value="">All topics</option></select></div>
+   </div>
+   <div class="toolbar"><span class="small muted" id="resultCount">Loading saved questions…</span><div class="inline-actions"><button class="btn secondary" id="addVisibleBtn" type="button">Add all visible</button><button class="btn ghost" id="randomVisibleBtn" type="button">Random selection</button></div></div>
+   <div class="question-list" id="questionList"><div class="empty">Loading question bank…</div></div>
+  </div>
+ </section>
+ <section id="builderTab" class="hidden">
+  <div class="split">
+   <div class="panel">
+    <h2>Assessment details</h2>
+    <div class="field" style="margin-bottom:12px"><label for="testTitle">TEST TITLE</label><input id="testTitle" value="PH110 Physics Test" maxlength="140"></div>
+    <div class="field" style="margin-bottom:12px"><label for="testDuration">DURATION (MINUTES)</label><input id="testDuration" type="number" min="1" max="300" value="60"></div>
+    <div class="field"><label for="testInstructions">INSTRUCTIONS</label><textarea id="testInstructions" rows="3">Answer all questions. Show all necessary working.</textarea></div>
+    <div class="panel" style="margin:14px 0 0;padding:13px;background:#F8FAFC;box-shadow:none">
+     <h2 style="font-size:14px">Saved test drafts</h2>
+     <div class="field"><label for="savedTestSelect">OPEN A SAVED TEST</label><select id="savedTestSelect"><option value="">Choose a saved test…</option></select></div>
+     <div class="toolbar" style="margin-bottom:0">
+      <button class="btn secondary" id="loadTestBtn" type="button">Load</button>
+      <button class="btn ghost" id="deleteTestBtn" type="button" disabled>Delete draft</button>
+      <button class="btn" id="saveTestBtn" type="button">Save test draft</button>
+     </div>
+     <p class="small muted" id="saveStatus" aria-live="polite" style="margin:9px 0 0">Save your assessment and return to it later.</p>
+    </div>
+    <div class="toolbar"><strong style="font:800 15px Manrope;color:var(--navy)">Selected questions</strong><button class="btn ghost" id="clearSelectionBtn" type="button">Clear selection</button></div>
+    <div class="selected-list" id="selectedList"><div class="empty">Add questions from the Question Bank to begin.</div></div>
+   </div>
+   <aside class="panel">
+    <h2>Test summary</h2>
+    <div class="summary-line"><span>Questions</span><strong id="builderCount">0</strong></div>
+    <div class="summary-line"><span>Total marks</span><strong id="builderMarks">0</strong></div>
+    <div class="summary-line"><span>Time allowed</span><strong id="builderTime">60 min</strong></div>
+    <p class="small muted" style="line-height:1.6">Selected questions are arranged in the order shown. Use the arrows to reorder them before printing.</p>
+    <button class="btn" id="previewBtn" type="button" style="width:100%;margin-top:10px">Preview printable test</button>
+    <button class="btn secondary" id="printBtn" type="button" style="width:100%;margin-top:8px" disabled>Print / Save as PDF</button>
+    <p class="small muted" style="line-height:1.55;margin-top:12px">PDF creation uses your browser's print function. No paid service or AI API is required.</p>
+   </aside>
+  </div>
+  <div class="panel hidden" id="previewPanel">
+   <div class="toolbar"><h2 style="margin:0">Printable preview</h2><button class="btn ghost" id="closePreviewBtn" type="button">Close preview</button></div>
+   <div id="previewContent"></div>
+  </div>
+ </section>
+ <section id="analyticsTab" class="hidden">
+  <div class="panel">
+   <h2>Topic frequency across saved papers</h2>
+   <p class="small muted" style="line-height:1.6">Counts are calculated from the topic labels currently assigned to saved questions. Older questions without topic labels are shown separately and are not silently counted under a guessed topic.</p>
+   <div class="stats" style="margin-top:12px">
+    <div class="stat"><div class="stat-label">TAGGED QUESTIONS</div><div class="stat-value" id="taggedCount">—</div></div>
+    <div class="stat"><div class="stat-label">UNCLASSIFIED QUESTIONS</div><div class="stat-value" id="untaggedCount">—</div></div>
+    <div class="stat"><div class="stat-label">DISTINCT TOPICS</div><div class="stat-value" id="topicCount">—</div></div>
+   </div>
+   <div class="topic-list" id="topicList"><div class="empty">Preparing topic analysis…</div></div>
+  </div>
+ </section>
+ <section id="printSheet" aria-label="Printable assessment"></section>
+</main>
+<script src="./supabase-config.js"></script>
+<script>
+(function(){
+"use strict";
+const COURSE_ID="4edb36db-9381-4070-a32c-6d93d6fcfd33";
+const config=window.BRIGHT_MINDS_CONFIG||{};
+const $=id=>document.getElementById(id);
+let client=null, papers=[], questions=[], selected=[], currentTestId=null;
+let questionAssetUrls={};
+const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const cleanLatex=value=>String(value??"").replace(/\\\\(?=(?:left|right|frac|sqrt|text|quad|cap|cup|overline|ldots|star|cdot|mathcal|mathbb|in|ne|leq|geq|circ|alpha|beta|to|times|lim|pi|theta|infty|varnothing|emptyset|subseteq|subset|supseteq|supset|Rightarrow|land|lor|pm|begin|end|notin|det|lambda|partial|sum|prod|int|operatorname)\b|[{}])/g,"\\");
+const paperFor=q=>papers.find(p=>p.id===q.paper_id)||{};
+const marks=q=>q.marks===null||q.marks===undefined?0:Number(q.marks);
+const displayPart=q=>"Q"+q.question_number+(q.part_label&&q.part_label!=="—"?"("+q.part_label+")":"");
+function questionContentHtml(q,printMode){
+ const blocks=Array.isArray(q.content_blocks)&&q.content_blocks.length?q.content_blocks:[{type:"text",text:q.prompt||""},...(q.assets||[]).map(asset=>({type:"image",asset}))];
+ return blocks.map(block=>{
+  if(block.type==="text")return block.text?'<div class="'+(printMode?"print-question-prompt":"q-prompt")+'">'+esc(block.text)+'</div>':"";
+  const path=block.asset?.path,url=questionAssetUrls[path];return url?'<img class="'+(printMode?"print-inline-question-image":"question-inline-question-image")+'" src="'+esc(url)+'" alt="'+esc(block.asset.caption||"Question diagram")+'">':"";
+ }).join("");
+}
+
+async function typeset(node){if(!node||!window.MathJax?.typesetPromise)return;try{if(window.MathJax.startup?.promise)await window.MathJax.startup.promise;MathJax.typesetClear([node]);await MathJax.typesetPromise([node]);}catch(error){console.warn("Math rendering failed:",error)}}
+function showError(message){$("questionList").innerHTML='<div class="empty">'+esc(message)+'</div>';}
+function setTab(name){
+ ["bank","builder","analytics"].forEach(tab=>$(tab+"Tab").classList.toggle("hidden",tab!==name));
+ document.querySelectorAll("[data-tab]").forEach(btn=>btn.classList.toggle("active",btn.dataset.tab===name));
+ if(name==="builder")renderSelected();
+}
+function visibleQuestions(){
+ const term=$("searchInput").value.trim().toLowerCase(),paper=$("paperFilter").value,year=$("yearFilter").value,topic=$("topicFilter").value;
+ return questions.filter(q=>{
+  const p=paperFor(q),hay=[q.prompt,q.math_latex,q.topic,q.subtopic,p.title,p.exam_year,p.academic_year,q.question_number,q.part_label].join(" ").toLowerCase();
+  return (!term||hay.includes(term))&&(!paper||q.paper_id===paper)&&(!year||String(p.exam_year||"Unknown")===year)&&(!topic||(q.topic||"")===topic);
+ });
+}
+function renderQuestionList(){
+ const rows=visibleQuestions();$("resultCount").textContent=rows.length+" of "+questions.length+" questions";
+ if(!rows.length){$("questionList").innerHTML='<div class="empty">No questions match these filters. Try a broader search.</div>';return;}
+ $("questionList").innerHTML=rows.map(q=>{
+  const p=paperFor(q),added=selected.some(item=>item.id===q.id),parts=Array.isArray(q.parts)?q.parts:[];
+  return '<article class="question-card"><div class="q-top"><div><div class="q-label">'+esc(displayPart(q))+' · '+esc(p.title||"Past paper")+'</div><div class="q-meta">'+esc(p.exam_year||p.academic_year||"Year unknown")+' · '+esc(q.topic||"Topic not tagged")+(q.subtopic?" · "+esc(q.subtopic):"")+'</div></div><span class="pill '+esc(q.review_status)+'">'+esc((q.review_status||"captured").replace("_"," "))+'</span></div>'+questionContentHtml(q,false)+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol class="question-parts" type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="math-block">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'<div class="q-footer"><span class="small muted">'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" mark(s)":"Marks not recorded")+'</span><button class="btn '+(added?"ghost":"secondary")+'" type="button" data-add="'+esc(q.id)+'" '+(added?"disabled":"")+'>'+(added?"Added to test":"+ Add to test")+'</button></div></article>';
+ }).join("");
+ typeset($("questionList"));
+ $("questionList").querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>addQuestion(btn.dataset.add)));
+}
+function updateCounters(){
+ const total=selected.reduce((sum,q)=>sum+marks(q),0);
+ $("selectedMarks").textContent=Number.isInteger(total)?String(total):total.toFixed(1);
+ $("selectionBadge").textContent="("+selected.length+")";
+ $("builderCount").textContent=String(selected.length);
+ $("builderMarks").textContent=Number.isInteger(total)?String(total):total.toFixed(1);
+ $("builderTime").textContent=($("testDuration").value||60)+" min";
+ $("printBtn").disabled=selected.length===0;
+}
+function addQuestion(id){
+ const q=questions.find(item=>item.id===id);if(!q||selected.some(item=>item.id===id))return;
+ selected.push(q);updateCounters();renderQuestionList();if(!$("builderTab").classList.contains("hidden"))renderSelected();
+}
+function renderSelected(){
+ if(!selected.length){$("selectedList").innerHTML='<div class="empty">Add questions from the Question Bank to begin.</div>';updateCounters();return;}
+ $("selectedList").innerHTML=selected.map((q,index)=>{
+  const p=paperFor(q);
+  return '<div class="selected-item"><div class="selected-main"><strong>'+(index+1)+'. '+esc(displayPart(q))+' · '+esc(p.title||"Past paper")+'</strong><span>'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" mark(s)":"Marks not recorded")+' · '+esc(q.topic||"Unclassified")+'</span></div><div class="mini-actions"><button type="button" title="Move up" data-up="'+index+'" '+(index===0?"disabled":"")+' aria-label="Move question up">↑</button><button type="button" title="Move down" data-down="'+index+'" '+(index===selected.length-1?"disabled":"")+' aria-label="Move question down">↓</button><button type="button" title="Remove" data-remove="'+esc(q.id)+'" aria-label="Remove question">×</button></div></div>';
+ }).join("");
+ $("selectedList").querySelectorAll("[data-up]").forEach(btn=>btn.addEventListener("click",()=>moveQuestion(Number(btn.dataset.up),-1)));
+ $("selectedList").querySelectorAll("[data-down]").forEach(btn=>btn.addEventListener("click",()=>moveQuestion(Number(btn.dataset.down),1)));
+ $("selectedList").querySelectorAll("[data-remove]").forEach(btn=>btn.addEventListener("click",()=>{selected=selected.filter(q=>q.id!==btn.dataset.remove);renderSelected();renderQuestionList();updateCounters();}));
+ updateCounters();
+}
+function moveQuestion(index,delta){const target=index+delta;if(target<0||target>=selected.length)return;const item=selected.splice(index,1)[0];selected.splice(target,0,item);renderSelected();}
+function renderAnalytics(){
+ const counts=new Map();let tagged=0;
+ questions.forEach(q=>{const topic=(q.topic||"").trim();if(topic){tagged++;counts.set(topic,(counts.get(topic)||0)+1);}});
+ const entries=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ const untagged=questions.length-tagged,max=entries.length?entries[0][1]:1;
+ $("taggedCount").textContent=String(tagged);$("untaggedCount").textContent=String(untagged);$("topicCount").textContent=String(entries.length);
+ $("topicList").innerHTML=entries.length?entries.map(([topic,count])=>'<div class="topic-row"><div class="topic-head"><strong>'+esc(topic)+'</strong><span>'+count+' question(s) · '+Math.round(count/(tagged||1)*100)+'%</span></div><div class="bar"><span style="width:'+Math.round(count/max*100)+'%"></span></div></div>').join(""):'<div class="empty">No topic labels have been assigned yet.</div>';
+ if(untagged)$("topicList").insertAdjacentHTML("beforeend",'<div class="empty" style="text-align:left"><strong>'+untagged+' questions are not yet classified.</strong><br>Topic analytics will become more representative as these questions are tagged. The system does not guess their topics.</div>');
+}
+async function refreshSavedTests(){
+ const select=$("savedTestSelect");
+ const previous=select.value;
+ const {data,error}=await client.from("question_bank_tests").select("id,title,updated_at").eq("course_id",COURSE_ID).order("updated_at",{ascending:false});
+ if(error)throw error;
+ select.innerHTML='<option value="">Choose a saved test…</option>';
+ (data||[]).forEach(test=>{
+  const option=document.createElement("option");option.value=test.id;
+  option.textContent=test.title+" · "+new Date(test.updated_at).toLocaleDateString();
+  select.appendChild(option);
+ });
+ if(currentTestId&&[...select.options].some(option=>option.value===currentTestId))select.value=currentTestId;
+ else if(previous&&[...select.options].some(option=>option.value===previous))select.value=previous;
+ $("deleteTestBtn").disabled=!select.value;
+}
+async function saveTestDraft(){
+ if(!selected.length){alert("Add at least one question before saving this test.");return;}
+ const title=$("testTitle").value.trim();
+ if(!title){alert("Enter a title for this test.");$("testTitle").focus();return;}
+ const button=$("saveTestBtn");button.disabled=true;button.textContent="Saving…";
+ $("saveStatus").textContent="Saving this test to the database…";
+ try{
+  const payload={course_id:COURSE_ID,title,duration_minutes:Math.max(1,Math.min(600,Number($("testDuration").value)||60)),instructions:$("testInstructions").value.trim(),question_ids:selected.map(q=>q.id),updated_at:new Date().toISOString()};
+  let result;
+  if(currentTestId){
+   result=await client.from("question_bank_tests").update(payload).eq("id",currentTestId).select("id").single();
+  }else{
+   result=await client.from("question_bank_tests").insert(payload).select("id").single();
+  }
+  if(result.error)throw result.error;
+  currentTestId=result.data.id;
+  await refreshSavedTests();
+  $("savedTestSelect").value=currentTestId;
+  $("deleteTestBtn").disabled=false;
+  $("saveStatus").textContent="Saved. You can return to this draft later.";
+ }catch(error){
+  $("saveStatus").textContent="Could not save: "+(error.message||"Unknown error");
+ }finally{button.disabled=false;button.textContent="Save test draft";}
+}
+async function loadTestDraft(){
+ const id=$("savedTestSelect").value;
+ if(!id){alert("Choose a saved test first.");return;}
+ const button=$("loadTestBtn");button.disabled=true;button.textContent="Loading…";
+ try{
+  const {data,error}=await client.from("question_bank_tests").select("id,title,duration_minutes,instructions,question_ids").eq("id",id).single();
+  if(error)throw error;
+  const byId=new Map(questions.map(q=>[q.id,q]));
+  selected=(data.question_ids||[]).map(questionId=>byId.get(questionId)).filter(Boolean);
+  currentTestId=data.id;
+  $("testTitle").value=data.title||"PH110 Physics Test";
+  $("testDuration").value=data.duration_minutes||60;
+  $("testInstructions").value=data.instructions||"";
+  renderSelected();renderQuestionList();updateCounters();
+  $("deleteTestBtn").disabled=false;
+  const missing=(data.question_ids||[]).length-selected.length;
+  $("saveStatus").textContent=missing?("Loaded, but "+missing+" saved question(s) are no longer available in this bank."):"Draft loaded. Continue editing or save your changes.";
+  setTab("builder");
+ }catch(error){$("saveStatus").textContent="Could not load: "+(error.message||"Unknown error");}
+ finally{button.disabled=false;button.textContent="Load";}
+}
+async function deleteTestDraft(){
+ const id=$("savedTestSelect").value;
+ if(!id)return;
+ if(!confirm("Delete this saved test draft? The original questions in the Question Bank will not be deleted."))return;
+ const button=$("deleteTestBtn");button.disabled=true;
+ try{
+  const {error}=await client.from("question_bank_tests").delete().eq("id",id);
+  if(error)throw error;
+  if(currentTestId===id)currentTestId=null;
+  $("savedTestSelect").value="";
+  await refreshSavedTests();
+  $("saveStatus").textContent="Draft deleted. The original question bank is unchanged.";
+ }catch(error){$("saveStatus").textContent="Could not delete: "+(error.message||"Unknown error");button.disabled=false;}
+}
+function paperPreview(){
+ const title=$("testTitle").value.trim()||"PH110 Physics Test";
+ const duration=Math.max(1,Number($("testDuration").value)||60);
+ const instructions=$("testInstructions").value.trim();
+ const total=selected.reduce((sum,q)=>sum+marks(q),0);
+ return '<div class="print-header"><h1>BRIGHT MINDS TUTORIALS</h1><p>LEARN. UNDERSTAND. EXCEL.</p><h2 style="font:800 17px Manrope;color:#102A43;margin:13px 0 3px">'+esc(title)+'</h2><p>PHYSICS · PH110</p></div><div class="student-lines"><span>Name:</span><span>Student ID:</span></div><div class="student-lines"><span>Duration: '+duration+' minutes</span><span>Total marks: '+(Number.isInteger(total)?total:total.toFixed(1))+'</span></div>'+(instructions?'<div class="print-instructions"><strong>Instructions:</strong> '+esc(instructions)+'</div>':'')+selected.map((q,index)=>{
+ const p=paperFor(q);
+ const parts=Array.isArray(q.parts)?q.parts:[];return '<article class="print-question"><div class="print-question-head"><span>Question '+(index+1)+'</span><span>'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':'')+'</span></div>'+questionContentHtml(q,true)+(q.math_latex?'<div class="print-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="print-math">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'</article>';
+ }).join("");
+}
+function showPreview(){
+ if(!selected.length){alert("Add at least one question to the test first.");return;}
+ $("previewContent").innerHTML=paperPreview();
+ $("previewPanel").classList.remove("hidden");
+ $("printSheet").innerHTML=paperPreview();
+ typeset($("previewContent"));typeset($("printSheet"));
+ $("previewPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function loadData(){
+ if(!config.SUPABASE_URL||!config.SUPABASE_KEY)throw new Error("Bright Minds connection settings are missing.");
+ const {data:{session},error:sessionError}=await client.auth.getSession();
+ if(sessionError)throw sessionError;
+ if(!session){location.replace("./login.html");return;}
+ const {data:profile,error:profileError}=await client.from("profiles").select("role").eq("id",session.user.id).single();
+ if(profileError||!profile||profile.role!=="admin"){location.replace("./dashboard.html");return;}
+ const assurance=await client.auth.mfa.getAuthenticatorAssuranceLevel();
+ if(assurance.error)throw assurance.error;
+ if(assurance.data.currentLevel!=="aal2"){location.replace("./dashboard.html");return;}
+ const paperResult=await client.from("question_bank_papers").select("id,title,exam_year,academic_year,total_marks,duration_minutes,transcription_status,status").eq("course_id",COURSE_ID).order("exam_year",{ascending:false,nullsFirst:false});
+ if(paperResult.error)throw paperResult.error;
+ papers=paperResult.data||[];
+ if(!papers.length)throw new Error("No saved PH110 papers were found.");
+ const questionResult=await client.from("question_bank_questions").select("id,paper_id,question_number,part_label,prompt,math_latex,marks,topic,subtopic,review_status,position,content_blocks,assets").in("paper_id",papers.map(p=>p.id)).order("position",{ascending:true});
+ if(questionResult.error)throw questionResult.error;
+ questions=questionResult.data||[];
+ questionAssetUrls={};
+ for(const q of questions){
+  const blocks=Array.isArray(q.content_blocks)?q.content_blocks:[];
+  const assets=[...blocks.filter(b=>b.type==="image"&&b.asset?.path).map(b=>b.asset),...(q.assets||[])];
+  for(const asset of assets){if(asset.path&&!questionAssetUrls[asset.path]){const signed=await client.storage.from("course-resources").createSignedUrl(asset.path,600);if(!signed.error)questionAssetUrls[asset.path]=signed.data.signedUrl;}}
+ }
+ $("paperCount").textContent=String(papers.length);$("questionCount").textContent=String(questions.length);
+ const paperSelect=$("paperFilter"),yearSelect=$("yearFilter"),topicSelect=$("topicFilter");
+ papers.forEach(p=>{const option=document.createElement("option");option.value=p.id;option.textContent=p.title;paperSelect.appendChild(option);});
+ [...new Set(papers.map(p=>p.exam_year?String(p.exam_year):"Unknown"))].sort((a,b)=>a==="Unknown"?1:b==="Unknown"?-1:Number(b)-Number(a)).forEach(year=>{const option=document.createElement("option");option.value=year;option.textContent=year==="Unknown"?"Year unknown":year;yearSelect.appendChild(option);});
+ [...new Set(questions.map(q=>q.topic).filter(Boolean))].sort().forEach(topic=>{const option=document.createElement("option");option.value=topic;option.textContent=topic;topicSelect.appendChild(option);});
+ renderQuestionList();renderAnalytics();updateCounters();await refreshSavedTests();
+}
+document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>setTab(btn.dataset.tab)));
+["searchInput","paperFilter","yearFilter","topicFilter"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",renderQuestionList));
+$("addVisibleBtn").addEventListener("click",()=>{visibleQuestions().forEach(q=>{if(!selected.some(item=>item.id===q.id))selected.push(q);});renderQuestionList();updateCounters();});
+$("randomVisibleBtn").addEventListener("click",()=>{const rows=visibleQuestions().filter(q=>!selected.some(item=>item.id===q.id));if(!rows.length){alert("There are no unselected questions in the current results.");return;}const amount=Number(prompt("How many random questions should be added?",String(Math.min(5,rows.length))));if(!Number.isInteger(amount)||amount<1)return;for(let i=rows.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rows[i],rows[j]]=[rows[j],rows[i]];}rows.slice(0,Math.min(amount,rows.length)).forEach(q=>selected.push(q));renderQuestionList();updateCounters();});
+$("clearSelectionBtn").addEventListener("click",()=>{if(!selected.length)return;if(!confirm("Remove all questions from this test?"))return;selected=[];renderSelected();renderQuestionList();updateCounters();});
+$("testDuration").addEventListener("input",updateCounters);
+$("saveTestBtn").addEventListener("click",saveTestDraft);
+$("loadTestBtn").addEventListener("click",loadTestDraft);
+$("deleteTestBtn").addEventListener("click",deleteTestDraft);
+$("savedTestSelect").addEventListener("change",()=>{$("deleteTestBtn").disabled=!$("savedTestSelect").value;});
+$("previewBtn").addEventListener("click",showPreview);
+$("printBtn").addEventListener("click",async()=>{if(!selected.length)return;if(!$("printSheet").innerHTML)showPreview();await typeset($("printSheet"));window.print();});
+$("closePreviewBtn").addEventListener("click",()=>$("previewPanel").classList.add("hidden"));
+async function init(){
+ try{if(!window.supabase||!window.supabase.createClient){await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";s.onload=resolve;s.onerror=()=>reject(new Error("Supabase could not load. Check your internet connection."));document.head.appendChild(s);});}
+ client=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_KEY);
+ await loadData();
+ }catch(error){showError(error.message||"The Question Bank could not be loaded.");}
+}
+init();
+})();
+</script>
+</body>
+</html>,',displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root{--navy:#102A43;--teal:#00B8A9;--ink:#243B53;--muted:#627D98;--bg:#F4F7FA;--white:#fff;--border:#D9E2EC;--shadow:0 10px 28px rgba(16,42,67,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #00b8a955;outline-offset:2px}
+.topbar{background:var(--navy);color:#fff;padding:17px max(18px,calc((100vw - 1380px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:11px}.brand-mark{width:40px;height:40px;border-radius:11px;background:#fff;color:var(--navy);display:grid;place-items:center;font:800 23px Manrope;position:relative}.brand-mark:after{content:"";position:absolute;width:9px;height:9px;right:5px;top:5px;background:var(--teal);border-radius:50%}.brand-name{font:800 16px Manrope}.brand-name span{color:var(--teal)}.brand-sub{font-size:10px;color:#BCCCDC;margin-top:3px}
+.top-actions{display:flex;gap:9px;align-items:center}.top-actions a{color:#D9E2EC;text-decoration:none;font-size:13px;font-weight:700}
+.wrap{max-width:1380px;margin:auto;padding:26px 22px 50px}.welcome{margin-bottom:20px}.welcome h1{font:800 25px Manrope;color:var(--navy);margin:0 0 6px}.welcome p{margin:0;color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}.stat,.panel,.question-card,.topic-row{background:#fff;border:1px solid var(--border);border-radius:13px;box-shadow:var(--shadow)}.stat{padding:16px}.stat-label{font-size:12px;color:var(--muted);font-weight:700}.stat-value{font:800 25px Manrope;color:var(--navy);margin-top:7px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 16px;border-bottom:1px solid var(--border);padding-bottom:10px}.tab{border:1px solid transparent;background:transparent;color:var(--muted);font-weight:700;padding:10px 14px;border-radius:9px}.tab.active{background:#E6FFFB;border-color:#B8EEE8;color:#087F78}
+.panel{padding:18px;margin-bottom:16px;box-shadow:none}.panel h2{font:800 17px Manrope;color:var(--navy);margin:0 0 12px}.filters{display:grid;grid-template-columns:2fr repeat(3,minmax(140px,1fr));gap:10px}.field label{display:block;font-size:11px;color:var(--muted);font-weight:800;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--ink);min-width:0}.field textarea{resize:vertical}
+.btn{border:0;border-radius:9px;background:var(--teal);color:#fff;font-weight:800;padding:10px 14px}.btn:hover{filter:brightness(.96)}.btn.secondary{background:#E6FFFB;color:#087F78;border:1px solid #C5F0EB}.btn.ghost{background:#F0F4F8;color:var(--ink);border:1px solid var(--border)}.btn.danger{background:#FFF0F0;color:#A52A2A;border:1px solid #F2CCCC}.btn:disabled{opacity:.5;cursor:not-allowed}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}.muted{color:var(--muted)}.small{font-size:12px}
+.question-list{display:grid;gap:10px}.question-card{padding:15px;box-shadow:none}.q-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.q-label{font:800 13px Manrope;color:var(--navy)}.q-meta{font-size:11px;color:var(--muted);margin-top:4px}.q-prompt{font-size:13px;line-height:1.6;margin:12px 0 6px}.math-block{overflow-x:auto;padding:5px 0;color:#102A43}.q-footer{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.pill{display:inline-flex;padding:4px 8px;border-radius:99px;background:#F0F4F8;color:#52677D;font-size:10px;font-weight:800}.pill.reviewed{background:#E8F7EE;color:#18794E}.pill.needs_review{background:#FFF5DB;color:#916100}
+.empty{padding:30px 15px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px;background:#FBFCFE}
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:16px;align-items:start}.selected-list{display:grid;gap:8px;margin-top:12px}.selected-item{display:flex;gap:9px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:9px;background:#FBFCFE}.selected-main{min-width:0;flex:1}.selected-main strong{display:block;color:var(--navy);font-size:12px}.selected-main span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.mini-actions{display:flex;gap:4px}.mini-actions button{border:1px solid var(--border);background:#fff;border-radius:6px;padding:5px 7px;color:var(--ink)}
+.summary-line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #edf1f5;font-size:13px}.summary-line strong{color:var(--navy)}
+.topic-list{display:grid;gap:9px}.topic-row{padding:12px 14px;box-shadow:none}.topic-head{display:flex;justify-content:space-between;gap:10px;font-size:13px}.bar{height:7px;background:#EDF2F7;border-radius:99px;overflow:hidden;margin-top:9px}.bar span{display:block;height:100%;background:var(--teal);border-radius:99px}
+.hidden{display:none!important}
+#printSheet{display:none}.print-header{text-align:center;border-bottom:2px solid #102A43;padding-bottom:13px;margin-bottom:20px}.print-header h1{font:800 20px Manrope;color:#102A43;margin:0 0 4px}.print-header p{margin:0;font-size:11px;color:#52677D}.student-lines{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 13px;font-size:12px}.student-lines span{border-bottom:1px solid #555;padding-bottom:5px}.print-instructions{font-size:12px;margin:12px 0 20px}.print-question{margin:0 0 20px;break-inside:avoid}.print-question-head{display:flex;justify-content:space-between;gap:15px;font-weight:700;font-size:13px}.print-question-prompt{font-size:12px;line-height:1.6;margin:7px 0}.print-math{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:900px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}}
+@media(max-width:580px){.wrap{padding:19px 13px 35px}.topbar{padding:13px}.brand-sub{display:none}.top-actions a{font-size:11px}.welcome h1{font-size:21px}.stats{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}.stat-value{font-size:22px}.panel{padding:14px}}
+@media print{
+ @page{size:A4;margin:18mm}
+ body{background:#fff;color:#111}
+ .topbar,.wrap>*:not(#printSheet),#printSheet .no-print{display:none!important}
+ #printSheet{display:block!important}
+ .print-question{break-inside:avoid}
+ .print-header,.student-lines,.print-instructions{color:#111}
+ .print-header h1{color:#102A43}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">B</div><div><div class="brand-name">Bright <span>Minds</span></div><div class="brand-sub">QUESTION BANK · RESOURCE STUDIO</div></div></div>
+ <div class="top-actions"><a href="./dashboard.html">← Administrator dashboard</a></div>
+</header>
+<main class="wrap">
+ <section class="welcome"><h1>Question Bank &amp; Test Builder</h1><p>Search the saved PH110 papers, assemble assessments and review topic coverage.</p></section>
+ <div class="stats">
+  <div class="stat"><div class="stat-label">SAVED PAPERS</div><div class="stat-value" id="paperCount">—</div></div>
+  <div class="stat"><div class="stat-label">SAVED QUESTIONS</div><div class="stat-value" id="questionCount">—</div></div>
+  <div class="stat"><div class="stat-label">SELECTED TEST MARKS</div><div class="stat-value" id="selectedMarks">0</div></div>
+ </div>
+ <nav class="tabs" aria-label="Resource Studio sections">
+  <button class="tab active" data-tab="bank">Question Bank</button>
+  <button class="tab" data-tab="builder">Test Builder <span id="selectionBadge">(0)</span></button>
+  <button class="tab" data-tab="analytics">Topic Analytics</button>
+ </nav>
+ <section id="bankTab">
+  <div class="panel">
+   <h2>Find questions</h2>
+   <div class="filters">
+    <div class="field"><label for="searchInput">SEARCH</label><input id="searchInput" type="search" placeholder="Search a topic, question or expression…"></div>
+    <div class="field"><label for="paperFilter">PAST PAPER</label><select id="paperFilter"><option value="">All papers</option></select></div>
+    <div class="field"><label for="yearFilter">YEAR</label><select id="yearFilter"><option value="">All years</option></select></div>
+    <div class="field"><label for="topicFilter">TOPIC</label><select id="topicFilter"><option value="">All topics</option></select></div>
+   </div>
+   <div class="toolbar"><span class="small muted" id="resultCount">Loading saved questions…</span><div class="inline-actions"><button class="btn secondary" id="addVisibleBtn" type="button">Add all visible</button><button class="btn ghost" id="randomVisibleBtn" type="button">Random selection</button></div></div>
+   <div class="question-list" id="questionList"><div class="empty">Loading question bank…</div></div>
+  </div>
+ </section>
+ <section id="builderTab" class="hidden">
+  <div class="split">
+   <div class="panel">
+    <h2>Assessment details</h2>
+    <div class="field" style="margin-bottom:12px"><label for="testTitle">TEST TITLE</label><input id="testTitle" value="PH110 Physics Test" maxlength="140"></div>
+    <div class="field" style="margin-bottom:12px"><label for="testDuration">DURATION (MINUTES)</label><input id="testDuration" type="number" min="1" max="300" value="60"></div>
+    <div class="field"><label for="testInstructions">INSTRUCTIONS</label><textarea id="testInstructions" rows="3">Answer all questions. Show all necessary working.</textarea></div>
+    <div class="panel" style="margin:14px 0 0;padding:13px;background:#F8FAFC;box-shadow:none">
+     <h2 style="font-size:14px">Saved test drafts</h2>
+     <div class="field"><label for="savedTestSelect">OPEN A SAVED TEST</label><select id="savedTestSelect"><option value="">Choose a saved test…</option></select></div>
+     <div class="toolbar" style="margin-bottom:0">
+      <button class="btn secondary" id="loadTestBtn" type="button">Load</button>
+      <button class="btn ghost" id="deleteTestBtn" type="button" disabled>Delete draft</button>
+      <button class="btn" id="saveTestBtn" type="button">Save test draft</button>
+     </div>
+     <p class="small muted" id="saveStatus" aria-live="polite" style="margin:9px 0 0">Save your assessment and return to it later.</p>
+    </div>
+    <div class="toolbar"><strong style="font:800 15px Manrope;color:var(--navy)">Selected questions</strong><button class="btn ghost" id="clearSelectionBtn" type="button">Clear selection</button></div>
+    <div class="selected-list" id="selectedList"><div class="empty">Add questions from the Question Bank to begin.</div></div>
+   </div>
+   <aside class="panel">
+    <h2>Test summary</h2>
+    <div class="summary-line"><span>Questions</span><strong id="builderCount">0</strong></div>
+    <div class="summary-line"><span>Total marks</span><strong id="builderMarks">0</strong></div>
+    <div class="summary-line"><span>Time allowed</span><strong id="builderTime">60 min</strong></div>
+    <p class="small muted" style="line-height:1.6">Selected questions are arranged in the order shown. Use the arrows to reorder them before printing.</p>
+    <button class="btn" id="previewBtn" type="button" style="width:100%;margin-top:10px">Preview printable test</button>
+    <button class="btn secondary" id="printBtn" type="button" style="width:100%;margin-top:8px" disabled>Print / Save as PDF</button>
+    <p class="small muted" style="line-height:1.55;margin-top:12px">PDF creation uses your browser's print function. No paid service or AI API is required.</p>
+   </aside>
+  </div>
+  <div class="panel hidden" id="previewPanel">
+   <div class="toolbar"><h2 style="margin:0">Printable preview</h2><button class="btn ghost" id="closePreviewBtn" type="button">Close preview</button></div>
+   <div id="previewContent"></div>
+  </div>
+ </section>
+ <section id="analyticsTab" class="hidden">
+  <div class="panel">
+   <h2>Topic frequency across saved papers</h2>
+   <p class="small muted" style="line-height:1.6">Counts are calculated from the topic labels currently assigned to saved questions. Older questions without topic labels are shown separately and are not silently counted under a guessed topic.</p>
+   <div class="stats" style="margin-top:12px">
+    <div class="stat"><div class="stat-label">TAGGED QUESTIONS</div><div class="stat-value" id="taggedCount">—</div></div>
+    <div class="stat"><div class="stat-label">UNCLASSIFIED QUESTIONS</div><div class="stat-value" id="untaggedCount">—</div></div>
+    <div class="stat"><div class="stat-label">DISTINCT TOPICS</div><div class="stat-value" id="topicCount">—</div></div>
+   </div>
+   <div class="topic-list" id="topicList"><div class="empty">Preparing topic analysis…</div></div>
+  </div>
+ </section>
+ <section id="printSheet" aria-label="Printable assessment"></section>
+</main>
+<script src="./supabase-config.js"></script>
+<script>
+(function(){
+"use strict";
+const COURSE_ID="4edb36db-9381-4070-a32c-6d93d6fcfd33";
+const config=window.BRIGHT_MINDS_CONFIG||{};
+const $=id=>document.getElementById(id);
+let client=null, papers=[], questions=[], selected=[], currentTestId=null;
+const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const cleanLatex=value=>String(value??"").replace(/\\\\/g,"\\");
+const paperFor=q=>papers.find(p=>p.id===q.paper_id)||{};
+const marks=q=>q.marks===null||q.marks===undefined?0:Number(q.marks);
+const displayPart=q=>"Q"+q.question_number+(q.part_label&&q.part_label!=="—"?"("+q.part_label+")":"");
+let questionAssetUrls={};
+function questionContentHtml(q,printMode){
+ const blocks=Array.isArray(q.content_blocks)&&q.content_blocks.length?q.content_blocks:[{type:"text",text:q.prompt||""},...(q.assets||[]).map(asset=>({type:"image",asset}))];
+ return blocks.map(block=>{
+  if(block.type==="text")return block.text?'<div class="'+(printMode?"print-question-prompt":"q-prompt")+'">'+esc(block.text)+'</div>':"";
+  const path=block.asset?.path,url=questionAssetUrls[path];return url?'<img class="'+(printMode?"print-inline-question-image":"question-inline-question-image")+'" src="'+esc(url)+'" alt="'+esc(block.asset.caption||"Question diagram")+'">':"";
+ }).join("");
+}
+
+function typeset(node){if(!node||!window.MathJax?.typesetPromise)return;window.MathJax.startup.promise.then(()=>{MathJax.typesetClear([node]);return MathJax.typesetPromise([node]);}).catch(()=>{});}
+function showError(message){$("questionList").innerHTML='<div class="empty">'+esc(message)+'</div>';}
+function setTab(name){
+ ["bank","builder","analytics"].forEach(tab=>$(tab+"Tab").classList.toggle("hidden",tab!==name));
+ document.querySelectorAll("[data-tab]").forEach(btn=>btn.classList.toggle("active",btn.dataset.tab===name));
+ if(name==="builder")renderSelected();
+}
+function visibleQuestions(){
+ const term=$("searchInput").value.trim().toLowerCase(),paper=$("paperFilter").value,year=$("yearFilter").value,topic=$("topicFilter").value;
+ return questions.filter(q=>{
+  const p=paperFor(q),hay=[q.prompt,q.math_latex,q.topic,q.subtopic,p.title,p.exam_year,p.academic_year,q.question_number,q.part_label].join(" ").toLowerCase();
+  return (!term||hay.includes(term))&&(!paper||q.paper_id===paper)&&(!year||String(p.exam_year||"Unknown")===year)&&(!topic||(q.topic||"")===topic);
+ });
+}
+function renderQuestionList(){
+ const rows=visibleQuestions();$("resultCount").textContent=rows.length+" of "+questions.length+" questions";
+ if(!rows.length){$("questionList").innerHTML='<div class="empty">No questions match these filters. Try a broader search.</div>';return;}
+ $("questionList").innerHTML=rows.map(q=>{
+  const p=paperFor(q),added=selected.some(item=>item.id===q.id),parts=Array.isArray(q.parts)?q.parts:[];
+  return '<article class="question-card"><div class="q-top"><div><div class="q-label">'+esc(displayPart(q))+' · '+esc(p.title||"Past paper")+'</div><div class="q-meta">'+esc(p.exam_year||p.academic_year||"Year unknown")+' · '+esc(q.topic||"Topic not tagged")+(q.subtopic?" · "+esc(q.subtopic):"")+'</div></div><span class="pill '+esc(q.review_status)+'">'+esc((q.review_status||"captured").replace("_"," "))+'</span></div>'+questionContentHtml(q,false)+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol class="question-parts" type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="math-block">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'<div class="q-footer"><span class="small muted">'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" mark(s)":"Marks not recorded")+'</span><button class="btn '+(added?"ghost":"secondary")+'" type="button" data-add="'+esc(q.id)+'" '+(added?"disabled":"")+'>'+(added?"Added to test":"+ Add to test")+'</button></div></article>';
+ }).join("");
+ typeset($("questionList"));
+ $("questionList").querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>addQuestion(btn.dataset.add)));
+}
+function updateCounters(){
+ const total=selected.reduce((sum,q)=>sum+marks(q),0);
+ $("selectedMarks").textContent=Number.isInteger(total)?String(total):total.toFixed(1);
+ $("selectionBadge").textContent="("+selected.length+")";
+ $("builderCount").textContent=String(selected.length);
+ $("builderMarks").textContent=Number.isInteger(total)?String(total):total.toFixed(1);
+ $("builderTime").textContent=($("testDuration").value||60)+" min";
+ $("printBtn").disabled=selected.length===0;
+}
+function addQuestion(id){
+ const q=questions.find(item=>item.id===id);if(!q||selected.some(item=>item.id===id))return;
+ selected.push(q);updateCounters();renderQuestionList();if(!$("builderTab").classList.contains("hidden"))renderSelected();
+}
+function renderSelected(){
+ if(!selected.length){$("selectedList").innerHTML='<div class="empty">Add questions from the Question Bank to begin.</div>';updateCounters();return;}
+ $("selectedList").innerHTML=selected.map((q,index)=>{
+  const p=paperFor(q);
+  return '<div class="selected-item"><div class="selected-main"><strong>'+(index+1)+'. '+esc(displayPart(q))+' · '+esc(p.title||"Past paper")+'</strong><span>'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" mark(s)":"Marks not recorded")+' · '+esc(q.topic||"Unclassified")+'</span></div><div class="mini-actions"><button type="button" title="Move up" data-up="'+index+'" '+(index===0?"disabled":"")+' aria-label="Move question up">↑</button><button type="button" title="Move down" data-down="'+index+'" '+(index===selected.length-1?"disabled":"")+' aria-label="Move question down">↓</button><button type="button" title="Remove" data-remove="'+esc(q.id)+'" aria-label="Remove question">×</button></div></div>';
+ }).join("");
+ $("selectedList").querySelectorAll("[data-up]").forEach(btn=>btn.addEventListener("click",()=>moveQuestion(Number(btn.dataset.up),-1)));
+ $("selectedList").querySelectorAll("[data-down]").forEach(btn=>btn.addEventListener("click",()=>moveQuestion(Number(btn.dataset.down),1)));
+ $("selectedList").querySelectorAll("[data-remove]").forEach(btn=>btn.addEventListener("click",()=>{selected=selected.filter(q=>q.id!==btn.dataset.remove);renderSelected();renderQuestionList();updateCounters();}));
+ updateCounters();
+}
+function moveQuestion(index,delta){const target=index+delta;if(target<0||target>=selected.length)return;const item=selected.splice(index,1)[0];selected.splice(target,0,item);renderSelected();}
+function renderAnalytics(){
+ const counts=new Map();let tagged=0;
+ questions.forEach(q=>{const topic=(q.topic||"").trim();if(topic){tagged++;counts.set(topic,(counts.get(topic)||0)+1);}});
+ const entries=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ const untagged=questions.length-tagged,max=entries.length?entries[0][1]:1;
+ $("taggedCount").textContent=String(tagged);$("untaggedCount").textContent=String(untagged);$("topicCount").textContent=String(entries.length);
+ $("topicList").innerHTML=entries.length?entries.map(([topic,count])=>'<div class="topic-row"><div class="topic-head"><strong>'+esc(topic)+'</strong><span>'+count+' question(s) · '+Math.round(count/(tagged||1)*100)+'%</span></div><div class="bar"><span style="width:'+Math.round(count/max*100)+'%"></span></div></div>').join(""):'<div class="empty">No topic labels have been assigned yet.</div>';
+ if(untagged)$("topicList").insertAdjacentHTML("beforeend",'<div class="empty" style="text-align:left"><strong>'+untagged+' questions are not yet classified.</strong><br>Topic analytics will become more representative as these questions are tagged. The system does not guess their topics.</div>');
+}
+async function refreshSavedTests(){
+ const select=$("savedTestSelect");
+ const previous=select.value;
+ const {data,error}=await client.from("question_bank_tests").select("id,title,updated_at").eq("course_id",COURSE_ID).order("updated_at",{ascending:false});
+ if(error)throw error;
+ select.innerHTML='<option value="">Choose a saved test…</option>';
+ (data||[]).forEach(test=>{
+  const option=document.createElement("option");option.value=test.id;
+  option.textContent=test.title+" · "+new Date(test.updated_at).toLocaleDateString();
+  select.appendChild(option);
+ });
+ if(currentTestId&&[...select.options].some(option=>option.value===currentTestId))select.value=currentTestId;
+ else if(previous&&[...select.options].some(option=>option.value===previous))select.value=previous;
+ $("deleteTestBtn").disabled=!select.value;
+}
+async function saveTestDraft(){
+ if(!selected.length){alert("Add at least one question before saving this test.");return;}
+ const title=$("testTitle").value.trim();
+ if(!title){alert("Enter a title for this test.");$("testTitle").focus();return;}
+ const button=$("saveTestBtn");button.disabled=true;button.textContent="Saving…";
+ $("saveStatus").textContent="Saving this test to the database…";
+ try{
+  const payload={course_id:COURSE_ID,title,duration_minutes:Math.max(1,Math.min(600,Number($("testDuration").value)||60)),instructions:$("testInstructions").value.trim(),question_ids:selected.map(q=>q.id),updated_at:new Date().toISOString()};
+  let result;
+  if(currentTestId){
+   result=await client.from("question_bank_tests").update(payload).eq("id",currentTestId).select("id").single();
+  }else{
+   result=await client.from("question_bank_tests").insert(payload).select("id").single();
+  }
+  if(result.error)throw result.error;
+  currentTestId=result.data.id;
+  await refreshSavedTests();
+  $("savedTestSelect").value=currentTestId;
+  $("deleteTestBtn").disabled=false;
+  $("saveStatus").textContent="Saved. You can return to this draft later.";
+ }catch(error){
+  $("saveStatus").textContent="Could not save: "+(error.message||"Unknown error");
+ }finally{button.disabled=false;button.textContent="Save test draft";}
+}
+async function loadTestDraft(){
+ const id=$("savedTestSelect").value;
+ if(!id){alert("Choose a saved test first.");return;}
+ const button=$("loadTestBtn");button.disabled=true;button.textContent="Loading…";
+ try{
+  const {data,error}=await client.from("question_bank_tests").select("id,title,duration_minutes,instructions,question_ids").eq("id",id).single();
+  if(error)throw error;
+  const byId=new Map(questions.map(q=>[q.id,q]));
+  selected=(data.question_ids||[]).map(questionId=>byId.get(questionId)).filter(Boolean);
+  currentTestId=data.id;
+  $("testTitle").value=data.title||"PH110 Physics Test";
+  $("testDuration").value=data.duration_minutes||60;
+  $("testInstructions").value=data.instructions||"";
+  renderSelected();renderQuestionList();updateCounters();
+  $("deleteTestBtn").disabled=false;
+  const missing=(data.question_ids||[]).length-selected.length;
+  $("saveStatus").textContent=missing?("Loaded, but "+missing+" saved question(s) are no longer available in this bank."):"Draft loaded. Continue editing or save your changes.";
+  setTab("builder");
+ }catch(error){$("saveStatus").textContent="Could not load: "+(error.message||"Unknown error");}
+ finally{button.disabled=false;button.textContent="Load";}
+}
+async function deleteTestDraft(){
+ const id=$("savedTestSelect").value;
+ if(!id)return;
+ if(!confirm("Delete this saved test draft? The original questions in the Question Bank will not be deleted."))return;
+ const button=$("deleteTestBtn");button.disabled=true;
+ try{
+  const {error}=await client.from("question_bank_tests").delete().eq("id",id);
+  if(error)throw error;
+  if(currentTestId===id)currentTestId=null;
+  $("savedTestSelect").value="";
+  await refreshSavedTests();
+  $("saveStatus").textContent="Draft deleted. The original question bank is unchanged.";
+ }catch(error){$("saveStatus").textContent="Could not delete: "+(error.message||"Unknown error");button.disabled=false;}
+}
+function paperPreview(){
+ const title=$("testTitle").value.trim()||"PH110 Physics Test";
+ const duration=Math.max(1,Number($("testDuration").value)||60);
+ const instructions=$("testInstructions").value.trim();
+ const total=selected.reduce((sum,q)=>sum+marks(q),0);
+ return '<div class="print-header"><h1>BRIGHT MINDS TUTORIALS</h1><p>LEARN. UNDERSTAND. EXCEL.</p><h2 style="font:800 17px Manrope;color:#102A43;margin:13px 0 3px">'+esc(title)+'</h2><p>PHYSICS · PH110</p></div><div class="student-lines"><span>Name:</span><span>Student ID:</span></div><div class="student-lines"><span>Duration: '+duration+' minutes</span><span>Total marks: '+(Number.isInteger(total)?total:total.toFixed(1))+'</span></div>'+(instructions?'<div class="print-instructions"><strong>Instructions:</strong> '+esc(instructions)+'</div>':'')+selected.map((q,index)=>{
+ const p=paperFor(q);
+ const parts=Array.isArray(q.parts)?q.parts:[];return '<article class="print-question"><div class="print-question-head"><span>Question '+(index+1)+'</span><span>'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':'')+'</span></div>'+questionContentHtml(q,true)+(q.math_latex?'<div class="print-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="print-math">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'</article>';
+ }).join("");
+}
+function showPreview(){
+ if(!selected.length){alert("Add at least one question to the test first.");return;}
+ $("previewContent").innerHTML=paperPreview();
+ $("previewPanel").classList.remove("hidden");
+ $("printSheet").innerHTML=paperPreview();
+ typeset($("previewContent"));typeset($("printSheet"));
+ $("previewPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function loadData(){
+ if(!config.SUPABASE_URL||!config.SUPABASE_KEY)throw new Error("Bright Minds connection settings are missing.");
+ const {data:{session},error:sessionError}=await client.auth.getSession();
+ if(sessionError)throw sessionError;
+ if(!session){location.replace("./login.html");return;}
+ const {data:profile,error:profileError}=await client.from("profiles").select("role").eq("id",session.user.id).single();
+ if(profileError||!profile||profile.role!=="admin"){location.replace("./dashboard.html");return;}
+ const assurance=await client.auth.mfa.getAuthenticatorAssuranceLevel();
+ if(assurance.error)throw assurance.error;
+ if(assurance.data.currentLevel!=="aal2"){location.replace("./dashboard.html");return;}
+ const paperResult=await client.from("question_bank_papers").select("id,title,exam_year,academic_year,total_marks,duration_minutes,transcription_status,status").eq("course_id",COURSE_ID).order("exam_year",{ascending:false,nullsFirst:false});
+ if(paperResult.error)throw paperResult.error;
+ papers=paperResult.data||[];
+ if(!papers.length)throw new Error("No saved PH110 papers were found.");
+ const questionResult=await client.from("question_bank_questions").select("id,paper_id,question_number,part_label,prompt,math_latex,marks,topic,subtopic,review_status,position,content_blocks,assets").in("paper_id",papers.map(p=>p.id)).order("position",{ascending:true});
+ if(questionResult.error)throw questionResult.error;
+ questions=questionResult.data||[];
+ questionAssetUrls={};
+ for(const q of questions){
+  const blocks=Array.isArray(q.content_blocks)?q.content_blocks:[];
+  const assets=[...blocks.filter(b=>b.type==="image"&&b.asset?.path).map(b=>b.asset),...(q.assets||[])];
+  for(const asset of assets){if(asset.path&&!questionAssetUrls[asset.path]){const signed=await client.storage.from("course-resources").createSignedUrl(asset.path,600);if(!signed.error)questionAssetUrls[asset.path]=signed.data.signedUrl;}}
+ }
+ $("paperCount").textContent=String(papers.length);$("questionCount").textContent=String(questions.length);
+ const paperSelect=$("paperFilter"),yearSelect=$("yearFilter"),topicSelect=$("topicFilter");
+ papers.forEach(p=>{const option=document.createElement("option");option.value=p.id;option.textContent=p.title;paperSelect.appendChild(option);});
+ [...new Set(papers.map(p=>p.exam_year?String(p.exam_year):"Unknown"))].sort((a,b)=>a==="Unknown"?1:b==="Unknown"?-1:Number(b)-Number(a)).forEach(year=>{const option=document.createElement("option");option.value=year;option.textContent=year==="Unknown"?"Year unknown":year;yearSelect.appendChild(option);});
+ [...new Set(questions.map(q=>q.topic).filter(Boolean))].sort().forEach(topic=>{const option=document.createElement("option");option.value=topic;option.textContent=topic;topicSelect.appendChild(option);});
+ renderQuestionList();renderAnalytics();updateCounters();await refreshSavedTests();
+}
+document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>setTab(btn.dataset.tab)));
+["searchInput","paperFilter","yearFilter","topicFilter"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",renderQuestionList));
+$("addVisibleBtn").addEventListener("click",()=>{visibleQuestions().forEach(q=>{if(!selected.some(item=>item.id===q.id))selected.push(q);});renderQuestionList();updateCounters();});
+$("randomVisibleBtn").addEventListener("click",()=>{const rows=visibleQuestions().filter(q=>!selected.some(item=>item.id===q.id));if(!rows.length){alert("There are no unselected questions in the current results.");return;}const amount=Number(prompt("How many random questions should be added?",String(Math.min(5,rows.length))));if(!Number.isInteger(amount)||amount<1)return;for(let i=rows.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rows[i],rows[j]]=[rows[j],rows[i]];}rows.slice(0,Math.min(amount,rows.length)).forEach(q=>selected.push(q));renderQuestionList();updateCounters();});
+$("clearSelectionBtn").addEventListener("click",()=>{if(!selected.length)return;if(!confirm("Remove all questions from this test?"))return;selected=[];renderSelected();renderQuestionList();updateCounters();});
+$("testDuration").addEventListener("input",updateCounters);
+$("saveTestBtn").addEventListener("click",saveTestDraft);
+$("loadTestBtn").addEventListener("click",loadTestDraft);
+$("deleteTestBtn").addEventListener("click",deleteTestDraft);
+$("savedTestSelect").addEventListener("change",()=>{$("deleteTestBtn").disabled=!$("savedTestSelect").value;});
+$("previewBtn").addEventListener("click",showPreview);
+$("printBtn").addEventListener("click",()=>{if(!selected.length)return;if(!$("printSheet").innerHTML)showPreview();setTimeout(()=>window.print(),250);});
+$("closePreviewBtn").addEventListener("click",()=>$("previewPanel").classList.add("hidden"));
+async function init(){
+ try{if(!window.supabase||!window.supabase.createClient){await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";s.onload=resolve;s.onerror=()=>reject(new Error("Supabase could not load. Check your internet connection."));document.head.appendChild(s);});}
+ client=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_KEY);
+ await loadData();
+ }catch(error){showError(error.message||"The Question Bank could not be loaded.");}
+}
+init();
+})();
+</script>
+</body>
+</html>]],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root{--navy:#102A43;--teal:#00B8A9;--ink:#243B53;--muted:#627D98;--bg:#F4F7FA;--white:#fff;--border:#D9E2EC;--shadow:0 10px 28px rgba(16,42,67,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #00b8a955;outline-offset:2px}
+.topbar{background:var(--navy);color:#fff;padding:17px max(18px,calc((100vw - 1380px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:11px}.brand-mark{width:40px;height:40px;border-radius:11px;background:#fff;color:var(--navy);display:grid;place-items:center;font:800 23px Manrope;position:relative}.brand-mark:after{content:"";position:absolute;width:9px;height:9px;right:5px;top:5px;background:var(--teal);border-radius:50%}.brand-name{font:800 16px Manrope}.brand-name span{color:var(--teal)}.brand-sub{font-size:10px;color:#BCCCDC;margin-top:3px}
+.top-actions{display:flex;gap:9px;align-items:center}.top-actions a{color:#D9E2EC;text-decoration:none;font-size:13px;font-weight:700}
+.wrap{max-width:1380px;margin:auto;padding:26px 22px 50px}.welcome{margin-bottom:20px}.welcome h1{font:800 25px Manrope;color:var(--navy);margin:0 0 6px}.welcome p{margin:0;color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}.stat,.panel,.question-card,.topic-row{background:#fff;border:1px solid var(--border);border-radius:13px;box-shadow:var(--shadow)}.stat{padding:16px}.stat-label{font-size:12px;color:var(--muted);font-weight:700}.stat-value{font:800 25px Manrope;color:var(--navy);margin-top:7px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 16px;border-bottom:1px solid var(--border);padding-bottom:10px}.tab{border:1px solid transparent;background:transparent;color:var(--muted);font-weight:700;padding:10px 14px;border-radius:9px}.tab.active{background:#E6FFFB;border-color:#B8EEE8;color:#087F78}
+.panel{padding:18px;margin-bottom:16px;box-shadow:none}.panel h2{font:800 17px Manrope;color:var(--navy);margin:0 0 12px}.filters{display:grid;grid-template-columns:2fr repeat(3,minmax(140px,1fr));gap:10px}.field label{display:block;font-size:11px;color:var(--muted);font-weight:800;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--ink);min-width:0}.field textarea{resize:vertical}
+.btn{border:0;border-radius:9px;background:var(--teal);color:#fff;font-weight:800;padding:10px 14px}.btn:hover{filter:brightness(.96)}.btn.secondary{background:#E6FFFB;color:#087F78;border:1px solid #C5F0EB}.btn.ghost{background:#F0F4F8;color:var(--ink);border:1px solid var(--border)}.btn.danger{background:#FFF0F0;color:#A52A2A;border:1px solid #F2CCCC}.btn:disabled{opacity:.5;cursor:not-allowed}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}.muted{color:var(--muted)}.small{font-size:12px}
+.question-list{display:grid;gap:10px}.question-card{padding:15px;box-shadow:none}.q-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.q-label{font:800 13px Manrope;color:var(--navy)}.q-meta{font-size:11px;color:var(--muted);margin-top:4px}.q-prompt{font-size:13px;line-height:1.6;margin:12px 0 6px}.math-block{overflow-x:auto;padding:5px 0;color:#102A43}.q-footer{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.pill{display:inline-flex;padding:4px 8px;border-radius:99px;background:#F0F4F8;color:#52677D;font-size:10px;font-weight:800}.pill.reviewed{background:#E8F7EE;color:#18794E}.pill.needs_review{background:#FFF5DB;color:#916100}
+.empty{padding:30px 15px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px;background:#FBFCFE}
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:16px;align-items:start}.selected-list{display:grid;gap:8px;margin-top:12px}.selected-item{display:flex;gap:9px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:9px;background:#FBFCFE}.selected-main{min-width:0;flex:1}.selected-main strong{display:block;color:var(--navy);font-size:12px}.selected-main span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.mini-actions{display:flex;gap:4px}.mini-actions button{border:1px solid var(--border);background:#fff;border-radius:6px;padding:5px 7px;color:var(--ink)}
+.summary-line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #edf1f5;font-size:13px}.summary-line strong{color:var(--navy)}
+.topic-list{display:grid;gap:9px}.topic-row{padding:12px 14px;box-shadow:none}.topic-head{display:flex;justify-content:space-between;gap:10px;font-size:13px}.bar{height:7px;background:#EDF2F7;border-radius:99px;overflow:hidden;margin-top:9px}.bar span{display:block;height:100%;background:var(--teal);border-radius:99px}
+.hidden{display:none!important}
+#printSheet{display:none}.print-header{text-align:center;border-bottom:2px solid #102A43;padding-bottom:13px;margin-bottom:20px}.print-header h1{font:800 20px Manrope;color:#102A43;margin:0 0 4px}.print-header p{margin:0;font-size:11px;color:#52677D}.student-lines{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 13px;font-size:12px}.student-lines span{border-bottom:1px solid #555;padding-bottom:5px}.print-instructions{font-size:12px;margin:12px 0 20px}.print-question{margin:0 0 20px;break-inside:avoid}.print-question-head{display:flex;justify-content:space-between;gap:15px;font-weight:700;font-size:13px}.print-question-prompt{font-size:12px;line-height:1.6;margin:7px 0}.print-math{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:900px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}}
+@media(max-width:580px){.wrap{padding:19px 13px 35px}.topbar{padding:13px}.brand-sub{display:none}.top-actions a{font-size:11px}.welcome h1{font-size:21px}.stats{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}.stat-value{font-size:22px}.panel{padding:14px}}
+@media print{
+ @page{size:A4;margin:18mm}
+ body{background:#fff;color:#111}
+ .topbar,.wrap>*:not(#printSheet),#printSheet .no-print{display:none!important}
+ #printSheet{display:block!important}
+ .print-question{break-inside:avoid}
+ .print-header,.student-lines,.print-instructions{color:#111}
+ .print-header h1{color:#102A43}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">B</div><div><div class="brand-name">Bright <span>Minds</span></div><div class="brand-sub">QUESTION BANK · RESOURCE STUDIO</div></div></div>
+ <div class="top-actions"><a href="./dashboard.html">← Administrator dashboard</a></div>
+</header>
+<main class="wrap">
+ <section class="welcome"><h1>Question Bank &amp; Test Builder</h1><p>Search the saved PH110 papers, assemble assessments and review topic coverage.</p></section>
+ <div class="stats">
+  <div class="stat"><div class="stat-label">SAVED PAPERS</div><div class="stat-value" id="paperCount">—</div></div>
+  <div class="stat"><div class="stat-label">SAVED QUESTIONS</div><div class="stat-value" id="questionCount">—</div></div>
+  <div class="stat"><div class="stat-label">SELECTED TEST MARKS</div><div class="stat-value" id="selectedMarks">0</div></div>
+ </div>
+ <nav class="tabs" aria-label="Resource Studio sections">
+  <button class="tab active" data-tab="bank">Question Bank</button>
+  <button class="tab" data-tab="builder">Test Builder <span id="selectionBadge">(0)</span></button>
+  <button class="tab" data-tab="analytics">Topic Analytics</button>
+ </nav>
+ <section id="bankTab">
+  <div class="panel">
+   <h2>Find questions</h2>
+   <div class="filters">
+    <div class="field"><label for="searchInput">SEARCH</label><input id="searchInput" type="search" placeholder="Search a topic, question or expression…"></div>
+    <div class="field"><label for="paperFilter">PAST PAPER</label><select id="paperFilter"><option value="">All papers</option></select></div>
+    <div class="field"><label for="yearFilter">YEAR</label><select id="yearFilter"><option value="">All years</option></select></div>
+    <div class="field"><label for="topicFilter">TOPIC</label><select id="topicFilter"><option value="">All topics</option></select></div>
+   </div>
+   <div class="toolbar"><span class="small muted" id="resultCount">Loading saved questions…</span><div class="inline-actions"><button class="btn secondary" id="addVisibleBtn" type="button">Add all visible</button><button class="btn ghost" id="randomVisibleBtn" type="button">Random selection</button></div></div>
+   <div class="question-list" id="questionList"><div class="empty">Loading question bank…</div></div>
+  </div>
+ </section>
+ <section id="builderTab" class="hidden">
+  <div class="split">
+   <div class="panel">
+    <h2>Assessment details</h2>
+    <div class="field" style="margin-bottom:12px"><label for="testTitle">TEST TITLE</label><input id="testTitle" value="PH110 Physics Test" maxlength="140"></div>
+    <div class="field" style="margin-bottom:12px"><label for="testDuration">DURATION (MINUTES)</label><input id="testDuration" type="number" min="1" max="300" value="60"></div>
+    <div class="field"><label for="testInstructions">INSTRUCTIONS</label><textarea id="testInstructions" rows="3">Answer all questions. Show all necessary working.</textarea></div>
+    <div class="panel" style="margin:14px 0 0;padding:13px;background:#F8FAFC;box-shadow:none">
+     <h2 style="font-size:14px">Saved test drafts</h2>
+     <div class="field"><label for="savedTestSelect">OPEN A SAVED TEST</label><select id="savedTestSelect"><option value="">Choose a saved test…</option></select></div>
+     <div class="toolbar" style="margin-bottom:0">
+      <button class="btn secondary" id="loadTestBtn" type="button">Load</button>
+      <button class="btn ghost" id="deleteTestBtn" type="button" disabled>Delete draft</button>
+      <button class="btn" id="saveTestBtn" type="button">Save test draft</button>
+     </div>
+     <p class="small muted" id="saveStatus" aria-live="polite" style="margin:9px 0 0">Save your assessment and return to it later.</p>
+    </div>
+    <div class="toolbar"><strong style="font:800 15px Manrope;color:var(--navy)">Selected questions</strong><button class="btn ghost" id="clearSelectionBtn" type="button">Clear selection</button></div>
+    <div class="selected-list" id="selectedList"><div class="empty">Add questions from the Question Bank to begin.</div></div>
+   </div>
+   <aside class="panel">
+    <h2>Test summary</h2>
+    <div class="summary-line"><span>Questions</span><strong id="builderCount">0</strong></div>
+    <div class="summary-line"><span>Total marks</span><strong id="builderMarks">0</strong></div>
+    <div class="summary-line"><span>Time allowed</span><strong id="builderTime">60 min</strong></div>
+    <p class="small muted" style="line-height:1.6">Selected questions are arranged in the order shown. Use the arrows to reorder them before printing.</p>
+    <button class="btn" id="previewBtn" type="button" style="width:100%;margin-top:10px">Preview printable test</button>
+    <button class="btn secondary" id="printBtn" type="button" style="width:100%;margin-top:8px" disabled>Print / Save as PDF</button>
+    <p class="small muted" style="line-height:1.55;margin-top:12px">PDF creation uses your browser's print function. No paid service or AI API is required.</p>
+   </aside>
+  </div>
+  <div class="panel hidden" id="previewPanel">
+   <div class="toolbar"><h2 style="margin:0">Printable preview</h2><button class="btn ghost" id="closePreviewBtn" type="button">Close preview</button></div>
+   <div id="previewContent"></div>
+  </div>
+ </section>
+ <section id="analyticsTab" class="hidden">
+  <div class="panel">
+   <h2>Topic frequency across saved papers</h2>
+   <p class="small muted" style="line-height:1.6">Counts are calculated from the topic labels currently assigned to saved questions. Older questions without topic labels are shown separately and are not silently counted under a guessed topic.</p>
+   <div class="stats" style="margin-top:12px">
+    <div class="stat"><div class="stat-label">TAGGED QUESTIONS</div><div class="stat-value" id="taggedCount">—</div></div>
+    <div class="stat"><div class="stat-label">UNCLASSIFIED QUESTIONS</div><div class="stat-value" id="untaggedCount">—</div></div>
+    <div class="stat"><div class="stat-label">DISTINCT TOPICS</div><div class="stat-value" id="topicCount">—</div></div>
+   </div>
+   <div class="topic-list" id="topicList"><div class="empty">Preparing topic analysis…</div></div>
+  </div>
+ </section>
+ <section id="printSheet" aria-label="Printable assessment"></section>
+</main>
+<script src="./supabase-config.js"></script>
+<script>
+(function(){
+"use strict";
+const COURSE_ID="4edb36db-9381-4070-a32c-6d93d6fcfd33";
+const config=window.BRIGHT_MINDS_CONFIG||{};
+const $=id=>document.getElementById(id);
+let client=null, papers=[], questions=[], selected=[], currentTestId=null;
+const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const cleanLatex=value=>String(value??"").replace(/\\\\/g,"\\");
+const paperFor=q=>papers.find(p=>p.id===q.paper_id)||{};
+const marks=q=>q.marks===null||q.marks===undefined?0:Number(q.marks);
+const displayPart=q=>"Q"+q.question_number+(q.part_label&&q.part_label!=="—"?"("+q.part_label+")":"");
+let questionAssetUrls={};
+function questionContentHtml(q,printMode){
+ const blocks=Array.isArray(q.content_blocks)&&q.content_blocks.length?q.content_blocks:[{type:"text",text:q.prompt||""},...(q.assets||[]).map(asset=>({type:"image",asset}))];
+ return blocks.map(block=>{
+  if(block.type==="text")return block.text?'<div class="'+(printMode?"print-question-prompt":"q-prompt")+'">'+esc(block.text)+'</div>':"";
+  const path=block.asset?.path,url=questionAssetUrls[path];return url?'<img class="'+(printMode?"print-inline-question-image":"question-inline-question-image")+'" src="'+esc(url)+'" alt="'+esc(block.asset.caption||"Question diagram")+'">':"";
+ }).join("");
+}
+
+function typeset(node){if(!node||!window.MathJax?.typesetPromise)return;window.MathJax.startup.promise.then(()=>{MathJax.typesetClear([node]);return MathJax.typesetPromise([node]);}).catch(()=>{});}
+function showError(message){$("questionList").innerHTML='<div class="empty">'+esc(message)+'</div>';}
+function setTab(name){
+ ["bank","builder","analytics"].forEach(tab=>$(tab+"Tab").classList.toggle("hidden",tab!==name));
+ document.querySelectorAll("[data-tab]").forEach(btn=>btn.classList.toggle("active",btn.dataset.tab===name));
+ if(name==="builder")renderSelected();
+}
+function visibleQuestions(){
+ const term=$("searchInput").value.trim().toLowerCase(),paper=$("paperFilter").value,year=$("yearFilter").value,topic=$("topicFilter").value;
+ return questions.filter(q=>{
+  const p=paperFor(q),hay=[q.prompt,q.math_latex,q.topic,q.subtopic,p.title,p.exam_year,p.academic_year,q.question_number,q.part_label].join(" ").toLowerCase();
+  return (!term||hay.includes(term))&&(!paper||q.paper_id===paper)&&(!year||String(p.exam_year||"Unknown")===year)&&(!topic||(q.topic||"")===topic);
+ });
+}
+function renderQuestionList(){
+ const rows=visibleQuestions();$("resultCount").textContent=rows.length+" of "+questions.length+" questions";
+ if(!rows.length){$("questionList").innerHTML='<div class="empty">No questions match these filters. Try a broader search.</div>';return;}
+ $("questionList").innerHTML=rows.map(q=>{
+  const p=paperFor(q),added=selected.some(item=>item.id===q.id),parts=Array.isArray(q.parts)?q.parts:[];
+  return '<article class="question-card"><div class="q-top"><div><div class="q-label">'+esc(displayPart(q))+' · '+esc(p.title||"Past paper")+'</div><div class="q-meta">'+esc(p.exam_year||p.academic_year||"Year unknown")+' · '+esc(q.topic||"Topic not tagged")+(q.subtopic?" · "+esc(q.subtopic):"")+'</div></div><span class="pill '+esc(q.review_status)+'">'+esc((q.review_status||"captured").replace("_"," "))+'</span></div>'+questionContentHtml(q,false)+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol class="question-parts" type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="math-block">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'<div class="q-footer"><span class="small muted">'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" mark(s)":"Marks not recorded")+'</span><button class="btn '+(added?"ghost":"secondary")+'" type="button" data-add="'+esc(q.id)+'" '+(added?"disabled":"")+'>'+(added?"Added to test":"+ Add to test")+'</button></div></article>';
+ }).join("");
+ typeset($("questionList"));
+ $("questionList").querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>addQuestion(btn.dataset.add)));
+}
+function updateCounters(){
+ const total=selected.reduce((sum,q)=>sum+marks(q),0);
+ $("selectedMarks").textContent=Number.isInteger(total)?String(total):total.toFixed(1);
+ $("selectionBadge").textContent="("+selected.length+")";
+ $("builderCount").textContent=String(selected.length);
+ $("builderMarks").textContent=Number.isInteger(total)?String(total):total.toFixed(1);
+ $("builderTime").textContent=($("testDuration").value||60)+" min";
+ $("printBtn").disabled=selected.length===0;
+}
+function addQuestion(id){
+ const q=questions.find(item=>item.id===id);if(!q||selected.some(item=>item.id===id))return;
+ selected.push(q);updateCounters();renderQuestionList();if(!$("builderTab").classList.contains("hidden"))renderSelected();
+}
+function renderSelected(){
+ if(!selected.length){$("selectedList").innerHTML='<div class="empty">Add questions from the Question Bank to begin.</div>';updateCounters();return;}
+ $("selectedList").innerHTML=selected.map((q,index)=>{
+  const p=paperFor(q);
+  return '<div class="selected-item"><div class="selected-main"><strong>'+(index+1)+'. '+esc(displayPart(q))+' · '+esc(p.title||"Past paper")+'</strong><span>'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" mark(s)":"Marks not recorded")+' · '+esc(q.topic||"Unclassified")+'</span></div><div class="mini-actions"><button type="button" title="Move up" data-up="'+index+'" '+(index===0?"disabled":"")+' aria-label="Move question up">↑</button><button type="button" title="Move down" data-down="'+index+'" '+(index===selected.length-1?"disabled":"")+' aria-label="Move question down">↓</button><button type="button" title="Remove" data-remove="'+esc(q.id)+'" aria-label="Remove question">×</button></div></div>';
+ }).join("");
+ $("selectedList").querySelectorAll("[data-up]").forEach(btn=>btn.addEventListener("click",()=>moveQuestion(Number(btn.dataset.up),-1)));
+ $("selectedList").querySelectorAll("[data-down]").forEach(btn=>btn.addEventListener("click",()=>moveQuestion(Number(btn.dataset.down),1)));
+ $("selectedList").querySelectorAll("[data-remove]").forEach(btn=>btn.addEventListener("click",()=>{selected=selected.filter(q=>q.id!==btn.dataset.remove);renderSelected();renderQuestionList();updateCounters();}));
+ updateCounters();
+}
+function moveQuestion(index,delta){const target=index+delta;if(target<0||target>=selected.length)return;const item=selected.splice(index,1)[0];selected.splice(target,0,item);renderSelected();}
+function renderAnalytics(){
+ const counts=new Map();let tagged=0;
+ questions.forEach(q=>{const topic=(q.topic||"").trim();if(topic){tagged++;counts.set(topic,(counts.get(topic)||0)+1);}});
+ const entries=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ const untagged=questions.length-tagged,max=entries.length?entries[0][1]:1;
+ $("taggedCount").textContent=String(tagged);$("untaggedCount").textContent=String(untagged);$("topicCount").textContent=String(entries.length);
+ $("topicList").innerHTML=entries.length?entries.map(([topic,count])=>'<div class="topic-row"><div class="topic-head"><strong>'+esc(topic)+'</strong><span>'+count+' question(s) · '+Math.round(count/(tagged||1)*100)+'%</span></div><div class="bar"><span style="width:'+Math.round(count/max*100)+'%"></span></div></div>').join(""):'<div class="empty">No topic labels have been assigned yet.</div>';
+ if(untagged)$("topicList").insertAdjacentHTML("beforeend",'<div class="empty" style="text-align:left"><strong>'+untagged+' questions are not yet classified.</strong><br>Topic analytics will become more representative as these questions are tagged. The system does not guess their topics.</div>');
+}
+async function refreshSavedTests(){
+ const select=$("savedTestSelect");
+ const previous=select.value;
+ const {data,error}=await client.from("question_bank_tests").select("id,title,updated_at").eq("course_id",COURSE_ID).order("updated_at",{ascending:false});
+ if(error)throw error;
+ select.innerHTML='<option value="">Choose a saved test…</option>';
+ (data||[]).forEach(test=>{
+  const option=document.createElement("option");option.value=test.id;
+  option.textContent=test.title+" · "+new Date(test.updated_at).toLocaleDateString();
+  select.appendChild(option);
+ });
+ if(currentTestId&&[...select.options].some(option=>option.value===currentTestId))select.value=currentTestId;
+ else if(previous&&[...select.options].some(option=>option.value===previous))select.value=previous;
+ $("deleteTestBtn").disabled=!select.value;
+}
+async function saveTestDraft(){
+ if(!selected.length){alert("Add at least one question before saving this test.");return;}
+ const title=$("testTitle").value.trim();
+ if(!title){alert("Enter a title for this test.");$("testTitle").focus();return;}
+ const button=$("saveTestBtn");button.disabled=true;button.textContent="Saving…";
+ $("saveStatus").textContent="Saving this test to the database…";
+ try{
+  const payload={course_id:COURSE_ID,title,duration_minutes:Math.max(1,Math.min(600,Number($("testDuration").value)||60)),instructions:$("testInstructions").value.trim(),question_ids:selected.map(q=>q.id),updated_at:new Date().toISOString()};
+  let result;
+  if(currentTestId){
+   result=await client.from("question_bank_tests").update(payload).eq("id",currentTestId).select("id").single();
+  }else{
+   result=await client.from("question_bank_tests").insert(payload).select("id").single();
+  }
+  if(result.error)throw result.error;
+  currentTestId=result.data.id;
+  await refreshSavedTests();
+  $("savedTestSelect").value=currentTestId;
+  $("deleteTestBtn").disabled=false;
+  $("saveStatus").textContent="Saved. You can return to this draft later.";
+ }catch(error){
+  $("saveStatus").textContent="Could not save: "+(error.message||"Unknown error");
+ }finally{button.disabled=false;button.textContent="Save test draft";}
+}
+async function loadTestDraft(){
+ const id=$("savedTestSelect").value;
+ if(!id){alert("Choose a saved test first.");return;}
+ const button=$("loadTestBtn");button.disabled=true;button.textContent="Loading…";
+ try{
+  const {data,error}=await client.from("question_bank_tests").select("id,title,duration_minutes,instructions,question_ids").eq("id",id).single();
+  if(error)throw error;
+  const byId=new Map(questions.map(q=>[q.id,q]));
+  selected=(data.question_ids||[]).map(questionId=>byId.get(questionId)).filter(Boolean);
+  currentTestId=data.id;
+  $("testTitle").value=data.title||"PH110 Physics Test";
+  $("testDuration").value=data.duration_minutes||60;
+  $("testInstructions").value=data.instructions||"";
+  renderSelected();renderQuestionList();updateCounters();
+  $("deleteTestBtn").disabled=false;
+  const missing=(data.question_ids||[]).length-selected.length;
+  $("saveStatus").textContent=missing?("Loaded, but "+missing+" saved question(s) are no longer available in this bank."):"Draft loaded. Continue editing or save your changes.";
+  setTab("builder");
+ }catch(error){$("saveStatus").textContent="Could not load: "+(error.message||"Unknown error");}
+ finally{button.disabled=false;button.textContent="Load";}
+}
+async function deleteTestDraft(){
+ const id=$("savedTestSelect").value;
+ if(!id)return;
+ if(!confirm("Delete this saved test draft? The original questions in the Question Bank will not be deleted."))return;
+ const button=$("deleteTestBtn");button.disabled=true;
+ try{
+  const {error}=await client.from("question_bank_tests").delete().eq("id",id);
+  if(error)throw error;
+  if(currentTestId===id)currentTestId=null;
+  $("savedTestSelect").value="";
+  await refreshSavedTests();
+  $("saveStatus").textContent="Draft deleted. The original question bank is unchanged.";
+ }catch(error){$("saveStatus").textContent="Could not delete: "+(error.message||"Unknown error");button.disabled=false;}
+}
+function paperPreview(){
+ const title=$("testTitle").value.trim()||"PH110 Physics Test";
+ const duration=Math.max(1,Number($("testDuration").value)||60);
+ const instructions=$("testInstructions").value.trim();
+ const total=selected.reduce((sum,q)=>sum+marks(q),0);
+ return '<div class="print-header"><h1>BRIGHT MINDS TUTORIALS</h1><p>LEARN. UNDERSTAND. EXCEL.</p><h2 style="font:800 17px Manrope;color:#102A43;margin:13px 0 3px">'+esc(title)+'</h2><p>PHYSICS · PH110</p></div><div class="student-lines"><span>Name:</span><span>Student ID:</span></div><div class="student-lines"><span>Duration: '+duration+' minutes</span><span>Total marks: '+(Number.isInteger(total)?total:total.toFixed(1))+'</span></div>'+(instructions?'<div class="print-instructions"><strong>Instructions:</strong> '+esc(instructions)+'</div>':'')+selected.map((q,index)=>{
+ const p=paperFor(q);
+ const parts=Array.isArray(q.parts)?q.parts:[];return '<article class="print-question"><div class="print-question-head"><span>Question '+(index+1)+'</span><span>'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':'')+'</span></div>'+questionContentHtml(q,true)+(q.math_latex?'<div class="print-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="print-math">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'</article>';
+ }).join("");
+}
+function showPreview(){
+ if(!selected.length){alert("Add at least one question to the test first.");return;}
+ $("previewContent").innerHTML=paperPreview();
+ $("previewPanel").classList.remove("hidden");
+ $("printSheet").innerHTML=paperPreview();
+ typeset($("previewContent"));typeset($("printSheet"));
+ $("previewPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function loadData(){
+ if(!config.SUPABASE_URL||!config.SUPABASE_KEY)throw new Error("Bright Minds connection settings are missing.");
+ const {data:{session},error:sessionError}=await client.auth.getSession();
+ if(sessionError)throw sessionError;
+ if(!session){location.replace("./login.html");return;}
+ const {data:profile,error:profileError}=await client.from("profiles").select("role").eq("id",session.user.id).single();
+ if(profileError||!profile||profile.role!=="admin"){location.replace("./dashboard.html");return;}
+ const assurance=await client.auth.mfa.getAuthenticatorAssuranceLevel();
+ if(assurance.error)throw assurance.error;
+ if(assurance.data.currentLevel!=="aal2"){location.replace("./dashboard.html");return;}
+ const paperResult=await client.from("question_bank_papers").select("id,title,exam_year,academic_year,total_marks,duration_minutes,transcription_status,status").eq("course_id",COURSE_ID).order("exam_year",{ascending:false,nullsFirst:false});
+ if(paperResult.error)throw paperResult.error;
+ papers=paperResult.data||[];
+ if(!papers.length)throw new Error("No saved PH110 papers were found.");
+ const questionResult=await client.from("question_bank_questions").select("id,paper_id,question_number,part_label,prompt,math_latex,marks,topic,subtopic,review_status,position,content_blocks,assets").in("paper_id",papers.map(p=>p.id)).order("position",{ascending:true});
+ if(questionResult.error)throw questionResult.error;
+ questions=questionResult.data||[];
+ questionAssetUrls={};
+ for(const q of questions){
+  const blocks=Array.isArray(q.content_blocks)?q.content_blocks:[];
+  const assets=[...blocks.filter(b=>b.type==="image"&&b.asset?.path).map(b=>b.asset),...(q.assets||[])];
+  for(const asset of assets){if(asset.path&&!questionAssetUrls[asset.path]){const signed=await client.storage.from("course-resources").createSignedUrl(asset.path,600);if(!signed.error)questionAssetUrls[asset.path]=signed.data.signedUrl;}}
+ }
+ $("paperCount").textContent=String(papers.length);$("questionCount").textContent=String(questions.length);
+ const paperSelect=$("paperFilter"),yearSelect=$("yearFilter"),topicSelect=$("topicFilter");
+ papers.forEach(p=>{const option=document.createElement("option");option.value=p.id;option.textContent=p.title;paperSelect.appendChild(option);});
+ [...new Set(papers.map(p=>p.exam_year?String(p.exam_year):"Unknown"))].sort((a,b)=>a==="Unknown"?1:b==="Unknown"?-1:Number(b)-Number(a)).forEach(year=>{const option=document.createElement("option");option.value=year;option.textContent=year==="Unknown"?"Year unknown":year;yearSelect.appendChild(option);});
+ [...new Set(questions.map(q=>q.topic).filter(Boolean))].sort().forEach(topic=>{const option=document.createElement("option");option.value=topic;option.textContent=topic;topicSelect.appendChild(option);});
+ renderQuestionList();renderAnalytics();updateCounters();await refreshSavedTests();
+}
+document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>setTab(btn.dataset.tab)));
+["searchInput","paperFilter","yearFilter","topicFilter"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",renderQuestionList));
+$("addVisibleBtn").addEventListener("click",()=>{visibleQuestions().forEach(q=>{if(!selected.some(item=>item.id===q.id))selected.push(q);});renderQuestionList();updateCounters();});
+$("randomVisibleBtn").addEventListener("click",()=>{const rows=visibleQuestions().filter(q=>!selected.some(item=>item.id===q.id));if(!rows.length){alert("There are no unselected questions in the current results.");return;}const amount=Number(prompt("How many random questions should be added?",String(Math.min(5,rows.length))));if(!Number.isInteger(amount)||amount<1)return;for(let i=rows.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rows[i],rows[j]]=[rows[j],rows[i]];}rows.slice(0,Math.min(amount,rows.length)).forEach(q=>selected.push(q));renderQuestionList();updateCounters();});
+$("clearSelectionBtn").addEventListener("click",()=>{if(!selected.length)return;if(!confirm("Remove all questions from this test?"))return;selected=[];renderSelected();renderQuestionList();updateCounters();});
+$("testDuration").addEventListener("input",updateCounters);
+$("saveTestBtn").addEventListener("click",saveTestDraft);
+$("loadTestBtn").addEventListener("click",loadTestDraft);
+$("deleteTestBtn").addEventListener("click",deleteTestDraft);
+$("savedTestSelect").addEventListener("change",()=>{$("deleteTestBtn").disabled=!$("savedTestSelect").value;});
+$("previewBtn").addEventListener("click",showPreview);
+$("printBtn").addEventListener("click",()=>{if(!selected.length)return;if(!$("printSheet").innerHTML)showPreview();setTimeout(()=>window.print(),250);});
+$("closePreviewBtn").addEventListener("click",()=>$("previewPanel").classList.add("hidden"));
+async function init(){
+ try{if(!window.supabase||!window.supabase.createClient){await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";s.onload=resolve;s.onerror=()=>reject(new Error("Supabase could not load. Check your internet connection."));document.head.appendChild(s);});}
+ client=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_KEY);
+ await loadData();
+ }catch(error){showError(error.message||"The Question Bank could not be loaded.");}
+}
+init();
+})();
+</script>
+</body>
+</html>
