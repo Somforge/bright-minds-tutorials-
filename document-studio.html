@@ -73,7 +73,7 @@ main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{
 #documentPreview .ruled-notes p{line-height:2.1;margin-bottom:15px}
 #documentPreview .ruled-notes h2,#documentPreview .ruled-notes h3,#documentPreview .ruled-notes .doc-qhead{font-family:Kalam,cursive}
 .pdf-progress{margin:12px 0 4px;padding:13px 14px;border:1px solid #B2F5EA;border-radius:10px;background:#F0FDFA}.pdf-progress[hidden]{display:none}.pdf-progress-top,.pdf-progress-bottom{display:flex;justify-content:space-between;gap:12px;align-items:center}.pdf-progress-top{font-size:12px;color:#102A43}.pdf-progress-bottom{margin-top:7px;font-size:10px;color:#627D98;flex-wrap:wrap}.pdf-progress-track{height:9px;background:#D9EDEB;border-radius:20px;overflow:hidden;margin-top:10px}.pdf-progress-fill{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#00B8A9,#087F78);transition:width .35s ease;position:relative}.pdf-progress-fill:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 25%,#ffffff70 50%,transparent 75%);animation:pdfShimmer 1.4s linear infinite}@keyframes pdfShimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-</style>
+.doc-inline-question-image{display:block;max-width:100%;height:auto;max-height:460px;object-fit:contain;object-position:left center;margin:12px 0;border:1px solid #D9E2EC;border-radius:8px}.doc-prompt{white-space:pre-wrap;margin:0 0 10px}\n</style>
 </head>
 <body>
 <header><div class="brand"><div class="brand-mark">B</div><div><div class="brand-name">Bright <span>Minds</span></div><div class="brand-sub">DOCUMENT STUDIO · LEARN. UNDERSTAND. EXCEL.</div></div></div><div class="header-actions"><a href="./dashboard.html">Dashboard</a><a href="./question-bank.html">Question Bank</a></div></header>
@@ -150,10 +150,19 @@ const COURSE_ID="36777cba-43e3-4a0b-b76d-9737c33d207e";
 const $=id=>document.getElementById(id);
 const cfg=window.BRIGHT_MINDS_CONFIG||{};
 let db=null,papers=[],questions=[],selected=[],logoData="",coverImageData="",generatedHtml="",currentUserId="",activeDraftId=null,documentAssets=[];
+let questionAssetUrls={};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cleanLatex=value=>String(value??"").replace(/\\\\(?=(?:left|right|frac|sqrt|text|quad|cap|cup|overline|ldots|star|cdot|mathcal|mathbb|in|ne|leq|geq|circ|alpha|beta|to|times|lim|pi|theta|infty|varnothing|emptyset|subseteq|subset|supseteq|supset|Rightarrow|land|lor|pm|begin|end|notin|det|lambda|partial|sum|prod|int|operatorname)\b|[{}])/g,"\\");
 const paperOf=q=>papers.find(p=>p.id===q.paper_id)||{};
 const label=q=>"Q"+q.question_number+(q.part_label&&q.part_label!=="—"?"("+q.part_label+")":"");
+function questionContentHtml(q,className){
+ const blocks=Array.isArray(q.content_blocks)&&q.content_blocks.length?q.content_blocks:[{type:"text",text:q.prompt||""},...(q.assets||[]).map(asset=>({type:"image",asset}))];
+ return blocks.map(block=>{
+  if(block.type==="text")return block.text?'<div class="'+className+'">'+esc(block.text)+'</div>':"";
+  const url=questionAssetUrls[block.asset?.path];return url?'<img class="doc-inline-question-image" src="'+esc(url)+'" alt="'+esc(block.asset.caption||"Question diagram")+'">':"";
+ }).join("");
+}
+
 function setStatus(message,isError){
  const el=$("resultCount");if(el){el.textContent=message;el.style.color=isError?"#B42318":"#627D98";}
 }
@@ -182,7 +191,7 @@ function renderBank(){
  if(!rows.length){$("questionResults").innerHTML='<div class="preview-placeholder">No questions match these filters. Try turning off “Show reviewed questions only”.</div>';return;}
  $("questionResults").innerHTML=rows.map(q=>{
   const p=paperOf(q),added=selected.some(x=>x.id===q.id);
-  return '<article class="q-card"><div class="q-card-head"><div><div class="q-name">'+esc(label(q))+' · '+esc(p.title||"Past paper")+'</div><div class="q-topic">'+esc(q.topic||"Topic not tagged")+(q.subtopic?" · "+esc(q.subtopic):"")+'</div></div><span class="pill">'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" marks":"Marks not recorded")+'</span></div><div class="q-prompt">'+esc(q.prompt)+'</div>'+(q.math_latex?'<div class="q-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+'<div class="actions"><button class="btn '+(added?"ghost":"secondary")+'" data-add="'+esc(q.id)+'" '+(added?"disabled":"")+'>'+(added?"Added":"Add to document")+'</button></div></article>';
+  return '<article class="q-card"><div class="q-card-head"><div><div class="q-name">'+esc(label(q))+' · '+esc(p.title||"Past paper")+'</div><div class="q-topic">'+esc(q.topic||"Topic not tagged")+(q.subtopic?" · "+esc(q.subtopic):"")+'</div></div><span class="pill">'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" marks":"Marks not recorded")+'</span></div>'+questionContentHtml(q,"q-prompt")+'+(q.math_latex?'<div class="q-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+'<div class="actions"><button class="btn '+(added?"ghost":"secondary")+'" data-add="'+esc(q.id)+'" '+(added?"disabled":"")+'>'+(added?"Added":"Add to document")+'</button></div></article>';
  }).join("");
  typeset($("questionResults"));
  $("questionResults").querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addQuestion(b.dataset.add)));
@@ -196,7 +205,7 @@ function placementOptions(current){
 function renderSelected(){
  $("selectedCount").textContent=selected.length+" question"+(selected.length===1?"":"s")+" selected";
  if(!selected.length){$("selectedList").innerHTML='<div class="preview-placeholder">Choose questions from the bank to begin.</div>';return;}
- $("selectedList").innerHTML=selected.map((q,i)=>'<article class="selected-item"><div class="selected-top"><strong>'+esc(label(q))+' · '+esc(q.topic||"Unclassified")+'</strong><div class="selected-controls"><button data-up="'+i+'" title="Move up" '+(i===0?"disabled":"")+'>↑</button><button data-down="'+i+'" title="Move down" '+(i===selected.length-1?"disabled":"")+'>↓</button><button data-remove="'+i+'" title="Remove">×</button></div></div><div class="selected-prompt">'+esc(q.prompt)+'</div>'+(q.math_latex?'<div class="q-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+'<div class="field"><label>INSERT AFTER LESSON SECTION</label><select data-placement="'+i+'">'+placementOptions(q.placement)+'</select><div class="helper">Choose the section where this question should test the idea just taught.</div></div><div class="field"><label>TEACH THIS IDEA BEFORE THE QUESTION</label><textarea data-teaching="'+i+'" placeholder="Explain the concept in simple, friendly language. Connect it to the question.">'+esc(q.teaching||"")+'</textarea></div><div class="field"><label>WORKED SOLUTION (WILL PRINT IN RED)</label><textarea data-solution="'+i+'" placeholder="Show every step and explain why each step is taken.">'+esc(q.solution||"")+'</textarea></div></article>').join("");
+ $("selectedList").innerHTML=selected.map((q,i)=>'<article class="selected-item"><div class="selected-top"><strong>'+esc(label(q))+' · '+esc(q.topic||"Unclassified")+'</strong><div class="selected-controls"><button data-up="'+i+'" title="Move up" '+(i===0?"disabled":"")+'>↑</button><button data-down="'+i+'" title="Move down" '+(i===selected.length-1?"disabled":"")+'>↓</button><button data-remove="'+i+'" title="Remove">×</button></div></div>'+questionContentHtml(q,"selected-prompt")+'+(q.math_latex?'<div class="q-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+'<div class="field"><label>INSERT AFTER LESSON SECTION</label><select data-placement="'+i+'">'+placementOptions(q.placement)+'</select><div class="helper">Choose the section where this question should test the idea just taught.</div></div><div class="field"><label>TEACH THIS IDEA BEFORE THE QUESTION</label><textarea data-teaching="'+i+'" placeholder="Explain the concept in simple, friendly language. Connect it to the question.">'+esc(q.teaching||"")+'</textarea></div><div class="field"><label>WORKED SOLUTION (WILL PRINT IN RED)</label><textarea data-solution="'+i+'" placeholder="Show every step and explain why each step is taken.">'+esc(q.solution||"")+'</textarea></div></article>').join("");
  $("selectedList").querySelectorAll("[data-up]").forEach(b=>b.addEventListener("click",()=>move(+b.dataset.up,-1)));
  $("selectedList").querySelectorAll("[data-down]").forEach(b=>b.addEventListener("click",()=>move(+b.dataset.down,1)));
  $("selectedList").querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{selected.splice(+b.dataset.remove,1);renderSelected();renderBank();}));
@@ -243,7 +252,7 @@ function lessonWithQuestions(source){
 function lessonQuestion(q){
  const p=paperOf(q),parts=Array.isArray(q.parts)?q.parts:[];
  const partHtml=parts.length?'<ol type="i">'+parts.map(x=>'<li>'+esc(x.prompt||"")+(x.latex?'<div class="math-block">\\['+esc(cleanLatex(x.latex))+'\\]</div>':"")+'</li>').join("")+'</ol>':"";
- return '<article class="doc-question"><div class="doc-qhead">'+esc(label(q))+' · '+esc(q.topic||"Exam practice")+' <span class="doc-marks">'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':"")+'</span></div><p>'+esc(q.prompt)+'</p>'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':"")+partHtml+(q.solution?'<div class="solution"><strong>Worked solution</strong><br>'+esc(q.solution).replace(/\n/g,"<br>")+'</div>':"")+'<div style="margin-top:8px;color:#829AB1;font-size:9px">Source: '+esc(p.title||"Question bank")+(p.exam_year?" · "+esc(p.exam_year):"")+'</div></article>';
+ return '<article class="doc-question"><div class="doc-qhead">'+esc(label(q))+' · '+esc(q.topic||"Exam practice")+' <span class="doc-marks">'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':"")+'</span></div>'+questionContentHtml(q,"doc-prompt")+'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':"")+partHtml+(q.solution?'<div class="solution"><strong>Worked solution</strong><br>'+esc(q.solution).replace(/\n/g,"<br>")+'</div>':"")+'<div style="margin-top:8px;color:#829AB1;font-size:9px">Source: '+esc(p.title||"Question bank")+(p.exam_year?" · "+esc(p.exam_year):"")+'</div></article>';
 }
 
 function buildDocument(){
@@ -263,7 +272,7 @@ function buildDocument(){
   const p=paperOf(q),parts=Array.isArray(q.parts)?q.parts:[];
   const partHtml=parts.length?'<ol type="i">'+parts.map(x=>'<li>'+esc(x.prompt||"")+'</li>').join("")+'</ol>':"";
   if(q.teaching&&type!=="lesson")body+='<h3>Question guidance</h3>'+paragraphs(q.teaching);
-  body+='<article class="doc-question"><div class="doc-qhead">'+esc(label(q))+' <span class="doc-marks">'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':"")+'</span></div><p>'+esc(q.prompt)+'</p>'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':"")+partHtml+(showSolutions&&q.solution?'<div class="solution"><strong>Worked solution</strong><br>'+esc(q.solution).replace(/\n/g,"<br>")+'</div>':"")+'<div style="margin-top:8px;color:#829AB1;font-size:9px">Source: '+esc(p.title||"Question bank")+(p.exam_year?" · "+esc(p.exam_year):"")+'</div></article>';
+  body+='<article class="doc-question"><div class="doc-qhead">'+esc(label(q))+' <span class="doc-marks">'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':"")+'</span></div>'+questionContentHtml(q,"doc-prompt")+'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':"")+partHtml+(showSolutions&&q.solution?'<div class="solution"><strong>Worked solution</strong><br>'+esc(q.solution).replace(/\n/g,"<br>")+'</div>':"")+'<div style="margin-top:8px;color:#829AB1;font-size:9px">Source: '+esc(p.title||"Question bank")+(p.exam_year?" · "+esc(p.exam_year):"")+'</div></article>';
  });
  if(documentAssets.length)body+='<h2>Visual resources</h2>'+documentAssets.map(a=>'<figure style="margin:22px auto;text-align:center;page-break-inside:avoid"><img src="'+esc(a.url)+'" alt="'+esc(a.caption||a.name||"Learning illustration")+'" style="max-width:100%;max-height:520px;object-fit:contain"><figcaption style="font-size:10pt;color:#627D98;margin-top:6px">'+esc(a.caption||"")+'</figcaption></figure>').join("");
  if(fieldText("motivation"))body+='<div class="motivation">'+esc(fieldText("motivation")).replace(/\n/g,"<br>")+'</div>';
@@ -395,9 +404,11 @@ async function load(){
  if(paperResult.error)throw new Error("Could not load the saved papers: "+paperResult.error.message);
  papers=paperResult.data||[];if(!papers.length)throw new Error("No MA110 papers were found for the configured course.");
  setStatus("Loading questions…",false);
- const questionResult=await db.from("question_bank_questions").select("id,paper_id,question_number,part_label,prompt,math_latex,marks,parts,topic,subtopic,review_status,position").in("paper_id",papers.map(p=>p.id)).order("position",{ascending:true});
+ const questionResult=await db.from("question_bank_questions").select("id,paper_id,question_number,part_label,prompt,math_latex,marks,parts,topic,subtopic,review_status,position,content_blocks,assets").in("paper_id",papers.map(p=>p.id)).order("position",{ascending:true});
  if(questionResult.error)throw new Error("Could not load the questions: "+questionResult.error.message);
  questions=questionResult.data||[];
+ questionAssetUrls={};
+ for(const q of questions){const blocks=Array.isArray(q.content_blocks)?q.content_blocks:[];const assets=[...blocks.filter(b=>b.type==="image"&&b.asset?.path).map(b=>b.asset),...(q.assets||[])];for(const asset of assets){if(asset.path&&!questionAssetUrls[asset.path]){const signed=await db.storage.from("course-resources").createSignedUrl(asset.path,600);if(!signed.error)questionAssetUrls[asset.path]=signed.data.signedUrl;}}}
  $("topicFilter").innerHTML='<option value="">All topics</option>';
  $("paperFilter").innerHTML='<option value="">All papers</option>';
  [...new Set(questions.map(q=>q.topic).filter(Boolean))].sort().forEach(t=>{const o=document.createElement("option");o.value=t;o.textContent=t;$("topicFilter").appendChild(o);});
