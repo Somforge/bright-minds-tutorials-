@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102A43"><title>Document Studio | Bright Minds Tutorials</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
+<link rel="stylesheet" href="./document-studio-print.css">
+<script>window.PagedConfig={auto:false};if(window.URL&&!URL.canParse){URL.canParse=function(value,base){try{new URL(value,base);return true;}catch(error){return false;}};}</script>
+<script defer src="https://unpkg.com/pagedjs@0.4.3/dist/paged.polyfill.js"></script>
+<script defer src="./document-studio-publishing.js"></script>
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root{--navy:#102A43;--teal:#00B8A9;--ink:#243B53;--muted:#627D98;--bg:#F4F7FA;--line:#D9E2EC;--red:#B42318;--shadow:0 12px 30px rgba(16,42,67,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px "DM Sans",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit}
+header{background:var(--navy);color:#fff;padding:17px clamp(16px,4vw,42px);display:flex;justify-content:space-between;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:12px;background:#fff;color:var(--navy);font:800 25px Manrope;display:grid;place-items:center;position:relative}.brand-mark:after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--teal);right:5px;top:5px}.brand-name{font:800 17px Manrope}.brand-name span{color:#52DCD1}.brand-sub{font-size:10px;color:#BCCCDC;margin-top:3px;letter-spacing:.6px}.header-actions{display:flex;gap:8px;flex-wrap:wrap}.header-actions a{font-weight:700;font-size:12px;text-decoration:none;padding:9px 12px;border:1px solid #526B82;border-radius:8px}
+main{max-width:1500px;margin:auto;padding:26px clamp(12px,3vw,34px) 60px}.intro{margin-bottom:20px}.intro h1{font:800 26px Manrope;color:var(--navy);margin:0 0 6px}.intro p{margin:0;color:var(--muted);line-height:1.6}
+.layout{display:grid;grid-template-columns:minmax(290px,390px) minmax(0,1fr);gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:19px;box-shadow:var(--shadow);min-width:0}.panel h2{font:800 16px Manrope;color:var(--navy);margin:0 0 14px}.panel h3{font:700 13px Manrope;color:var(--navy);margin:18px 0 9px}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.35px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 11px;color:var(--ink);background:#fff;min-width:0}.field textarea{min-height:82px;resize:vertical;line-height:1.55}.field input:focus,.field textarea:focus,.field select:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 3px #00b8a91c}
+.row-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{border:0;border-radius:8px;padding:10px 13px;background:var(--teal);color:white;font-weight:800;font-size:12px}.btn.secondary{background:#E6FFFB;color:#087F78;border:1px solid #B2F5EA}.btn.ghost{background:#F0F4F8;color:var(--navy)}.btn.red{background:#FFF0F0;color:var(--red)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.helper{font-size:11px;color:var(--muted);line-height:1.5}.count{font-size:11px;color:var(--muted);font-weight:700}.question-results{display:grid;gap:9px;max-height:520px;overflow:auto;margin-top:12px;padding-right:3px}.q-card{border:1px solid var(--line);border-radius:10px;padding:11px}.q-card-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.q-name{font-size:11px;font-weight:800;color:var(--navy)}.q-topic{font-size:10px;color:var(--muted);margin-top:3px}.q-prompt{font-size:12px;line-height:1.55;margin:9px 0;white-space:pre-wrap}.q-math{overflow-x:auto;font-size:13px}.pill{font-size:9px;border-radius:30px;padding:4px 7px;background:#F0F4F8;color:#486581;white-space:nowrap}
+.selected-list{display:grid;gap:10px}.selected-item{border:1px solid var(--line);border-radius:10px;padding:12px}.selected-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.selected-top strong{font-size:12px;color:var(--navy)}.selected-controls{display:flex;gap:5px}.selected-controls button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 8px;font-size:11px}.selected-prompt{font-size:12px;line-height:1.55;margin:9px 0;white-space:pre-wrap}.selected-item textarea{width:100%;min-height:68px;border:1px solid var(--line);border-radius:7px;padding:9px;font:12px "DM Sans";line-height:1.5}
+.right-stack{display:grid;gap:18px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.notice{padding:11px 13px;border-radius:9px;background:#F0F8FF;color:#345B7A;font-size:11px;line-height:1.5;margin:10px 0}.status{font-size:11px;color:#087F78;min-height:17px;margin-top:8px}
+.preview-shell{background:#EAF0F5;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;min-height:300px}.preview-placeholder{padding:45px 20px;text-align:center;color:var(--muted);font-size:13px}
+#documentPreview{background:#fff;max-width:820px;min-height:600px;margin:0 auto;padding:58px 64px;box-shadow:0 5px 22px #102a4314;color:#173F6F;font-family:"DM Sans",Arial,sans-serif;font-size:14pt;line-height:1.75}
+#documentPreview .cover{min-height:720px;display:flex;flex-direction:column;justify-content:space-between;page-break-after:always;padding:12px 0 22px}
+#documentPreview .cover-brand{display:flex;align-items:center;gap:12px;color:var(--navy);font:bold 18px Manrope}
+#documentPreview .cover-brand img{max-width:150px;max-height:72px;object-fit:contain}
+#documentPreview .cover-mark{width:45px;height:45px;background:var(--navy);border-radius:12px;color:white;display:grid;place-items:center;font:bold 25px Manrope;position:relative}
+#documentPreview .cover-mark:after{content:"";width:9px;height:9px;background:var(--teal);border-radius:50%;position:absolute;right:5px;top:5px}
+#documentPreview .cover-rule{height:5px;width:90px;background:var(--teal);margin:35px 0 20px}
+#documentPreview .cover h1{font:800 34px/1.2 Manrope;color:var(--navy);margin:0 0 14px}
+#documentPreview .cover .subtitle{font-size:16px;color:#526B82;max-width:520px}
+#documentPreview .cover-meta{border-top:1px solid #D9E2EC;padding-top:16px;color:#627D98;font-size:11px}
+#documentPreview h2{font:800 22px Manrope,sans-serif;color:#173F6F;border-bottom:2px solid #00B8A9;padding-bottom:7px;margin:28px 0 13px;page-break-after:avoid}
+#documentPreview h3{font:700 17px Manrope,sans-serif;color:#245B91;margin:20px 0 8px;page-break-after:avoid}
+#documentPreview p{margin:0 0 11px}
+#documentPreview .doc-question{border:1px solid #D9E2EC;border-left:4px solid #00B8A9;background:#FBFDFF;padding:15px 17px;margin:16px 0;page-break-inside:avoid}
+#documentPreview .doc-qhead{font:700 16px Manrope,sans-serif;color:#173F6F;margin-bottom:8px}
+#documentPreview .doc-marks{float:right;color:#526B82;font-weight:700}
+#documentPreview .solution{margin-top:12px;padding:13px 15px;background:#FFF7ED;border-left:4px solid #F59E0B;color:#92400E;white-space:pre-wrap;border-radius:0 8px 8px 0}
+#documentPreview .motivation{margin:28px 0;padding:18px 20px;background:#E6FFFB;border-left:4px solid var(--teal);color:var(--navy);font:600 15px/1.6 Manrope}
+#documentPreview .doc-footer{border-top:1px solid #D9E2EC;margin-top:35px;padding-top:10px;color:#829AB1;font-size:10px}
+#documentPreview .math-block{overflow-wrap:anywhere}
+#documentPreview .topic-heading{margin-top:28px}
+@media(max-width:1200px){html,body{width:100%;max-width:100%;overflow-x:hidden}.layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%;max-width:100%;gap:14px}.layout>*,.right-stack{width:100%;min-width:0;max-width:100%}.question-results{max-height:360px}.preview-shell{max-width:100%;min-width:0}.q-card,.selected-item{min-width:0;overflow-wrap:anywhere}}
+@media(max-width:620px){header{align-items:flex-start;flex-direction:column}.row-fields,.two-col{grid-template-columns:1fr}#documentPreview{padding:30px 22px;min-height:450px}#documentPreview .cover{min-height:580px}#documentPreview .cover h1{font-size:28px}.panel{padding:15px}}
+@page{size:A4;margin:18mm}
+@media print{
+ body{background:#fff!important}.no-print,header,main>.intro,.layout>.panel,.right-stack>.panel:not(:last-child){display:none!important}
+ main{padding:0!important;max-width:none!important}.layout,.right-stack{display:block!important}.preview-shell{padding:0!important;border:0!important;background:#fff!important;overflow:visible!important}
+ #documentPreview{box-shadow:none!important;max-width:none!important;min-height:0!important;padding:0!important;font-size:var(--doc-print-size,12pt)!important}
+ #documentPreview .cover{min-height:245mm!important;page-break-after:always!important}
+ #documentPreview .doc-question{break-inside:avoid}.solution{break-inside:avoid}
+}
+
+#documentPreview .cover{height:1120px;min-height:1120px;margin:-58px -64px 0;width:calc(100% + 128px);padding:0;page-break-after:always;background:linear-gradient(145deg,#102A43,#173F5F 65%,#00A99B);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+#documentPreview .cover-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#documentPreview .cover-default{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;text-align:center}
+#documentPreview .cover-logo{max-width:72%;max-height:58%;object-fit:contain}
+#documentPreview .cover-mark-large{width:190px;height:190px;border-radius:42px;background:white;color:#102A43;display:grid;place-items:center;font:bold 120px Manrope}
+#documentPreview .cover-brand-name{font:800 36px Manrope;margin-top:28px}.cover-brand-name span{color:#00B8A9}
+#documentPreview .cover-tagline{font-size:13px;letter-spacing:4px;margin-top:8px}
+#documentPreview .title-page{min-height:980px;page-break-after:always;padding:70px 20px 40px;display:flex;flex-direction:column;justify-content:center}
+#documentPreview .title-page-brand{display:flex;align-items:center;gap:12px;margin-bottom:55px;font:800 20px Manrope}
+#documentPreview .title-page-brand img{max-width:145px;max-height:70px;object-fit:contain}
+#documentPreview .title-page-kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:#00A99B;text-transform:uppercase}
+#documentPreview .title-page h1{font:800 38px/1.2 Manrope;color:#102A43;margin:18px 0}
+#documentPreview .title-page-subtitle{font-size:17px;color:#526B82}
+#documentPreview .title-page-meta{border-top:2px solid #00B8A9;margin-top:55px;padding-top:16px;color:#627D98;font-size:11px}
+#documentPreview .ruled-notes{font-family:Kalam,cursive;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#dce8f1 32px);background-position:0 8px}
+#documentPreview .ruled-notes p{line-height:2.1;margin-bottom:15px}
+#documentPreview .ruled-notes h2,#documentPreview .ruled-notes h3,#documentPreview .ruled-notes .doc-qhead{font-family:Kalam,cursive}
+.pdf-progress{margin:12px 0 4px;padding:13px 14px;border:1px solid #B2F5EA;border-radius:10px;background:#F0FDFA}.pdf-progress[hidden]{display:none}.pdf-progress-top,.pdf-progress-bottom{display:flex;justify-content:space-between;gap:12px;align-items:center}.pdf-progress-top{font-size:12px;color:#102A43}.pdf-progress-bottom{margin-top:7px;font-size:10px;color:#627D98;flex-wrap:wrap}.pdf-progress-track{height:9px;background:#D9EDEB;border-radius:20px;overflow:hidden;margin-top:10px}.pdf-progress-fill{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#00B8A9,#087F78);transition:width .35s ease;position:relative}.pdf-progress-fill:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 25%,#ffffff70 50%,transparent 75%);animation:pdfShimmer 1.4s linear infinite}@keyframes pdfShimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.doc-inline-question-image{display:block;max-width:100%;height:auto;max-height:460px;object-fit:contain;object-position:left center;margin:12px 0;border:1px solid #D9E2EC;border-radius:8px}.doc-prompt{white-space:pre-wrap;margin:0 0 10px}\n</style>
+</head>
+<body>
+<header><div class="brand"><div class="brand-mark">B</div><div><div class="brand-name">Bright <span>Minds</span></div><div class="brand-sub">DOCUMENT STUDIO · LEARN. UNDERSTAND. EXCEL.</div></div></div><div class="header-actions"><a href="./dashboard.html">Dashboard</a><a href="./question-bank.html">Question Bank</a></div></header>
+<main>
+<div class="intro"><h1>Document Studio</h1><p>Build structured lesson notes, worksheets and worked-solution packs from your saved PH110 question bank. Preview the layout, then export to Word or PDF.</p></div>
+<div class="layout">
+<section class="panel">
+<h2>1. Choose questions</h2>
+<div class="field"><label for="search">SEARCH QUESTIONS</label><input id="search" placeholder="Search a question, expression or topic"></div>
+<div class="row-fields">
+<div class="field"><label for="topicFilter">TOPIC</label><select id="topicFilter"><option value="">All topics</option></select></div>
+<div class="field"><label for="paperFilter">PAST PAPER</label><select id="paperFilter"><option value="">All papers</option></select></div>
+</div>
+<label style="display:flex;gap:8px;align-items:center;font-size:11px;color:#486581;margin:4px 0 10px"><input type="checkbox" id="onlyReviewed" checked> Show reviewed questions only</label><div class="row-fields"><button class="btn secondary" id="addVisible">Add all shown</button><button class="btn ghost" id="clearSelection">Clear selection</button></div>
+<div class="count" id="resultCount">Loading question bank…</div>
+<div class="question-results" id="questionResults"><div class="preview-placeholder">Loading your saved questions…</div></div>
+<div class="notice">Questions marked “Topic not tagged” are still available. Topic labels are not guessed or added automatically.</div>
+</section>
+<div class="right-stack">
+<section class="panel">
+<h2>2. Plan this teaching part</h2><div class="notice"><strong>Bright Minds note standard</strong><br>Organize the lesson by examinable question type. For each type: show how to recognize it, explain the method, work through a clear example, warn about common mistakes, then add around 5–6 varied exam questions where the available papers support that number. Place practice immediately after the method it tests. Keep explanations concise and useful; show complete working. Use properly typeset mathematics throughout.</div>
+<div class="two-col">
+<div class="field"><label for="docTitle">DOCUMENT TITLE</label><input id="docTitle" value="PH110 Physics"></div>
+<div class="field"><label for="docSubtitle">MAIN TOPIC</label><input id="docSubtitle" placeholder="e.g. Functions"></div>
+</div>
+<div class="two-col">
+<div class="field"><label for="partNumber">PART NUMBER</label><input id="partNumber" value="Part 1" placeholder="e.g. Part 1"></div>
+<div class="field"><label for="partFocus">PART FOCUS</label><input id="partFocus" placeholder="e.g. Domain and range"></div>
+</div>
+<div class="two-col">
+<div class="field"><label for="docType">DOCUMENT TYPE</label><select id="docType"><option value="lesson">Lesson notes + practice</option><option value="worksheet">Question worksheet</option><option value="solutions">Worked solutions</option><option value="revision">Revision pack</option></select></div>
+<div class="field"><label for="fontSize">BODY FONT SIZE</label><select id="fontSize"><option value="12">12 pt</option><option value="13">13 pt</option><option value="14" selected>14 pt</option><option value="15">15 pt</option><option value="16">16 pt</option></select></div>
+</div>
+<div class="two-col">
+<div class="field"><label for="courseLabel">COURSE / CLASS</label><input id="courseLabel" value="PH110 · Physics"></div>
+<div class="field"><label for="preparedBy">PREPARED BY</label><input id="preparedBy" value="Bright Minds Tutorials"></div>
+</div>
+<div class="field"><label for="logoUpload">BRIGHT MINDS LOGO</label><input type="file" id="logoUpload" accept="image/png,image/jpeg,image/webp"><div class="helper">Stored with this document draft and reused when reopened.</div></div>
+<div class="field"><label for="coverUpload">FULL-PAGE COVER IMAGE (OPTIONAL)</label><input type="file" id="coverUpload" accept="image/png,image/jpeg,image/webp"><div class="helper">Fills page one. The lesson title and details move to page two.</div></div>
+<div class="field"><label for="writingStyle">NOTE PAGE STYLE</label><select id="writingStyle"><option value="clean">Clean professional notes</option><option value="ruled">Handwritten-style ruled notes</option></select></div>
+<div class="field"><label for="imageUploads">QUOTE IMAGES / DIAGRAMS / ILLUSTRATIONS</label><input type="file" id="imageUploads" accept="image/png,image/jpeg,image/webp" multiple><div class="helper">Upload quote cards, diagrams or illustrations to include in the teaching resource.</div><div id="assetList" class="helper">No images uploaded.</div></div>
+<div class="field"><label for="introText">INTRODUCTION / LESSON OVERVIEW</label><textarea id="introText" placeholder="Briefly introduce the lesson and explain what students will learn."></textarea></div>
+<div class="field"><label for="outcomes">LEARNING OUTCOMES</label><textarea id="outcomes" placeholder="At the end of this lesson, students should be able to…"></textarea></div>
+<div class="field"><label for="teachingNotes">ESSENTIAL FOUNDATION (ONLY WHAT STUDENTS NEED)</label><textarea id="teachingNotes" style="min-height:130px" placeholder="Include only prerequisite ideas students genuinely need for this part. Do not spend space explaining familiar basics that do not help solve the questions."></textarea><div class="helper">Avoid padding. Begin with the knowledge needed to understand and apply the methods in this part.</div></div>
+<div class="field"><label for="lessonContent">TEACHING CONTENT — ORGANIZED BY QUESTION TYPE</label><textarea id="lessonContent" style="min-height:360px" placeholder="Use ## for each examinable question type and ### for smaller steps. Add highlighted blocks with ::: definition, ::: important, ::: exam, ::: example, ::: clinical or ::: summary, then close each block with ::: on its own line. For each type, follow this order:&#10;1. How to recognize the question&#10;2. The method and why it works&#10;3. One fully worked teaching example&#10;4. Common mistakes / exam traps&#10;5. Insert the related past-paper practice after this section.&#10;&#10;Keep explanations concise. Use blank lines between paragraphs. Put each equation on its own line using LaTeX, e.g. \\(\\frac{x+1}{x-2}\\leq 3\\)."></textarea><div class="helper">Teach one question type at a time. Do not collect all practice questions at the end if they test different methods. Keep each part focused and readable.</div></div>
+<div class="field"><label for="motivation">MOTIVATIONAL MESSAGE (OPTIONAL)</label><textarea id="motivation" placeholder="A short encouragement or study reminder for students."></textarea></div>
+<div class="field"><label for="sourceNote">SOURCE / REFERENCE NOTE (OPTIONAL)</label><input id="sourceNote" placeholder="e.g. PH110 past papers, 2018–2023"></div>
+<div class="actions"><button class="btn secondary" id="saveDraft">Save local backup</button><button class="btn ghost" id="loadDraft">Load local backup</button></div>
+<div class="notice">Website drafts are saved to your Bright Minds account. This lets me prepare the lesson and save it here for you to review. Local backups remain on this device only.</div>
+<div class="actions"><button class="btn" id="saveCloudDraft">Save draft to website</button><button class="btn secondary" id="refreshCloudDrafts">Refresh saved drafts</button></div>
+<div class="field"><label for="savedDrafts">SAVED WEBSITE DRAFTS</label><select id="savedDrafts"><option value="">Select a saved draft</option></select></div>
+<div class="actions"><button class="btn ghost" id="loadCloudDraft">Open selected draft</button></div><div class="status" id="draftStatus"></div>
+</section>
+<section class="panel">
+<h2>3. Teach, then practise</h2>
+<p class="helper">Attach each past-paper question to the lesson section that teaches its method. Aim for 5–6 questions per type where the source papers provide enough suitable questions. Include standard, harder and multi-step variations. Every worked solution must show the reasoning and essential algebra, not just the answer.</p>
+<div class="count" id="selectedCount">0 questions selected</div>
+<div class="selected-list" id="selectedList"><div class="preview-placeholder">Choose questions from the bank to begin.</div></div>
+</section>
+<section class="panel">
+<div class="actions" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">4. Preview and export</h2><div class="helper">Generate the document before exporting it.</div></div><button class="btn" id="generate">Generate preview</button></div>
+<div class="actions"><button class="btn secondary" id="print" disabled>Print / Save as PDF</button><button class="btn secondary" id="word" disabled>Download editable Word file</button></div>
+<div class="status" id="exportStatus" aria-live="polite"></div><div id="pdfProgress" class="pdf-progress" hidden role="status" aria-live="polite"><div class="pdf-progress-top"><strong id="pdfProgressLabel">Preparing your PDF…</strong><span id="pdfProgressPercent">0%</span></div><div class="pdf-progress-track"><div id="pdfProgressFill" class="pdf-progress-fill"></div></div><div class="pdf-progress-bottom"><span id="pdfProgressDetail">Getting the document ready</span><span id="pdfProgressTime">Elapsed 0:00</span><span id="pdfProgressEstimate">Estimate depends on document size</span></div></div>
+<div class="preview-shell" id="previewShell"><div class="preview-placeholder">Your document preview will appear here.</div></div>
+</section>
+</div>
+</div>
+</main>
+<script src="./supabase-config.js"></script>
+<script>
+(function(){
+"use strict";
+const COURSE_ID="4edb36db-9381-4070-a32c-6d93d6fcfd33";
+const $=id=>document.getElementById(id);
+const cfg=window.BRIGHT_MINDS_CONFIG||{};
+let db=null,papers=[],questions=[],selected=[],logoData="",coverImageData="",generatedHtml="",currentUserId="",activeDraftId=null,documentAssets=[];
+let questionAssetUrls={};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cleanLatex=value=>String(value??"").replace(/\\\\(?=(?:left|right|frac|sqrt|text|quad|cap|cup|overline|ldots|star|cdot|mathcal|mathbb|in|ne|leq|geq|circ|alpha|beta|to|times|lim|pi|theta|infty|varnothing|emptyset|subseteq|subset|supseteq|supset|Rightarrow|land|lor|pm|begin|end|notin|det|lambda|partial|sum|prod|int|operatorname)\b|[{}])/g,"\\");
+const paperOf=q=>papers.find(p=>p.id===q.paper_id)||{};
+const label=q=>"Q"+q.question_number+(q.part_label&&q.part_label!=="—"?"("+q.part_label+")":"");
+function questionContentHtml(q,className){
+ const blocks=Array.isArray(q.content_blocks)&&q.content_blocks.length?q.content_blocks:[{type:"text",text:q.prompt||""},...(q.assets||[]).map(asset=>({type:"image",asset}))];
+ return blocks.map(block=>{
+  if(block.type==="text")return block.text?'<div class="'+className+'">'+esc(block.text)+'</div>':"";
+  const url=questionAssetUrls[block.asset?.path];return url?'<img class="doc-inline-question-image" src="'+esc(url)+'" alt="'+esc(block.asset.caption||"Question diagram")+'">':"";
+ }).join("");
+}
+
+function setStatus(message,isError){
+ const el=$("resultCount");if(el){el.textContent=message;el.style.color=isError?"#B42318":"#627D98";}
+}
+function showError(message){
+ setStatus("Document Studio could not load the question bank.",true);
+ $("questionResults").innerHTML='<div style="padding:16px;border:1px solid #F3B7B3;border-radius:10px;background:#FFF5F4;color:#8D2821;line-height:1.6"><strong>There was a problem loading your questions.</strong><p style="margin:7px 0">'+esc(message)+'</p><button class="btn secondary" id="retryLoad">Try again</button> <a href="./login.html" style="font-size:12px;font-weight:700">Sign in</a></div>';
+ $("retryLoad").addEventListener("click",()=>{setStatus("Connecting to Bright Minds…",false);$("questionResults").innerHTML='<div class="preview-placeholder">Loading your saved questions…</div>';load().catch(e=>showError(e.message||String(e)));});
+}
+async function typeset(el){
+ if(!el||!window.MathJax?.typesetPromise)return;
+ try{
+  if(window.MathJax.startup?.promise)await window.MathJax.startup.promise;
+  window.MathJax.typesetClear([el]);
+  await window.MathJax.typesetPromise([el]);
+ }catch(error){console.warn("Physics rendering could not complete:",error)}
+}
+function filtered(){
+ const term=$("search").value.trim().toLowerCase(),topic=$("topicFilter").value,paper=$("paperFilter").value,reviewedOnly=$("onlyReviewed").checked;
+ return questions.filter(q=>{
+  const p=paperOf(q),hay=[q.prompt,q.math_latex,q.topic,q.subtopic,p.title,p.exam_year,q.question_number,q.part_label].join(" ").toLowerCase();
+  return(!term||hay.includes(term))&&(!topic||(q.topic||"")===topic)&&(!paper||q.paper_id===paper)&&(!reviewedOnly||q.review_status==="reviewed");
+ });
+}
+function renderBank(){
+ const rows=filtered();$("resultCount").textContent=rows.length+" of "+questions.length+" questions";
+ if(!rows.length){$("questionResults").innerHTML='<div class="preview-placeholder">No questions match these filters. Try turning off “Show reviewed questions only”.</div>';return;}
+ $("questionResults").innerHTML=rows.map(q=>{
+  const p=paperOf(q),added=selected.some(x=>x.id===q.id);
+  return '<article class="q-card"><div class="q-card-head"><div><div class="q-name">'+esc(label(q))+' · '+esc(p.title||"Past paper")+'</div><div class="q-topic">'+esc(q.topic||"Topic not tagged")+(q.subtopic?" · "+esc(q.subtopic):"")+'</div></div><span class="pill">'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" marks":"Marks not recorded")+'</span></div>'+questionContentHtml(q,"q-prompt")+'+(q.math_latex?'<div class="q-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+'<div class="actions"><button class="btn '+(added?"ghost":"secondary")+'" data-add="'+esc(q.id)+'" '+(added?"disabled":"")+'>'+(added?"Added":"Add to document")+'</button></div></article>';
+ }).join("");
+ typeset($("questionResults"));
+ $("questionResults").querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addQuestion(b.dataset.add)));
+}
+function addQuestion(id){const q=questions.find(x=>x.id===id);if(!q||selected.some(x=>x.id===id))return;selected.push({...q,teaching:"",solution:"",placement:"End of lesson practice"});renderBank();renderSelected();}
+function placementOptions(current){
+ const names=String(fieldText("lessonContent")||"").split("\n").map(x=>x.trim()).filter(x=>x.startsWith("## ")).map(x=>x.slice(3).trim());
+ const values=["End of lesson practice",...names];
+ return values.map(v=>'<option value="'+esc(v)+'" '+((current||"End of lesson practice")===v?"selected":"")+'>'+esc(v)+'</option>').join("");
+}
+function renderSelected(){
+ $("selectedCount").textContent=selected.length+" question"+(selected.length===1?"":"s")+" selected";
+ if(!selected.length){$("selectedList").innerHTML='<div class="preview-placeholder">Choose questions from the bank to begin.</div>';return;}
+ $("selectedList").innerHTML=selected.map((q,i)=>'<article class="selected-item"><div class="selected-top"><strong>'+esc(label(q))+' · '+esc(q.topic||"Unclassified")+'</strong><div class="selected-controls"><button data-up="'+i+'" title="Move up" '+(i===0?"disabled":"")+'>↑</button><button data-down="'+i+'" title="Move down" '+(i===selected.length-1?"disabled":"")+'>↓</button><button data-remove="'+i+'" title="Remove">×</button></div></div>'+questionContentHtml(q,"selected-prompt")+'+(q.math_latex?'<div class="q-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+'<div class="field"><label>INSERT AFTER LESSON SECTION</label><select data-placement="'+i+'">'+placementOptions(q.placement)+'</select><div class="helper">Choose the section where this question should test the idea just taught.</div></div><div class="field"><label>TEACH THIS IDEA BEFORE THE QUESTION</label><textarea data-teaching="'+i+'" placeholder="Explain the concept in simple, friendly language. Connect it to the question.">'+esc(q.teaching||"")+'</textarea></div><div class="field"><label>WORKED SOLUTION (WILL PRINT IN RED)</label><textarea data-solution="'+i+'" placeholder="Show every step and explain why each step is taken.">'+esc(q.solution||"")+'</textarea></div></article>').join("");
+ $("selectedList").querySelectorAll("[data-up]").forEach(b=>b.addEventListener("click",()=>move(+b.dataset.up,-1)));
+ $("selectedList").querySelectorAll("[data-down]").forEach(b=>b.addEventListener("click",()=>move(+b.dataset.down,1)));
+ $("selectedList").querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{selected.splice(+b.dataset.remove,1);renderSelected();renderBank();}));
+ $("selectedList").querySelectorAll("[data-placement]").forEach(t=>t.addEventListener("change",()=>{selected[+t.dataset.placement].placement=t.value;}));
+ $("selectedList").querySelectorAll("[data-teaching]").forEach(t=>t.addEventListener("input",()=>{selected[+t.dataset.teaching].teaching=t.value;}));
+ $("selectedList").querySelectorAll("[data-solution]").forEach(t=>t.addEventListener("input",()=>{selected[+t.dataset.solution].solution=t.value;}));
+ typeset($("selectedList"));
+}
+function move(i,d){const j=i+d;if(j<0||j>=selected.length)return;[selected[i],selected[j]]=[selected[j],selected[i]];renderSelected();}
+function fieldText(id){return $(id).value.trim();}
+function inlineFormat(v){return esc(v).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>");}
+function paragraphs(v){return String(v||"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>'<p>'+x.split("\n").map(inlineFormat).join("<br>")+'</p>').join("");}
+function lessonSections(v){
+ let html="",buffer=[],callout=null,calloutLines=[];
+ const flush=()=>{if(buffer.length){html+=paragraphs(buffer.join("\n\n"));buffer=[];}};
+ const closeCallout=()=>{if(!callout)return;const names={definition:"Definition",important:"Important concept",exam:"Exam tip",example:"Worked example",clinical:"Clinical connection",summary:"Key summary"};const title=callout.title||names[callout.type]||"Learning note";html+='<aside class="bm-callout bm-'+esc(callout.type)+'"><strong class="bm-callout-title">'+esc(title)+'</strong>'+paragraphs(calloutLines.join("\n\n"))+'</aside>';callout=null;calloutLines=[];};
+ String(v||"").split("\n").forEach(line=>{
+  const t=line.trim(),start=t.match(/^::: *(definition|important|exam|example|clinical|summary)(?: +(.*))?$/i);
+  if(start){flush();closeCallout();callout={type:start[1].toLowerCase(),title:(start[2]||"").trim()};return;}
+  if(t===":::"&&callout){closeCallout();return;}
+  if(callout){calloutLines.push(line);return;}
+  if(t.startsWith("## ")){flush();html+='<h2>'+esc(t.slice(3))+'</h2>';}
+  else if(t.startsWith("### ")){flush();html+='<h3>'+esc(t.slice(4))+'</h3>';}
+  else buffer.push(line);
+ });
+ flush();closeCallout();return html;
+}
+
+function lessonWithQuestions(source){
+ const lines=String(source||"").split("\n"),sections=[];let current={title:"",lines:[]};
+ lines.forEach(line=>{const t=line.trim();if(t.startsWith("## ")){if(current.title||current.lines.length)sections.push(current);current={title:t.slice(3).trim(),lines:[]};}else current.lines.push(line);});
+ if(current.title||current.lines.length)sections.push(current);
+ let html="";
+ sections.forEach(section=>{
+  if(section.title)html+='<h2>'+esc(section.title)+'</h2>';
+  html+=lessonSections(section.lines.join("\n"));
+  const matches=selected.filter(q=>section.title&&q.placement===section.title);
+  if(matches.length)html+='<h3>Check your understanding</h3>'+matches.map(q=>lessonQuestion(q)).join("");
+ });
+ const end=selected.filter(q=>!q.placement||q.placement==="End of lesson practice"||!sections.some(sec=>sec.title===q.placement));
+ if(end.length)html+='<h2>End-of-part exam practice</h2>'+end.map(q=>lessonQuestion(q)).join("");
+ return html;
+}
+function lessonQuestion(q){
+ const p=paperOf(q),parts=Array.isArray(q.parts)?q.parts:[];
+ const partHtml=parts.length?'<ol type="i">'+parts.map(x=>'<li>'+esc(x.prompt||"")+(x.latex?'<div class="math-block">\\['+esc(cleanLatex(x.latex))+'\\]</div>':"")+'</li>').join("")+'</ol>':"";
+ return '<article class="doc-question"><div class="doc-qhead">'+esc(label(q))+' · '+esc(q.topic||"Exam practice")+' <span class="doc-marks">'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':"")+'</span></div>'+questionContentHtml(q,"doc-prompt")+'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':"")+partHtml+(q.solution?'<div class="solution"><strong>Worked solution</strong><br>'+esc(q.solution).replace(/\n/g,"<br>")+'</div>':"")+'<div style="margin-top:8px;color:#829AB1;font-size:9px">Source: '+esc(p.title||"Question bank")+(p.exam_year?" · "+esc(p.exam_year):"")+'</div></article>';
+}
+
+function buildDocument(){
+ if(!selected.length&&$("docType").value!=="lesson"){alert("Add questions for this document type first.");return "";}
+ const title=fieldText("docTitle")||"PH110 Physics",subtitle=fieldText("docSubtitle"),part=fieldText("partNumber")||"Part 1",focus=fieldText("partFocus"),course=fieldText("courseLabel"),author=fieldText("preparedBy"),type=$("docType").value,font=Number($("fontSize").value)||14;
+ const typeLabel={lesson:"Lesson notes and practice",worksheet:"Practice worksheet",solutions:"Worked solutions",revision:"Revision pack"}[type];
+ const showSolutions=type==="solutions"||type==="lesson"||type==="revision";
+ const topics=[...new Set(selected.map(q=>q.topic||"Unclassified"))];let body="";
+ if(fieldText("introText"))body+='<h2>Introduction</h2>'+paragraphs(fieldText("introText"));
+ if(fieldText("outcomes"))body+='<h2>Learning outcomes</h2>'+paragraphs(fieldText("outcomes"));
+ if(fieldText("teachingNotes"))body+='<h2>Let us build the basics</h2>'+paragraphs(fieldText("teachingNotes"));
+ if(fieldText("lessonContent"))body+=type==="lesson"?lessonWithQuestions(fieldText("lessonContent")):lessonSections(fieldText("lessonContent"));
+ if(selected.length&&type!=="lesson")body+='<h2>'+(type==="worksheet"?"Practice questions":type==="solutions"?"Exam questions and worked solutions":"Check your understanding: exam questions")+'</h2>';
+ let topicNow="";
+ (type==="lesson"?[]:selected).forEach(q=>{
+  const topic=q.topic||"Unclassified";if(topic!==topicNow){body+='<h3 class="topic-heading">'+esc(topic)+'</h3>';topicNow=topic;}
+  const p=paperOf(q),parts=Array.isArray(q.parts)?q.parts:[];
+  const partHtml=parts.length?'<ol type="i">'+parts.map(x=>'<li>'+esc(x.prompt||"")+'</li>').join("")+'</ol>':"";
+  if(q.teaching&&type!=="lesson")body+='<h3>Question guidance</h3>'+paragraphs(q.teaching);
+  body+='<article class="doc-question"><div class="doc-qhead">'+esc(label(q))+' <span class="doc-marks">'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':"")+'</span></div>'+questionContentHtml(q,"doc-prompt")+'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':"")+partHtml+(showSolutions&&q.solution?'<div class="solution"><strong>Worked solution</strong><br>'+esc(q.solution).replace(/\n/g,"<br>")+'</div>':"")+'<div style="margin-top:8px;color:#829AB1;font-size:9px">Source: '+esc(p.title||"Question bank")+(p.exam_year?" · "+esc(p.exam_year):"")+'</div></article>';
+ });
+ if(documentAssets.length)body+='<h2>Visual resources</h2>'+documentAssets.map(a=>'<figure style="margin:22px auto;text-align:center;page-break-inside:avoid"><img src="'+esc(a.url)+'" alt="'+esc(a.caption||a.name||"Learning illustration")+'" style="max-width:100%;max-height:520px;object-fit:contain"><figcaption style="font-size:10pt;color:#627D98;margin-top:6px">'+esc(a.caption||"")+'</figcaption></figure>').join("");
+ if(fieldText("motivation"))body+='<div class="motivation">'+esc(fieldText("motivation")).replace(/\n/g,"<br>")+'</div>';
+ if(fieldText("sourceNote"))body+='<h2>References</h2><p>'+esc(fieldText("sourceNote"))+'</p>';
+ const brand=logoData?'<img src="'+logoData+'" alt="Bright Minds logo">':'<div class="cover-mark">B</div><div>Bright <span style="color:#00B8A9">Minds</span><div style="font:500 9px Arial;color:#627D98;letter-spacing:1px">LEARN. UNDERSTAND. EXCEL.</div></div>';
+ const date=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+ const cover='<section class="cover">'+(coverImageData?'<img class="cover-photo" src="'+esc(coverImageData)+'" alt="Bright Minds cover image">':'<div class="cover-default">'+(logoData?'<img class="cover-logo" src="'+esc(logoData)+'" alt="Bright Minds logo">':'<div class="cover-mark cover-mark-large">B</div>')+'<div class="cover-brand-name">Bright <span>Minds</span></div><div class="cover-tagline">LEARN. UNDERSTAND. EXCEL.</div></div>')+'</section>';
+ const titlePage='<section class="title-page"><div class="title-page-brand">'+brand+'</div><div class="title-page-kicker">'+esc(typeLabel)+' · '+esc(part)+'</div><h1>'+esc(title)+'</h1><div class="title-page-subtitle">'+esc(focus||subtitle||course)+'</div><div class="title-page-meta"><strong>'+esc(course)+'</strong><br>'+esc(author)+'<br>'+date+'<br>'+selected.length+' selected questions · '+topics.length+' topic areas</div></section>';
+ const mode=$("writingStyle")&&$("writingStyle").value==="ruled"?"ruled-notes":"clean-notes";
+ return '<div class="document-body '+mode+'" style="font-size:'+font+'pt">'+cover+titlePage+body+'<div class="doc-footer">Bright Minds Tutorials · Learn. Understand. Excel.</div></div>';
+}
+async function generate(){
+ const html=buildDocument();if(!html)return;generatedHtml=html;
+ const source=document.createElement("article");source.id="documentPreview";source.innerHTML=html;
+ source.style.setProperty("--doc-print-size",($("fontSize").value||14)+"pt");
+ $("previewShell").innerHTML='<div class="preview-placeholder">Laying out your pages…</div>';
+ $("generate").disabled=true;$("exportStatus").textContent="Typesetting content and calculating page breaks…";
+ try{
+  await typeset(source);
+  if(!window.BrightMindsPublisher)throw new Error("The publishing engine has not loaded yet. Wait a moment and try again.");
+  const flow=await window.BrightMindsPublisher.paginate(source,$("previewShell"));
+  $("print").disabled=false;$("word").disabled=false;
+  $("exportStatus").textContent="Professional page preview ready · "+(flow.total||flow.pages?.length||"")+" pages. Check the page layout before exporting.";
+ }catch(error){
+  const message=esc(error&&error.message||String(error));
+  const stack=esc(error&&error.stack||"No stack trace was supplied by the browser.");
+  $("previewShell").innerHTML='<div class="preview-placeholder" style="text-align:left"><strong>Preview could not be paginated.</strong><p>'+message+'</p><details style="text-align:left;margin-top:12px"><summary style="cursor:pointer;font-weight:700">Technical details (for troubleshooting)</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px;line-height:1.45;text-align:left">'+stack+'</pre></details></div>';
+  $("exportStatus").textContent="Preview could not be paginated.";
+  $("print").disabled=true;
+ }finally{$("generate").disabled=false;}
+}
+function setPdfProgress(percent,label,detail){const box=$("pdfProgress");if(box)box.hidden=false;$("pdfProgressFill").style.width=Math.max(0,Math.min(100,percent))+"%";$("pdfProgressPercent").textContent=Math.round(percent)+"%";$("pdfProgressLabel").textContent=label;$("pdfProgressDetail").textContent=detail;}
+function formatElapsed(ms){const total=Math.floor(ms/1000);return "Elapsed "+Math.floor(total/60)+":"+String(total%60).padStart(2,"0");}
+async function printCleanDocument(){
+ if(!generatedHtml)return;
+ const button=$("print"),wordButton=$("word"),started=Date.now();
+ button.disabled=true;wordButton.disabled=true;
+ setPdfProgress(15,"Preparing paginated PDF","Checking the finished page layout");
+ $("exportStatus").textContent="Preparing your high-quality, paginated PDF…";
+ try{
+  await window.BrightMindsPublisher.print($("previewShell"));
+  setPdfProgress(100,"Print dialog opened","Choose Save as PDF. Enable background graphics for the full design.");
+  $("exportStatus").textContent="The paginated document is ready. Choose Save as PDF and enable Background graphics to preserve the designed highlights and cover.";
+ }catch(err){
+  $("exportStatus").textContent="PDF export failed: "+(err?.message||String(err));
+  setPdfProgress(0,"PDF export stopped","Generate a fresh preview and try again");
+ }finally{
+  button.disabled=false;wordButton.disabled=false;
+  $("pdfProgressTime").textContent=formatElapsed(Date.now()-started);
+ }
+}
+function collectDraft(){
+ return {fields:{docTitle:fieldText("docTitle"),docSubtitle:fieldText("docSubtitle"),docType:$("docType").value,fontSize:$("fontSize").value,courseLabel:fieldText("courseLabel"),preparedBy:fieldText("preparedBy"),introText:fieldText("introText"),outcomes:fieldText("outcomes"),teachingNotes:fieldText("teachingNotes"),lessonContent:fieldText("lessonContent"),motivation:fieldText("motivation"),sourceNote:fieldText("sourceNote"),writingStyle:$("writingStyle")?$("writingStyle").value:"clean"},partNumber:fieldText("partNumber"),partFocus:fieldText("partFocus"),questionIds:selected.map(q=>q.id),teachings:selected.map(q=>q.teaching||""),solutions:selected.map(q=>q.solution||""),placements:selected.map(q=>q.placement||"End of lesson practice"),logoUrl:logoData,coverImageUrl:coverImageData,assets:documentAssets};
+}
+function saveDraft(){
+ const d=collectDraft();
+ try{localStorage.setItem("brightMindsDocumentStudioDraft",JSON.stringify(d));$("draftStatus").textContent="Local backup saved on this device.";}catch(e){$("draftStatus").textContent="Browser storage is unavailable on this device.";}
+}
+function loadDraft(){
+ try{const raw=localStorage.getItem("brightMindsDocumentStudioDraft");if(!raw){$("draftStatus").textContent="No saved work found on this device.";return;}const d=JSON.parse(raw);Object.entries(d.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});if($("partNumber"))$("partNumber").value=d.partNumber||"Part 1";if($("partFocus"))$("partFocus").value=d.partFocus||"";if($("writingStyle"))$("writingStyle").value=(d.fields||{}).writingStyle||"clean";selected=(d.questionIds||[]).map((id,i)=>{const q=questions.find(x=>x.id===id);return q?{...q,teaching:(d.teachings||[])[i]||"",solution:(d.solutions||[])[i]||"",placement:(d.placements||[])[i]||"End of lesson practice"}:null;}).filter(Boolean);renderSelected();renderBank();$("draftStatus").textContent="Local backup loaded.";}catch(e){$("draftStatus").textContent="Could not load saved work.";}
+}
+
+async function uploadDocumentImage(file,folder){
+ if(!db||!currentUserId)throw new Error("Sign in before uploading images.");
+ if(!["image/png","image/jpeg","image/webp"].includes(file.type))throw new Error("Use PNG, JPG or WEBP images.");
+ if(file.size>5*1024*1024)throw new Error("Each image must be smaller than 5 MB.");
+ const safe=file.name.replace(/[^a-z0-9._-]+/gi,"-");
+ const path=currentUserId+"/"+folder+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safe;
+ const result=await db.storage.from("bright-minds-document-assets").upload(path,file,{upsert:false,contentType:file.type});
+ if(result.error)throw result.error;
+ return db.storage.from("bright-minds-document-assets").getPublicUrl(path).data.publicUrl;
+}
+function renderAssets(){
+ const el=$("assetList");if(!el)return;
+ el.innerHTML=documentAssets.length?documentAssets.map((a,i)=>'<div style="display:flex;align-items:center;gap:8px;margin-top:7px"><img src="'+esc(a.url)+'" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:6px"><span>'+esc(a.caption||a.name||"Uploaded image")+'</span><button type="button" class="btn red" data-asset-remove="'+i+'" style="padding:5px 8px">Remove</button></div>').join(""):"No images uploaded.";
+ el.querySelectorAll("[data-asset-remove]").forEach(b=>b.addEventListener("click",()=>{documentAssets.splice(+b.dataset.assetRemove,1);renderAssets();}));
+}
+
+async function refreshCloudDrafts(){
+ if(!db)throw new Error("Administrator session is not ready.");
+ const r=await db.from("document_studio_drafts").select("id,title,topic,part_label,updated_at").order("updated_at",{ascending:false}).limit(50);
+ if(r.error)throw r.error;
+ const sel=$("savedDrafts"),previous=sel.value;sel.innerHTML='<option value="">Select a saved draft</option>';
+ (r.data||[]).forEach(d=>{const o=document.createElement("option");o.value=d.id;o.textContent=(d.title||"Untitled")+" · "+(d.topic||"No topic")+" · "+new Date(d.updated_at).toLocaleString();sel.appendChild(o);});
+ if(previous)sel.value=previous;
+ $("draftStatus").textContent=(r.data||[]).length+" website draft(s) available.";
+}
+async function saveCloudDraft(){
+ try{
+  if(!db||!currentUserId)throw new Error("Administrator session is not ready.");
+  const d=collectDraft(),payload={created_by:currentUserId,course_id:COURSE_ID,title:d.fields.docTitle||"PH110 Physics",topic:d.fields.docSubtitle||null,part_label:d.partNumber||null,document_type:d.fields.docType||"lesson",content:d,assets:documentAssets,status:"draft",updated_at:new Date().toISOString()};
+  let r;
+  if(activeDraftId)r=await db.from("document_studio_drafts").update(payload).eq("id",activeDraftId).select("id").single();
+  else r=await db.from("document_studio_drafts").insert(payload).select("id").single();
+  if(r.error)throw r.error;
+  activeDraftId=r.data.id;$("draftStatus").textContent="Draft saved to the Bright Minds website.";
+  await refreshCloudDrafts();$("savedDrafts").value=activeDraftId;
+ }catch(e){$("draftStatus").textContent="Website save failed: "+e.message;}
+}
+async function loadCloudDraft(){
+ try{
+  const id=$("savedDrafts").value;if(!id)throw new Error("Choose a saved draft first.");
+  const r=await db.from("document_studio_drafts").select("*").eq("id",id).single();if(r.error)throw r.error;
+  const d=r.data.content||{};activeDraftId=r.data.id;
+  Object.entries(d.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});
+  $("partNumber").value=d.partNumber||r.data.part_label||"Part 1";$("partFocus").value=d.partFocus||"";
+  selected=(d.questionIds||[]).map((qid,i)=>{const q=questions.find(x=>x.id===qid);return q?{...q,teaching:(d.teachings||[])[i]||"",solution:(d.solutions||[])[i]||"",placement:(d.placements||[])[i]||"End of lesson practice"}:null;}).filter(Boolean);
+  logoData=d.logoUrl||"";coverImageData=d.coverImageUrl||"";if($("writingStyle"))$("writingStyle").value=(d.fields||{}).writingStyle||"clean";documentAssets=d.assets||r.data.assets||[];renderAssets();renderSelected();renderBank();$("draftStatus").textContent="Website draft opened. Generate a preview when ready.";
+ }catch(e){$("draftStatus").textContent="Could not open website draft: "+e.message;}
+}
+
+async function load(){
+ setStatus("Connecting to Bright Minds…",false);
+ if(!cfg.SUPABASE_URL||!cfg.SUPABASE_KEY)throw new Error("The Supabase URL or public key is missing from supabase-config.js.");
+ if(!window.supabase||!window.supabase.createClient){
+  await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";s.onload=()=>window.supabase&&window.supabase.createClient?resolve():reject(new Error("Supabase library loaded but its client was not found."));s.onerror=()=>reject(new Error("Could not download the Supabase library. Check the internet connection and try again."));document.head.appendChild(s);});
+ }
+ db=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_KEY);
+ setStatus("Checking administrator sign-in…",false);
+ const sessionResult=await db.auth.getSession();if(sessionResult.error)throw sessionResult.error;
+ const session=sessionResult.data&&sessionResult.data.session;
+ if(!session)throw new Error("You are not signed in. Sign in to your Bright Minds administrator account, then reopen Document Studio.");
+ currentUserId=session.user.id;
+ const profileResult=await db.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+ if(profileResult.error)throw new Error("Could not verify your administrator profile: "+profileResult.error.message);
+ if(!profileResult.data||profileResult.data.role!=="admin")throw new Error("This page is restricted to administrator accounts. Sign in with an administrator account.");
+ setStatus("Loading PH110 past papers…",false);
+ const paperResult=await db.from("question_bank_papers").select("id,title,exam_year,academic_year").eq("course_id",COURSE_ID).order("exam_year",{ascending:false,nullsFirst:false});
+ if(paperResult.error)throw new Error("Could not load the saved papers: "+paperResult.error.message);
+ papers=paperResult.data||[];if(!papers.length)throw new Error("No PH110 papers were found for the configured course.");
+ setStatus("Loading questions…",false);
+ const questionResult=await db.from("question_bank_questions").select("id,paper_id,question_number,part_label,prompt,math_latex,marks,parts,topic,subtopic,review_status,position,content_blocks,assets").in("paper_id",papers.map(p=>p.id)).order("position",{ascending:true});
+ if(questionResult.error)throw new Error("Could not load the questions: "+questionResult.error.message);
+ questions=questionResult.data||[];
+ questionAssetUrls={};
+ for(const q of questions){const blocks=Array.isArray(q.content_blocks)?q.content_blocks:[];const assets=[...blocks.filter(b=>b.type==="image"&&b.asset?.path).map(b=>b.asset),...(q.assets||[])];for(const asset of assets){if(asset.path&&!questionAssetUrls[asset.path]){const signed=await db.storage.from("course-resources").createSignedUrl(asset.path,600);if(!signed.error)questionAssetUrls[asset.path]=signed.data.signedUrl;}}}
+ $("topicFilter").innerHTML='<option value="">All topics</option>';
+ $("paperFilter").innerHTML='<option value="">All papers</option>';
+ [...new Set(questions.map(q=>q.topic).filter(Boolean))].sort().forEach(t=>{const o=document.createElement("option");o.value=t;o.textContent=t;$("topicFilter").appendChild(o);});
+ papers.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.title;$("paperFilter").appendChild(o);});
+ renderBank();setStatus(questions.length+" questions loaded from "+papers.length+" past papers.",false);
+ await refreshCloudDrafts();
+}
+$("search").addEventListener("input",renderBank);$("topicFilter").addEventListener("change",renderBank);$("paperFilter").addEventListener("change",renderBank);$("onlyReviewed").addEventListener("change",renderBank);
+$("lessonContent").addEventListener("input",renderSelected);
+$("addVisible").addEventListener("click",()=>{filtered().forEach(q=>{if(!selected.some(x=>x.id===q.id))selected.push({...q,teaching:"",solution:"",placement:"End of lesson practice"});});renderSelected();renderBank();});
+$("clearSelection").addEventListener("click",()=>{selected=[];renderSelected();renderBank();});
+$("generate").addEventListener("click",generate);$("print").addEventListener("click",printCleanDocument);
+$("saveDraft").addEventListener("click",saveDraft);$("loadDraft").addEventListener("click",loadDraft);
+$("saveCloudDraft").addEventListener("click",saveCloudDraft);
+$("refreshCloudDrafts").addEventListener("click",()=>refreshCloudDrafts().catch(e=>$("draftStatus").textContent="Could not refresh drafts: "+e.message));
+$("loadCloudDraft").addEventListener("click",loadCloudDraft);
+$("word").addEventListener("click",async()=>{
+ if(!generatedHtml)return;const preview=document.createElement("article");preview.id="documentPreview";preview.innerHTML=generatedHtml;
+ try{if(window.MathJax&&window.MathJax.startup&&window.MathJax.startup.promise)await window.MathJax.startup.promise;if(window.MathJax&&window.MathJax.typesetPromise)await window.MathJax.typesetPromise([preview]);}catch(e){}
+ let mathCss="";try{const sheet=window.MathJax&&window.MathJax.startup&&window.MathJax.startup.output&&window.MathJax.startup.output.styleSheet?window.MathJax.startup.output.styleSheet():null;mathCss=sheet?(sheet.textContent||""):"";}catch(e){}
+ const style=document.querySelector("style").textContent;
+ const doc='<!DOCTYPE html><html><head><meta charset="utf-8"><style>'+style+'</style><style>'+mathCss+'</style></head><body><article id="documentPreview">'+preview.innerHTML+'</article></body></html>';
+ try{
+  if(!window.htmlDocx){await new Promise((resolve,reject)=>{const sc=document.createElement("script");sc.src="https://unpkg.com/html-docx-js@0.3.1/dist/html-docx.js";sc.onload=()=>window.htmlDocx?resolve():reject(new Error("Word export library did not load."));sc.onerror=()=>reject(new Error("Could not load the Word export library. Check the internet connection."));document.head.appendChild(sc);});}
+  const blob=window.htmlDocx.asBlob(doc,{orientation:"portrait",margins:{top:1000,right:850,bottom:1000,left:850}});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=(fieldText("docTitle")||"Bright-Minds-document").replace(/[^a-z0-9-_]+/gi,"-")+".docx";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2500);
+  $("exportStatus").textContent="Editable .docx file downloaded.";
+ }catch(err){$("exportStatus").textContent="Word export failed: "+err.message;}
+});
+$("logoUpload").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];if(!file){logoData="";return;}try{$("exportStatus").textContent="Uploading logo…";logoData=await uploadDocumentImage(file,"logos");$("exportStatus").textContent="Logo uploaded and linked to this document.";}catch(err){$("exportStatus").textContent="Logo upload failed: "+err.message;}});
+$("imageUploads").addEventListener("change",async e=>{const files=[...(e.target.files||[])];if(!files.length)return;$("exportStatus").textContent="Uploading images…";for(const file of files){try{const url=await uploadDocumentImage(file,"lesson-images");documentAssets.push({url,name:file.name,caption:file.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ")});}catch(err){$("exportStatus").textContent="Upload stopped: "+err.message;break;}}renderAssets();if(documentAssets.length)$("exportStatus").textContent="Images uploaded. Save the website draft to retain them.";e.target.value="";});
+renderSelected();load().catch(e=>showError(e.message||String(e)));
+})();
+</script>
+</body></html>
