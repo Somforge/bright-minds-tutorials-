@@ -31,7 +31,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-vis
 .panel{padding:18px;margin-bottom:16px;box-shadow:none}.panel h2{font:800 17px Manrope;color:var(--navy);margin:0 0 12px}.filters{display:grid;grid-template-columns:2fr repeat(3,minmax(140px,1fr));gap:10px}.field label{display:block;font-size:11px;color:var(--muted);font-weight:800;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--ink);min-width:0}.field textarea{resize:vertical}
 .btn{border:0;border-radius:9px;background:var(--teal);color:#fff;font-weight:800;padding:10px 14px}.btn:hover{filter:brightness(.96)}.btn.secondary{background:#E6FFFB;color:#087F78;border:1px solid #C5F0EB}.btn.ghost{background:#F0F4F8;color:var(--ink);border:1px solid var(--border)}.btn.danger{background:#FFF0F0;color:#A52A2A;border:1px solid #F2CCCC}.btn:disabled{opacity:.5;cursor:not-allowed}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}.muted{color:var(--muted)}.small{font-size:12px}
-.question-list{display:grid;gap:10px}.question-card{padding:15px;box-shadow:none}.q-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.q-label{font:800 13px Manrope;color:var(--navy)}.q-meta{font-size:11px;color:var(--muted);margin-top:4px}.q-prompt{font-size:13px;line-height:1.6;margin:12px 0 6px}.math-block{overflow-x:auto;padding:5px 0;color:#102A43}.q-footer{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.pill{display:inline-flex;padding:4px 8px;border-radius:99px;background:#F0F4F8;color:#52677D;font-size:10px;font-weight:800}.pill.reviewed{background:#E8F7EE;color:#18794E}.pill.needs_review{background:#FFF5DB;color:#916100}
+.question-list{display:grid;gap:10px}.question-card{padding:15px;box-shadow:none}.q-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.q-label{font:800 13px Manrope;color:var(--navy)}.q-meta{font-size:11px;color:var(--muted);margin-top:4px}.q-prompt{font-size:13px;line-height:1.6;margin:12px 0 6px}.math-block{overflow-x:auto;padding:5px 0;color:#102A43}.question-inline-image,.question-inline-question-image,.print-inline-question-image{display:block;max-width:100%;height:auto;max-height:440px;object-fit:contain;object-position:left center;margin:10px 0;border:1px solid var(--border);border-radius:8px}.print-inline-question-image{max-height:500px}.q-footer{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.pill{display:inline-flex;padding:4px 8px;border-radius:99px;background:#F0F4F8;color:#52677D;font-size:10px;font-weight:800}.pill.reviewed{background:#E8F7EE;color:#18794E}.pill.needs_review{background:#FFF5DB;color:#916100}
 .empty{padding:30px 15px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px;background:#FBFCFE}
 .split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:16px;align-items:start}.selected-list{display:grid;gap:8px;margin-top:12px}.selected-item{display:flex;gap:9px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:9px;background:#FBFCFE}.selected-main{min-width:0;flex:1}.selected-main strong{display:block;color:var(--navy);font-size:12px}.selected-main span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.mini-actions{display:flex;gap:4px}.mini-actions button{border:1px solid var(--border);background:#fff;border-radius:6px;padding:5px 7px;color:var(--ink)}
 .summary-line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #edf1f5;font-size:13px}.summary-line strong{color:var(--navy)}
@@ -139,11 +139,20 @@ const COURSE_ID="36777cba-43e3-4a0b-b76d-9737c33d207e";
 const config=window.BRIGHT_MINDS_CONFIG||{};
 const $=id=>document.getElementById(id);
 let client=null, papers=[], questions=[], selected=[], currentTestId=null;
+let questionAssetUrls={};
 const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const cleanLatex=value=>String(value??"").replace(/\\\\(?=(?:left|right|frac|sqrt|text|quad|cap|cup|overline|ldots|star|cdot|mathcal|mathbb|in|ne|leq|geq|circ|alpha|beta|to|times|lim|pi|theta|infty|varnothing|emptyset|subseteq|subset|supseteq|supset|Rightarrow|land|lor|pm|begin|end|notin|det|lambda|partial|sum|prod|int|operatorname)\b|[{}])/g,"\\");
 const paperFor=q=>papers.find(p=>p.id===q.paper_id)||{};
 const marks=q=>q.marks===null||q.marks===undefined?0:Number(q.marks);
 const displayPart=q=>"Q"+q.question_number+(q.part_label&&q.part_label!=="—"?"("+q.part_label+")":"");
+function questionContentHtml(q,printMode){
+ const blocks=Array.isArray(q.content_blocks)&&q.content_blocks.length?q.content_blocks:[{type:"text",text:q.prompt||""},...(q.assets||[]).map(asset=>({type:"image",asset}))];
+ return blocks.map(block=>{
+  if(block.type==="text")return block.text?'<div class="'+(printMode?"print-question-prompt":"q-prompt")+'">'+esc(block.text)+'</div>':"";
+  const path=block.asset?.path,url=questionAssetUrls[path];return url?'<img class="'+(printMode?"print-inline-question-image":"question-inline-question-image")+'" src="'+esc(url)+'" alt="'+esc(block.asset.caption||"Question diagram")+'">':"";
+ }).join("");
+}
+
 async function typeset(node){if(!node||!window.MathJax?.typesetPromise)return;try{if(window.MathJax.startup?.promise)await window.MathJax.startup.promise;MathJax.typesetClear([node]);await MathJax.typesetPromise([node]);}catch(error){console.warn("Math rendering failed:",error)}}
 function showError(message){$("questionList").innerHTML='<div class="empty">'+esc(message)+'</div>';}
 function setTab(name){
@@ -163,7 +172,7 @@ function renderQuestionList(){
  if(!rows.length){$("questionList").innerHTML='<div class="empty">No questions match these filters. Try a broader search.</div>';return;}
  $("questionList").innerHTML=rows.map(q=>{
   const p=paperFor(q),added=selected.some(item=>item.id===q.id),parts=Array.isArray(q.parts)?q.parts:[];
-  return '<article class="question-card"><div class="q-top"><div><div class="q-label">'+esc(displayPart(q))+' · '+esc(p.title||"Past paper")+'</div><div class="q-meta">'+esc(p.exam_year||p.academic_year||"Year unknown")+' · '+esc(q.topic||"Topic not tagged")+(q.subtopic?" · "+esc(q.subtopic):"")+'</div></div><span class="pill '+esc(q.review_status)+'">'+esc((q.review_status||"captured").replace("_"," "))+'</span></div><div class="q-prompt">'+esc(q.prompt)+'</div>'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol class="question-parts" type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="math-block">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'<div class="q-footer"><span class="small muted">'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" mark(s)":"Marks not recorded")+'</span><button class="btn '+(added?"ghost":"secondary")+'" type="button" data-add="'+esc(q.id)+'" '+(added?"disabled":"")+'>'+(added?"Added to test":"+ Add to test")+'</button></div></article>';
+  return '<article class="question-card"><div class="q-top"><div><div class="q-label">'+esc(displayPart(q))+' · '+esc(p.title||"Past paper")+'</div><div class="q-meta">'+esc(p.exam_year||p.academic_year||"Year unknown")+' · '+esc(q.topic||"Topic not tagged")+(q.subtopic?" · "+esc(q.subtopic):"")+'</div></div><span class="pill '+esc(q.review_status)+'">'+esc((q.review_status||"captured").replace("_"," "))+'</span></div>'+questionContentHtml(q,false)+'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol class="question-parts" type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="math-block">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'<div class="q-footer"><span class="small muted">'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" mark(s)":"Marks not recorded")+'</span><button class="btn '+(added?"ghost":"secondary")+'" type="button" data-add="'+esc(q.id)+'" '+(added?"disabled":"")+'>'+(added?"Added to test":"+ Add to test")+'</button></div></article>';
  }).join("");
  typeset($("questionList"));
  $("questionList").querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>addQuestion(btn.dataset.add)));
@@ -283,7 +292,7 @@ function paperPreview(){
  const total=selected.reduce((sum,q)=>sum+marks(q),0);
  return '<div class="print-header"><h1>BRIGHT MINDS TUTORIALS</h1><p>LEARN. UNDERSTAND. EXCEL.</p><h2 style="font:800 17px Manrope;color:#102A43;margin:13px 0 3px">'+esc(title)+'</h2><p>MATHEMATICS · MA110</p></div><div class="student-lines"><span>Name:</span><span>Student ID:</span></div><div class="student-lines"><span>Duration: '+duration+' minutes</span><span>Total marks: '+(Number.isInteger(total)?total:total.toFixed(1))+'</span></div>'+(instructions?'<div class="print-instructions"><strong>Instructions:</strong> '+esc(instructions)+'</div>':'')+selected.map((q,index)=>{
  const p=paperFor(q);
- const parts=Array.isArray(q.parts)?q.parts:[];return '<article class="print-question"><div class="print-question-head"><span>Question '+(index+1)+'</span><span>'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':'')+'</span></div><div class="print-question-prompt">'+esc(q.prompt)+'</div>'+(q.math_latex?'<div class="print-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="print-math">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'</article>';
+ const parts=Array.isArray(q.parts)?q.parts:[];return '<article class="print-question"><div class="print-question-head"><span>Question '+(index+1)+'</span><span>'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':'')+'</span></div>'+questionContentHtml(q,true)+'+(q.math_latex?'<div class="print-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="print-math">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'</article>';
  }).join("");
 }
 function showPreview(){
@@ -308,9 +317,15 @@ async function loadData(){
  if(paperResult.error)throw paperResult.error;
  papers=paperResult.data||[];
  if(!papers.length)throw new Error("No saved MA110 papers were found.");
- const questionResult=await client.from("question_bank_questions").select("id,paper_id,question_number,part_label,prompt,math_latex,marks,topic,subtopic,review_status,position").in("paper_id",papers.map(p=>p.id)).order("position",{ascending:true});
+ const questionResult=await client.from("question_bank_questions").select("id,paper_id,question_number,part_label,prompt,math_latex,marks,topic,subtopic,review_status,position,content_blocks,assets").in("paper_id",papers.map(p=>p.id)).order("position",{ascending:true});
  if(questionResult.error)throw questionResult.error;
  questions=questionResult.data||[];
+ questionAssetUrls={};
+ for(const q of questions){
+  const blocks=Array.isArray(q.content_blocks)?q.content_blocks:[];
+  const assets=[...blocks.filter(b=>b.type==="image"&&b.asset?.path).map(b=>b.asset),...(q.assets||[])];
+  for(const asset of assets){if(asset.path&&!questionAssetUrls[asset.path]){const signed=await client.storage.from("course-resources").createSignedUrl(asset.path,600);if(!signed.error)questionAssetUrls[asset.path]=signed.data.signedUrl;}}
+ }
  $("paperCount").textContent=String(papers.length);$("questionCount").textContent=String(questions.length);
  const paperSelect=$("paperFilter"),yearSelect=$("yearFilter"),topicSelect=$("topicFilter");
  papers.forEach(p=>{const option=document.createElement("option");option.value=p.id;option.textContent=p.title;paperSelect.appendChild(option);});
@@ -489,7 +504,7 @@ function renderQuestionList(){
  if(!rows.length){$("questionList").innerHTML='<div class="empty">No questions match these filters. Try a broader search.</div>';return;}
  $("questionList").innerHTML=rows.map(q=>{
   const p=paperFor(q),added=selected.some(item=>item.id===q.id),parts=Array.isArray(q.parts)?q.parts:[];
-  return '<article class="question-card"><div class="q-top"><div><div class="q-label">'+esc(displayPart(q))+' · '+esc(p.title||"Past paper")+'</div><div class="q-meta">'+esc(p.exam_year||p.academic_year||"Year unknown")+' · '+esc(q.topic||"Topic not tagged")+(q.subtopic?" · "+esc(q.subtopic):"")+'</div></div><span class="pill '+esc(q.review_status)+'">'+esc((q.review_status||"captured").replace("_"," "))+'</span></div><div class="q-prompt">'+esc(q.prompt)+'</div>'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol class="question-parts" type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="math-block">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'<div class="q-footer"><span class="small muted">'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" mark(s)":"Marks not recorded")+'</span><button class="btn '+(added?"ghost":"secondary")+'" type="button" data-add="'+esc(q.id)+'" '+(added?"disabled":"")+'>'+(added?"Added to test":"+ Add to test")+'</button></div></article>';
+  return '<article class="question-card"><div class="q-top"><div><div class="q-label">'+esc(displayPart(q))+' · '+esc(p.title||"Past paper")+'</div><div class="q-meta">'+esc(p.exam_year||p.academic_year||"Year unknown")+' · '+esc(q.topic||"Topic not tagged")+(q.subtopic?" · "+esc(q.subtopic):"")+'</div></div><span class="pill '+esc(q.review_status)+'">'+esc((q.review_status||"captured").replace("_"," "))+'</span></div>'+questionContentHtml(q,false)+'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol class="question-parts" type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="math-block">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'<div class="q-footer"><span class="small muted">'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" mark(s)":"Marks not recorded")+'</span><button class="btn '+(added?"ghost":"secondary")+'" type="button" data-add="'+esc(q.id)+'" '+(added?"disabled":"")+'>'+(added?"Added to test":"+ Add to test")+'</button></div></article>';
  }).join("");
  typeset($("questionList"));
  $("questionList").querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>addQuestion(btn.dataset.add)));
@@ -609,7 +624,7 @@ function paperPreview(){
  const total=selected.reduce((sum,q)=>sum+marks(q),0);
  return '<div class="print-header"><h1>BRIGHT MINDS TUTORIALS</h1><p>LEARN. UNDERSTAND. EXCEL.</p><h2 style="font:800 17px Manrope;color:#102A43;margin:13px 0 3px">'+esc(title)+'</h2><p>MATHEMATICS · MA110</p></div><div class="student-lines"><span>Name:</span><span>Student ID:</span></div><div class="student-lines"><span>Duration: '+duration+' minutes</span><span>Total marks: '+(Number.isInteger(total)?total:total.toFixed(1))+'</span></div>'+(instructions?'<div class="print-instructions"><strong>Instructions:</strong> '+esc(instructions)+'</div>':'')+selected.map((q,index)=>{
  const p=paperFor(q);
- const parts=Array.isArray(q.parts)?q.parts:[];return '<article class="print-question"><div class="print-question-head"><span>Question '+(index+1)+'</span><span>'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':'')+'</span></div><div class="print-question-prompt">'+esc(q.prompt)+'</div>'+(q.math_latex?'<div class="print-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="print-math">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'</article>';
+ const parts=Array.isArray(q.parts)?q.parts:[];return '<article class="print-question"><div class="print-question-head"><span>Question '+(index+1)+'</span><span>'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':'')+'</span></div>'+questionContentHtml(q,true)+'+(q.math_latex?'<div class="print-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="print-math">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'</article>';
  }).join("");
 }
 function showPreview(){
@@ -634,9 +649,15 @@ async function loadData(){
  if(paperResult.error)throw paperResult.error;
  papers=paperResult.data||[];
  if(!papers.length)throw new Error("No saved MA110 papers were found.");
- const questionResult=await client.from("question_bank_questions").select("id,paper_id,question_number,part_label,prompt,math_latex,marks,topic,subtopic,review_status,position").in("paper_id",papers.map(p=>p.id)).order("position",{ascending:true});
+ const questionResult=await client.from("question_bank_questions").select("id,paper_id,question_number,part_label,prompt,math_latex,marks,topic,subtopic,review_status,position,content_blocks,assets").in("paper_id",papers.map(p=>p.id)).order("position",{ascending:true});
  if(questionResult.error)throw questionResult.error;
  questions=questionResult.data||[];
+ questionAssetUrls={};
+ for(const q of questions){
+  const blocks=Array.isArray(q.content_blocks)?q.content_blocks:[];
+  const assets=[...blocks.filter(b=>b.type==="image"&&b.asset?.path).map(b=>b.asset),...(q.assets||[])];
+  for(const asset of assets){if(asset.path&&!questionAssetUrls[asset.path]){const signed=await client.storage.from("course-resources").createSignedUrl(asset.path,600);if(!signed.error)questionAssetUrls[asset.path]=signed.data.signedUrl;}}
+ }
  $("paperCount").textContent=String(papers.length);$("questionCount").textContent=String(questions.length);
  const paperSelect=$("paperFilter"),yearSelect=$("yearFilter"),topicSelect=$("topicFilter");
  papers.forEach(p=>{const option=document.createElement("option");option.value=p.id;option.textContent=p.title;paperSelect.appendChild(option);});
@@ -815,7 +836,7 @@ function renderQuestionList(){
  if(!rows.length){$("questionList").innerHTML='<div class="empty">No questions match these filters. Try a broader search.</div>';return;}
  $("questionList").innerHTML=rows.map(q=>{
   const p=paperFor(q),added=selected.some(item=>item.id===q.id),parts=Array.isArray(q.parts)?q.parts:[];
-  return '<article class="question-card"><div class="q-top"><div><div class="q-label">'+esc(displayPart(q))+' · '+esc(p.title||"Past paper")+'</div><div class="q-meta">'+esc(p.exam_year||p.academic_year||"Year unknown")+' · '+esc(q.topic||"Topic not tagged")+(q.subtopic?" · "+esc(q.subtopic):"")+'</div></div><span class="pill '+esc(q.review_status)+'">'+esc((q.review_status||"captured").replace("_"," "))+'</span></div><div class="q-prompt">'+esc(q.prompt)+'</div>'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol class="question-parts" type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="math-block">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'<div class="q-footer"><span class="small muted">'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" mark(s)":"Marks not recorded")+'</span><button class="btn '+(added?"ghost":"secondary")+'" type="button" data-add="'+esc(q.id)+'" '+(added?"disabled":"")+'>'+(added?"Added to test":"+ Add to test")+'</button></div></article>';
+  return '<article class="question-card"><div class="q-top"><div><div class="q-label">'+esc(displayPart(q))+' · '+esc(p.title||"Past paper")+'</div><div class="q-meta">'+esc(p.exam_year||p.academic_year||"Year unknown")+' · '+esc(q.topic||"Topic not tagged")+(q.subtopic?" · "+esc(q.subtopic):"")+'</div></div><span class="pill '+esc(q.review_status)+'">'+esc((q.review_status||"captured").replace("_"," "))+'</span></div>'+questionContentHtml(q,false)+'+(q.math_latex?'<div class="math-block">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol class="question-parts" type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="math-block">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'<div class="q-footer"><span class="small muted">'+(q.marks!==null&&q.marks!==undefined?esc(q.marks)+" mark(s)":"Marks not recorded")+'</span><button class="btn '+(added?"ghost":"secondary")+'" type="button" data-add="'+esc(q.id)+'" '+(added?"disabled":"")+'>'+(added?"Added to test":"+ Add to test")+'</button></div></article>';
  }).join("");
  typeset($("questionList"));
  $("questionList").querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>addQuestion(btn.dataset.add)));
@@ -935,7 +956,7 @@ function paperPreview(){
  const total=selected.reduce((sum,q)=>sum+marks(q),0);
  return '<div class="print-header"><h1>BRIGHT MINDS TUTORIALS</h1><p>LEARN. UNDERSTAND. EXCEL.</p><h2 style="font:800 17px Manrope;color:#102A43;margin:13px 0 3px">'+esc(title)+'</h2><p>MATHEMATICS · MA110</p></div><div class="student-lines"><span>Name:</span><span>Student ID:</span></div><div class="student-lines"><span>Duration: '+duration+' minutes</span><span>Total marks: '+(Number.isInteger(total)?total:total.toFixed(1))+'</span></div>'+(instructions?'<div class="print-instructions"><strong>Instructions:</strong> '+esc(instructions)+'</div>':'')+selected.map((q,index)=>{
  const p=paperFor(q);
- const parts=Array.isArray(q.parts)?q.parts:[];return '<article class="print-question"><div class="print-question-head"><span>Question '+(index+1)+'</span><span>'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':'')+'</span></div><div class="print-question-prompt">'+esc(q.prompt)+'</div>'+(q.math_latex?'<div class="print-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="print-math">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'</article>';
+ const parts=Array.isArray(q.parts)?q.parts:[];return '<article class="print-question"><div class="print-question-head"><span>Question '+(index+1)+'</span><span>'+(q.marks!==null&&q.marks!==undefined?'('+esc(q.marks)+' marks)':'')+'</span></div>'+questionContentHtml(q,true)+'+(q.math_latex?'<div class="print-math">\\['+esc(cleanLatex(q.math_latex))+'\\]</div>':'')+(parts.length?'<ol type="i">'+parts.map(part=>'<li>'+esc(part.prompt||"")+(part.latex?'<div class="print-math">\\['+esc(cleanLatex(part.latex))+'\\]</div>':'')+'</li>').join("")+'</ol>':'')+'</article>';
  }).join("");
 }
 function showPreview(){
@@ -960,9 +981,15 @@ async function loadData(){
  if(paperResult.error)throw paperResult.error;
  papers=paperResult.data||[];
  if(!papers.length)throw new Error("No saved MA110 papers were found.");
- const questionResult=await client.from("question_bank_questions").select("id,paper_id,question_number,part_label,prompt,math_latex,marks,topic,subtopic,review_status,position").in("paper_id",papers.map(p=>p.id)).order("position",{ascending:true});
+ const questionResult=await client.from("question_bank_questions").select("id,paper_id,question_number,part_label,prompt,math_latex,marks,topic,subtopic,review_status,position,content_blocks,assets").in("paper_id",papers.map(p=>p.id)).order("position",{ascending:true});
  if(questionResult.error)throw questionResult.error;
  questions=questionResult.data||[];
+ questionAssetUrls={};
+ for(const q of questions){
+  const blocks=Array.isArray(q.content_blocks)?q.content_blocks:[];
+  const assets=[...blocks.filter(b=>b.type==="image"&&b.asset?.path).map(b=>b.asset),...(q.assets||[])];
+  for(const asset of assets){if(asset.path&&!questionAssetUrls[asset.path]){const signed=await client.storage.from("course-resources").createSignedUrl(asset.path,600);if(!signed.error)questionAssetUrls[asset.path]=signed.data.signedUrl;}}
+ }
  $("paperCount").textContent=String(papers.length);$("questionCount").textContent=String(questions.length);
  const paperSelect=$("paperFilter"),yearSelect=$("yearFilter"),topicSelect=$("topicFilter");
  papers.forEach(p=>{const option=document.createElement("option");option.value=p.id;option.textContent=p.title;paperSelect.appendChild(option);});
