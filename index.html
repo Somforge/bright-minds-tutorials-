@@ -1467,7 +1467,7 @@ a {
 .qb-question-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .qb-question-top h3{font:800 16px "Manrope",sans-serif;color:var(--navy);margin-right:auto}
 .qb-question-top>strong{font-size:12px;color:var(--text)}
-.qb-prompt-row{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-top:2px}.qb-prompt{font-size:14px;line-height:1.8;color:var(--text);white-space:pre-wrap;flex:1 1 auto;margin:0}.qb-marks{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;margin-left:18px}@media(max-width:600px){.qb-prompt-row{gap:12px;flex-wrap:wrap}.qb-marks{margin-left:0}}
+.qb-prompt-row{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-top:2px}.qb-prompt{font-size:14px;line-height:1.8;color:var(--text);white-space:pre-wrap;flex:1 1 auto;margin:0}.qb-inline-question-image{display:block;max-width:100%;height:auto;max-height:440px;object-fit:contain;object-position:left center;margin:10px 0;border:1px solid var(--border,#D9E2EC);border-radius:8px}.qb-marks{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;margin-left:18px}@media(max-width:600px){.qb-prompt-row{gap:12px;flex-wrap:wrap}.qb-marks{margin-left:0}}
 .qb-math{margin-top:12px;padding:11px 13px;background:#F4F7FA;border-radius:8px;display:grid;gap:6px}
 .qb-math span{font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.7px}
 .qb-math code,.qb-subpart code{font-size:13px;color:var(--navy);white-space:pre-wrap;overflow-wrap:anywhere}
@@ -2824,12 +2824,32 @@ async function openQuestionBankPaper(paperId) {
     try {
         const [paperResult,questionResult] = await Promise.all([
             supabaseClient.from("question_bank_papers").select("id,title,institution,academic_year,exam_year,exam_type,total_marks,duration_minutes,instructions,transcription_status,status,courses(title,course_code)").eq("id",paperId).single(),
-            supabaseClient.from("question_bank_questions").select("id,question_number,part_label,prompt,math_latex,marks,parts,topic,subtopic,review_status,position").eq("paper_id",paperId).order("question_number",{ascending:true}).order("position",{ascending:true})
+            supabaseClient.from("question_bank_questions").select("id,question_number,part_label,prompt,math_latex,marks,parts,topic,subtopic,review_status,position,content_blocks,assets").eq("paper_id",paperId).order("question_number",{ascending:true}).order("position",{ascending:true})
         ]);
         if (paperResult.error) throw paperResult.error;
         if (questionResult.error) throw questionResult.error;
         const paper = paperResult.data;
         const questions = questionResult.data || [];
+        for (const q of questions) {
+            const blocks = Array.isArray(q.content_blocks) ? q.content_blocks : [];
+            let inlineHtml = "";
+            if (blocks.length) {
+                for (const block of blocks) {
+                    if (block.type === "text" && block.text) inlineHtml += '<p class="qb-prompt">' + escapeHTML(block.text) + '</p>';
+                    else if (block.type === "image" && block.asset && block.asset.path) {
+                        const signed = await supabaseClient.storage.from("course-resources").createSignedUrl(block.asset.path, 600);
+                        if (!signed.error) inlineHtml += '<img class="qb-inline-question-image" src="' + escapeHTML(signed.data.signedUrl) + '" alt="' + escapeHTML(block.asset.caption || "Question diagram") + '">';
+                    }
+                }
+            } else {
+                inlineHtml = '<p class="qb-prompt">' + escapeHTML(q.prompt || "") + '</p>';
+                for (const asset of (q.assets || [])) {
+                    const signed = await supabaseClient.storage.from("course-resources").createSignedUrl(asset.path, 600);
+                    if (!signed.error) inlineHtml += '<img class="qb-inline-question-image" src="' + escapeHTML(signed.data.signedUrl) + '" alt="' + escapeHTML(asset.caption || "Question image") + '">';
+                }
+            }
+            q.inlineHtml = inlineHtml;
+        }
         detail.innerHTML = `
             <div class="panel qb-paper-header">
                 <small>${escapeHTML(paper.institution || "Bright Minds Tutorials")} · ${escapeHTML(paper.exam_type || "Past paper")}</small>
@@ -2844,7 +2864,7 @@ async function openQuestionBankPaper(paperId) {
                 return `<article class="panel qb-question">
                     <div class="qb-question-top"><h3>Question ${q.question_number}${escapeHTML(q.part_label)}</h3>
                     <span class="status-pill ${q.review_status === "needs_review" ? "off" : ""}">${q.review_status === "needs_review" ? "Needs review" : q.review_status === "reviewed" ? "Reviewed" : "Captured"}</span></div>
-                    <div class="qb-prompt-row"><p class="qb-prompt">${escapeHTML(q.prompt)}</p>
+                    <div class="qb-prompt-row">${q.inlineHtml || ""}
                     ${q.marks == null ? "" : `<span class="qb-marks">(${escapeHTML(String(q.marks))} marks)</span>`}</div>
                     ${q.math_latex ? `<div class="qb-math"><span>Mathematical form</span><div>\\[${escapeHTML(normaliseQuestionLatex(q.math_latex))}\\]</div></div>` : ""}
                     ${subparts.length ? `<div class="qb-subparts">${subparts.map(part => `<div class="qb-subpart"><strong>${escapeHTML(part.label || "Part")}${part.marks == null ? "" : " · " + escapeHTML(String(part.marks)) + " marks"}</strong><p>${escapeHTML(part.prompt || "")}</p>${part.latex ? `<div class="qb-math qb-subpart-math">\\[${escapeHTML(normaliseQuestionLatex(part.latex))}\\]</div>` : ""}</div>`).join("")}</div>` : ""}
@@ -5831,7 +5851,7 @@ async function openQuestionBankPaper(paperId) {
     try {
         const [paperResult,questionResult] = await Promise.all([
             supabaseClient.from("question_bank_papers").select("id,title,institution,academic_year,exam_year,exam_type,total_marks,duration_minutes,instructions,transcription_status,status,courses(title,course_code)").eq("id",paperId).single(),
-            supabaseClient.from("question_bank_questions").select("id,question_number,part_label,prompt,math_latex,marks,parts,topic,subtopic,review_status,position").eq("paper_id",paperId).order("question_number",{ascending:true}).order("position",{ascending:true})
+            supabaseClient.from("question_bank_questions").select("id,question_number,part_label,prompt,math_latex,marks,parts,topic,subtopic,review_status,position,content_blocks,assets").eq("paper_id",paperId).order("question_number",{ascending:true}).order("position",{ascending:true})
         ]);
         if (paperResult.error) throw paperResult.error;
         if (questionResult.error) throw questionResult.error;
@@ -5851,7 +5871,7 @@ async function openQuestionBankPaper(paperId) {
                 return `<article class="panel qb-question">
                     <div class="qb-question-top"><h3>Question ${q.question_number}${escapeHTML(q.part_label)}</h3>
                     <span class="status-pill ${q.review_status === "needs_review" ? "off" : ""}">${q.review_status === "needs_review" ? "Needs review" : q.review_status === "reviewed" ? "Reviewed" : "Captured"}</span></div>
-                    <div class="qb-prompt-row"><p class="qb-prompt">${escapeHTML(q.prompt)}</p>
+                    <div class="qb-prompt-row">${q.inlineHtml || ""}
                     ${q.marks == null ? "" : `<span class="qb-marks">(${escapeHTML(String(q.marks))} marks)</span>`}</div>
                     ${q.math_latex ? `<div class="qb-math"><span>Mathematical form</span><code>${escapeHTML(q.math_latex)}</code></div>` : ""}
                     ${subparts.length ? `<div class="qb-subparts">${subparts.map(part => `<div class="qb-subpart"><strong>${escapeHTML(part.label || "Part")}${part.marks == null ? "" : " · " + escapeHTML(String(part.marks)) + " marks"}</strong><p>${escapeHTML(part.prompt || "")}</p>${part.latex ? `<code>${escapeHTML(part.latex)}</code>` : ""}</div>`).join("")}</div>` : ""}
@@ -8835,7 +8855,7 @@ async function openQuestionBankPaper(paperId) {
     try {
         const [paperResult,questionResult] = await Promise.all([
             supabaseClient.from("question_bank_papers").select("id,title,institution,academic_year,exam_year,exam_type,total_marks,duration_minutes,instructions,transcription_status,status,courses(title,course_code)").eq("id",paperId).single(),
-            supabaseClient.from("question_bank_questions").select("id,question_number,part_label,prompt,math_latex,marks,parts,topic,subtopic,review_status,position").eq("paper_id",paperId).order("question_number",{ascending:true}).order("position",{ascending:true})
+            supabaseClient.from("question_bank_questions").select("id,question_number,part_label,prompt,math_latex,marks,parts,topic,subtopic,review_status,position,content_blocks,assets").eq("paper_id",paperId).order("question_number",{ascending:true}).order("position",{ascending:true})
         ]);
         if (paperResult.error) throw paperResult.error;
         if (questionResult.error) throw questionResult.error;
@@ -8855,7 +8875,7 @@ async function openQuestionBankPaper(paperId) {
                 return `<article class="panel qb-question">
                     <div class="qb-question-top"><h3>Question ${q.question_number}${escapeHTML(q.part_label)}</h3>
                     <span class="status-pill ${q.review_status === "needs_review" ? "off" : ""}">${q.review_status === "needs_review" ? "Needs review" : q.review_status === "reviewed" ? "Reviewed" : "Captured"}</span></div>
-                    <div class="qb-prompt-row"><p class="qb-prompt">${escapeHTML(q.prompt)}</p>
+                    <div class="qb-prompt-row">${q.inlineHtml || ""}
                     ${q.marks == null ? "" : `<span class="qb-marks">(${escapeHTML(String(q.marks))} marks)</span>`}</div>
                     ${q.math_latex ? `<div class="qb-math"><span>Mathematical form</span><code>${escapeHTML(q.math_latex)}</code></div>` : ""}
                     ${subparts.length ? `<div class="qb-subparts">${subparts.map(part => `<div class="qb-subpart"><strong>${escapeHTML(part.label || "Part")}${part.marks == null ? "" : " · " + escapeHTML(String(part.marks)) + " marks"}</strong><p>${escapeHTML(part.prompt || "")}</p>${part.latex ? `<code>${escapeHTML(part.latex)}</code>` : ""}</div>`).join("")}</div>` : ""}
