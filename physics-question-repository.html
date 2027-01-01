@@ -292,7 +292,7 @@ async function uploadAssets(paperId,usedIds){
 async function saveQuestion(){
  const paperId=$("questionPaper").value;if(!paperId){say("questionStatus","Select a registered source paper first.","bad");return;}
  const n=Number($("questionNumber").value);if(!Number.isInteger(n)||n<1){say("questionStatus","Enter a valid question number.","bad");return;}
- const fmt=$("questionFormat").value,blocks=collectEditorBlocks(),text=blocks.filter(b=>b.type==="text").map(b=>b.text).join("\\n").trim();
+ const blocks=collectEditorBlocks(),text=blocks.filter(b=>b.type==="text").map(b=>b.text).join("\n").trim(),fmt=blocks.some(b=>b.type==="image")?(text?"hybrid":"image"):"transcribed";
  const existing=editingId?questions.find(q=>q.id===editingId):null;
  if(!blocks.length&&!text){say("questionStatus","Enter the question wording or insert an original question image.","bad");return;}
  if(fmt==="image"&&!blocks.some(b=>b.type==="image")){say("questionStatus","Image-only questions need an image inserted into the question.","bad");return;}
