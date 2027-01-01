@@ -694,6 +694,9 @@ window.MathJax = {
         <button type="button" data-open-document-studio>
           <span class="nav-icon">▤</span>Document Studio
         </button>
+        <button type="button" data-open-physics-document-studio>
+          <span class="nav-icon">▤</span>Physics Document Studio
+        </button>
 
         <button data-page="assessments">
           <span class="nav-icon">✓</span>Assessments & results
@@ -3274,6 +3277,12 @@ window.MathJax = {
           const documentStudioButton = event.target.closest("[data-open-document-studio]");
           if (documentStudioButton) {
             window.location.href = "./document-studio.html";
+            closeMobileMenu();
+            return;
+          }
+          const physicsDocumentStudioButton = event.target.closest("[data-open-physics-document-studio]");
+          if (physicsDocumentStudioButton) {
+            window.location.href = "./physics-document-studio.html";
             closeMobileMenu();
             return;
           }
