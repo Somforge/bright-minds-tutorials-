@@ -485,6 +485,15 @@ const cleanLatex=value=>String(value??"").replace(/\\\\/g,"\\");
 const paperFor=q=>papers.find(p=>p.id===q.paper_id)||{};
 const marks=q=>q.marks===null||q.marks===undefined?0:Number(q.marks);
 const displayPart=q=>"Q"+q.question_number+(q.part_label&&q.part_label!=="—"?"("+q.part_label+")":"");
+let questionAssetUrls={};
+function questionContentHtml(q,printMode){
+ const blocks=Array.isArray(q.content_blocks)&&q.content_blocks.length?q.content_blocks:[{type:"text",text:q.prompt||""},...(q.assets||[]).map(asset=>({type:"image",asset}))];
+ return blocks.map(block=>{
+  if(block.type==="text")return block.text?'<div class="'+(printMode?"print-question-prompt":"q-prompt")+'">'+esc(block.text)+'</div>':"";
+  const path=block.asset?.path,url=questionAssetUrls[path];return url?'<img class="'+(printMode?"print-inline-question-image":"question-inline-question-image")+'" src="'+esc(url)+'" alt="'+esc(block.asset.caption||"Question diagram")+'">':"";
+ }).join("");
+}
+
 function typeset(node){if(!node||!window.MathJax?.typesetPromise)return;window.MathJax.startup.promise.then(()=>{MathJax.typesetClear([node]);return MathJax.typesetPromise([node]);}).catch(()=>{});}
 function showError(message){$("questionList").innerHTML='<div class="empty">'+esc(message)+'</div>';}
 function setTab(name){
@@ -817,6 +826,15 @@ const cleanLatex=value=>String(value??"").replace(/\\\\/g,"\\");
 const paperFor=q=>papers.find(p=>p.id===q.paper_id)||{};
 const marks=q=>q.marks===null||q.marks===undefined?0:Number(q.marks);
 const displayPart=q=>"Q"+q.question_number+(q.part_label&&q.part_label!=="—"?"("+q.part_label+")":"");
+let questionAssetUrls={};
+function questionContentHtml(q,printMode){
+ const blocks=Array.isArray(q.content_blocks)&&q.content_blocks.length?q.content_blocks:[{type:"text",text:q.prompt||""},...(q.assets||[]).map(asset=>({type:"image",asset}))];
+ return blocks.map(block=>{
+  if(block.type==="text")return block.text?'<div class="'+(printMode?"print-question-prompt":"q-prompt")+'">'+esc(block.text)+'</div>':"";
+  const path=block.asset?.path,url=questionAssetUrls[path];return url?'<img class="'+(printMode?"print-inline-question-image":"question-inline-question-image")+'" src="'+esc(url)+'" alt="'+esc(block.asset.caption||"Question diagram")+'">':"";
+ }).join("");
+}
+
 function typeset(node){if(!node||!window.MathJax?.typesetPromise)return;window.MathJax.startup.promise.then(()=>{MathJax.typesetClear([node]);return MathJax.typesetPromise([node]);}).catch(()=>{});}
 function showError(message){$("questionList").innerHTML='<div class="empty">'+esc(message)+'</div>';}
 function setTab(name){
