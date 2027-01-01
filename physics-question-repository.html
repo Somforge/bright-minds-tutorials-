@@ -60,7 +60,7 @@ header{background:var(--navy);color:white;padding:15px max(16px,calc((100vw - 12
  <div class="field"><label for="topic">TOPIC</label><input id="topic" list="physicsTopicSuggestions" placeholder="Choose or enter a topic"><datalist id="physicsTopicSuggestions"><option value="Introduction to Physics"><option value="Dimensional Analysis"><option value="One-dimensional Motion"><option value="Projectile Motion"><option value="Vectors"><option value="Newton's Laws"></datalist></div>
  <div class="field"><label for="subtopic">SUBTOPIC</label><input id="subtopic" placeholder="Enter the specific concept"></div>
  <div class="field"><label for="marks">MARKS (OPTIONAL)</label><input id="marks" type="number" min="0" step="0.5" placeholder="e.g. 5"></div>
- <div class="field"><label for="questionFormat">QUESTION FORMAT</label><select id="questionFormat"><option value="transcribed">Editable transcription</option><option value="hybrid">Text + original image/diagram</option><option value="image">Original image only</option></select></div>
+ <div class="field"><label for="questionFormat">QUESTION FORMAT (AUTOMATIC)</label><select id="questionFormat" disabled><option value="transcribed">Editable transcription</option><option value="hybrid">Text + original image/diagram</option><option value="image">Original image only</option></select></div>
  <div class="field full"><label for="questionEditor">QUESTION WORDING AND INLINE IMAGES</label><p class="crop-help">Type the question here. To insert a diagram, place the cursor exactly where it belongs, then crop the diagram below and choose “Insert crop at cursor”. The image becomes part of this same question.</p><div id="questionEditor" class="question-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Type the original question wording here…"></div><textarea id="prompt" class="hidden" aria-hidden="true"></textarea></div>
  <div class="field full"><label for="mathLatex">MATHEMATICAL EXPRESSION / LATEX (OPTIONAL)</label><textarea id="mathLatex" style="min-height:70px" placeholder="Enter only expressions that need precise mathematical formatting."></textarea></div>
  <div class="field full"><label for="methodTags">QUESTION-SOLVING METHOD TAGS (OPTIONAL)</label><input id="methodTags" placeholder="e.g. numerical calculation, diagram-based, derivation"></div>
@@ -75,7 +75,7 @@ header{background:var(--navy);color:white;padding:15px max(16px,calc((100vw - 12
  <div id="cropArea" class="hidden" style="margin-top:10px">
   <canvas id="cropCanvas"></canvas>
   <p class="crop-help">Drag to select a rectangular area. The crop is made locally in your browser before upload.</p>
-  <div class="actions"><button class="btn secondary" id="addCropBtn" type="button" disabled>Add selected crop</button><button class="btn ghost" id="useWholeImageBtn" type="button">Use whole image</button><button class="btn ghost" id="clearCropBtn" type="button">Clear image</button></div>
+  <div class="actions"><button class="btn secondary" id="addCropBtn" type="button" disabled>Insert crop at cursor</button><button class="btn ghost" id="useWholeImageBtn" type="button">Insert whole image at cursor</button><button class="btn ghost" id="clearCropBtn" type="button">Clear image</button></div>
  </div>
  <div id="pendingAssets" class="pending"></div>
 </div>
