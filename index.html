@@ -5857,6 +5857,26 @@ async function openQuestionBankPaper(paperId) {
         if (questionResult.error) throw questionResult.error;
         const paper = paperResult.data;
         const questions = questionResult.data || [];
+        for (const q of questions) {
+            const blocks = Array.isArray(q.content_blocks) ? q.content_blocks : [];
+            let inlineHtml = "";
+            if (blocks.length) {
+                for (const block of blocks) {
+                    if (block.type === "text" && block.text) inlineHtml += '<p class="qb-prompt">' + escapeHTML(block.text) + '</p>';
+                    else if (block.type === "image" && block.asset && block.asset.path) {
+                        const signed = await supabaseClient.storage.from("course-resources").createSignedUrl(block.asset.path, 600);
+                        if (!signed.error) inlineHtml += '<img class="qb-inline-question-image" src="' + escapeHTML(signed.data.signedUrl) + '" alt="' + escapeHTML(block.asset.caption || "Question diagram") + '">';
+                    }
+                }
+            } else {
+                inlineHtml = '<p class="qb-prompt">' + escapeHTML(q.prompt || "") + '</p>';
+                for (const asset of (q.assets || [])) {
+                    const signed = await supabaseClient.storage.from("course-resources").createSignedUrl(asset.path, 600);
+                    if (!signed.error) inlineHtml += '<img class="qb-inline-question-image" src="' + escapeHTML(signed.data.signedUrl) + '" alt="' + escapeHTML(asset.caption || "Question image") + '">';
+                }
+            }
+            q.inlineHtml = inlineHtml;
+        }
         detail.innerHTML = `
             <div class="panel qb-paper-header">
                 <small>${escapeHTML(paper.institution || "Bright Minds Tutorials")} · ${escapeHTML(paper.exam_type || "Past paper")}</small>
@@ -8861,6 +8881,26 @@ async function openQuestionBankPaper(paperId) {
         if (questionResult.error) throw questionResult.error;
         const paper = paperResult.data;
         const questions = questionResult.data || [];
+        for (const q of questions) {
+            const blocks = Array.isArray(q.content_blocks) ? q.content_blocks : [];
+            let inlineHtml = "";
+            if (blocks.length) {
+                for (const block of blocks) {
+                    if (block.type === "text" && block.text) inlineHtml += '<p class="qb-prompt">' + escapeHTML(block.text) + '</p>';
+                    else if (block.type === "image" && block.asset && block.asset.path) {
+                        const signed = await supabaseClient.storage.from("course-resources").createSignedUrl(block.asset.path, 600);
+                        if (!signed.error) inlineHtml += '<img class="qb-inline-question-image" src="' + escapeHTML(signed.data.signedUrl) + '" alt="' + escapeHTML(block.asset.caption || "Question diagram") + '">';
+                    }
+                }
+            } else {
+                inlineHtml = '<p class="qb-prompt">' + escapeHTML(q.prompt || "") + '</p>';
+                for (const asset of (q.assets || [])) {
+                    const signed = await supabaseClient.storage.from("course-resources").createSignedUrl(asset.path, 600);
+                    if (!signed.error) inlineHtml += '<img class="qb-inline-question-image" src="' + escapeHTML(signed.data.signedUrl) + '" alt="' + escapeHTML(asset.caption || "Question image") + '">';
+                }
+            }
+            q.inlineHtml = inlineHtml;
+        }
         detail.innerHTML = `
             <div class="panel qb-paper-header">
                 <small>${escapeHTML(paper.institution || "Bright Minds Tutorials")} · ${escapeHTML(paper.exam_type || "Past paper")}</small>
